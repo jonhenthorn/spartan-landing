@@ -162,17 +162,29 @@
     }
   };
 
+  const tryAnalytics = (send) => {
+    try {
+      send();
+    } catch {
+      // Optional tags must never block a form or turn a saved result into a retry.
+    }
+  };
+
   const track = (eventName, details = {}) => {
-    window.dataLayer = window.dataLayer || [];
-    window.dataLayer.push({ event: eventName, ...details });
-
-    if (typeof window.gtag === "function") {
-      window.gtag("event", eventName, details);
-    }
-
-    if (typeof window.fbq === "function" && !metaBlockedEvents.has(eventName)) {
-      window.fbq("trackCustom", eventName, details);
-    }
+    tryAnalytics(() => {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ event: eventName, ...details });
+    });
+    tryAnalytics(() => {
+      if (typeof window.gtag === "function") {
+        window.gtag("event", eventName, details);
+      }
+    });
+    tryAnalytics(() => {
+      if (typeof window.fbq === "function" && !metaBlockedEvents.has(eventName)) {
+        window.fbq("trackCustom", eventName, details);
+      }
+    });
   };
 
   const setNavOpen = (open) => {
@@ -202,19 +214,19 @@
       eyebrow: "Claim confirmed",
       title: "Your coupon is ready.",
       notice: "",
-      instruction: "Save or screenshot this coupon and show it to staff when ordering."
+      instruction: "Show staff this coupon on your phone before you pay."
     },
     duplicate: {
       eyebrow: "Existing claim found",
       title: "You already claimed this offer.",
       notice: "No new coupon was created.",
-      instruction: "We did not create another coupon. If your original offer has not been redeemed, show this saved coupon to staff."
+      instruction: "If you haven’t used this offer, show staff this coupon on your phone before you pay."
     },
     remembered: {
       eyebrow: "Saved claim found",
       title: "Your saved first-visit offer.",
       notice: "This is your original saved claim—not a new coupon.",
-      instruction: "This is the same one-per-person offer saved on this device—not a new coupon. If it has not been redeemed, show it to staff."
+      instruction: "This is the same one-per-person offer saved on this device—not a new coupon. If you haven’t used it, show it to staff before you pay."
     }
   };
 
@@ -705,9 +717,11 @@
 
     if (couponStatus === "success") {
       trackConfirmedOnce("coupon", submissionId, () => {
-        if (typeof window.fbq === "function") {
-          window.fbq("track", "Lead", { source: "coupon_confirmed" });
-        }
+        tryAnalytics(() => {
+          if (typeof window.fbq === "function") {
+            window.fbq("track", "Lead", { source: "coupon_confirmed" });
+          }
+        });
         track("coupon_confirmed");
       });
       showDiscoveryPrompt(submissionId);
@@ -1062,16 +1076,20 @@
     window.history.replaceState({}, "", `${cleanUrl.pathname}${cleanUrl.search}${cleanUrl.hash}`);
   }
 
-  if (typeof window.fbq === "function") {
-    window.fbq("track", "PageView");
-  }
+  tryAnalytics(() => {
+    if (typeof window.fbq === "function") {
+      window.fbq("track", "PageView");
+    }
+  });
 
-  if (typeof window.gtag === "function") {
-    window.gtag("event", "page_view", {
-      page_title: document.title,
-      page_location: analyticsPageLocation()
-    });
-  }
+  tryAnalytics(() => {
+    if (typeof window.gtag === "function") {
+      window.gtag("event", "page_view", {
+        page_title: document.title,
+        page_location: analyticsPageLocation()
+      });
+    }
+  });
 
   if (directCouponRequested && couponDialog && !returnMatches) {
     openCoupon();
@@ -1107,4 +1125,61 @@
   }
 
   if (year) year.textContent = String(new Date().getFullYear());
+
+  // Keep the complete menu available without JS. Filtering never submits the search text.
+  const finder = document.querySelector("[data-menu-finder]");
+  const drinkList = document.getElementById("drink-list");
+  if (finder && drinkList) {
+    const input = finder.querySelector("#menu-filter");
+    const status = finder.querySelector("[data-menu-status]");
+    const normalize = (text) => text.toLowerCase().normalize("NFD")
+      .replace(/[\u0300-\u036f'’]/g, "")
+      .replace(/&/g, " and ")
+      .replace(/\bkids\b/g, "kid")
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+    const panels = Array.from(drinkList.querySelectorAll(".menu-panel"), (panel) => ({
+      panel,
+      groups: Array.from(panel.querySelectorAll(".menu-group"), (group) => {
+        const category = panel.id + " " + group.querySelector("h4").textContent;
+        const items = Array.from(group.querySelectorAll("li"), (item) => ({
+          item,
+          name: normalize(category + " " + item.textContent)
+        }));
+        return { group, items };
+      })
+    }));
+
+    const filterMenu = () => {
+      const words = normalize(input.value).split(" ").filter(Boolean);
+      let count = 0;
+      let visiblePanels = 0;
+      for (const { panel, groups } of panels) {
+        const beforePanel = count;
+        for (const { group, items } of groups) {
+          const beforeGroup = count;
+          for (const { item, name } of items) {
+            item.hidden = !words.every((word) => name.includes(word));
+            if (!item.hidden) count++;
+          }
+          group.hidden = count === beforeGroup;
+        }
+        panel.hidden = count === beforePanel;
+        if (!panel.hidden) visiblePanels++;
+      }
+      drinkList.classList.toggle("single-panel", visiblePanels === 1);
+      if (!words.length) status.textContent = "Showing all flavors and options.";
+      else if (!count) status.textContent = "No matches. Try a shorter name or check the special menu above.";
+      else status.textContent = count === 1 ? "1 match" : count + " matches";
+    };
+
+    input.addEventListener("input", filterMenu);
+    finder.querySelector("[data-menu-clear]").addEventListener("click", () => {
+      input.value = "";
+      filterMenu();
+      input.focus();
+    });
+    filterMenu();
+    finder.hidden = false;
+  }
 })();

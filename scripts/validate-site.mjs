@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
+import "./test-menu-finder.mjs";
+import "./test-coupon-events.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const read = (file) => readFile(path.join(root, file), "utf8");
@@ -140,7 +142,8 @@ assert.equal(menu.specialMenu.title, "Megan Moroney Menu");
 assert.equal(menu.specialMenu.image, "assets/current-release-menu.webp");
 assert.equal(menu.specialMenu.imageWidth, 989);
 assert.equal(menu.specialMenu.imageHeight, 1280);
-assert.match(menuPage, /<title>Spartan Nutrition Menu \| Energy Teas &amp; Protein Shakes in Bixby<\/title>/);
+assert.match(menuPage, /<title>Spartan Nutrition Bixby Menu \| Energy Teas &amp; Protein Shakes<\/title>/);
+assert.match(menuPage, /name="description"\s+content="[^"]*Bixby[^"]*pickup[^"]*custom drink/);
 assert.match(menuPage, /data-track-view="menu_page_permanent_view"/);
 assert.match(menuPage, /data-track="current_menu_click"/);
 assert.match(menuPage, /data-track="permanent_menu_click"/);
@@ -165,8 +168,13 @@ for (const page of [homepage, menuPage]) {
 }
 assert.match(homepage, /the recipes are not limited to that promotion/);
 
-assert.match(productsPage, /<title>Products Shipped to You \| Spartan Nutrition Bixby<\/title>/);
-assert.match(productsPage, /Get your favorite products shipped to you\./);
+assert.match(productsPage, /<title>Tea &amp; Shake Products for Home Delivery \| Spartan Nutrition<\/title>/);
+assert.match(productsPage, /<h1>Full-size products for home delivery\.<\/h1>/);
+assert.match(productsPage, /name="description"\s+content="[^"]*home delivery[^"]*Herbalife[^"]*Bixby/);
+for (const page of [menuPage, productsPage]) {
+  assert.match(page, /href="\/#mega-tea-kits" data-track="mega_tea_kits_view_click"/);
+  assert.match(page, /data-track="first_visit_page_click" [^>]*>50% off first drink<\/a>/);
+}
 assert.match(productsPage, /data-track="home_delivery_click"/);
 assert.match(productsPage, /data-track="member_savings_click"/);
 assert.equal(
@@ -507,6 +515,9 @@ assert.ok(
 assert.doesNotMatch(homepage, /facebook\.com\/tr\?/);
 assert.equal((homepage.match(/class="honeypot" aria-hidden="true" inert/g) || []).length, 2);
 
+const serverFiles = (await readdir(path.join(root, "apps-script"), { recursive: true }))
+  .filter(name => /\.(?:gs|js)$/i.test(name));
+assert.deepEqual(serverFiles, ["Code.gs"], "Review additional Apps Script server files before shipping them");
 const appsScriptSource = await read("apps-script/Code.gs");
 const squareJourneyPilot = await read("docs/SQUARE-JOURNEY-PILOT.md");
 new Function(appsScriptSource);
@@ -675,6 +686,8 @@ const context = {
     }
   },
   ScriptApp: {
+    EventType: { CLOCK: "CLOCK" },
+    TriggerSource: { CLOCK: "CLOCK_SOURCE" },
     getProjectTriggers: () => Array.from(ownerNotificationTriggers),
     deleteTrigger: (trigger) => {
       const index = ownerNotificationTriggers.indexOf(trigger);
@@ -685,6 +698,8 @@ const context = {
         handler,
         minutes: 0,
         getHandlerFunction: () => handler,
+        getEventType: () => "CLOCK",
+        getTriggerSource: () => "CLOCK_SOURCE",
         timeBased() { return this; },
         everyMinutes(minutes) { this.minutes = minutes; return this; },
         create() { ownerNotificationTriggers.push(this); return this; }
@@ -711,7 +726,24 @@ const context = {
 };
 
 vm.createContext(context);
+const injectedBindings = new Map(Object.entries(context));
 vm.runInContext(appsScriptSource, context);
+const webHandlers = ["doGet", "doPost"];
+const publicDeclarations = Array.from(
+  appsScriptSource.matchAll(/^(?:async\s+)?function\s+([\w$]+)\s*\(/gm), match => match[1]
+).filter(name => !name.endsWith("_"));
+assert.deepEqual(publicDeclarations.sort(), webHandlers, "Only one declaration per web handler is allowed");
+// Function declarations and var assignments appear on the VM global object.
+// Top-level const/let aliases do not; check those bindings separately.
+const publicFunctions = Object.getOwnPropertyNames(context).filter(name =>
+  context[name] !== injectedBindings.get(name) && typeof context[name] === "function" && !name.endsWith("_")
+);
+for (const [, name] of appsScriptSource.matchAll(/^(?:const|let|class)\s+([\w$]+)/gm)) {
+  if (!name.endsWith("_") && vm.runInContext(`typeof ${name}`, context) === "function") {
+    publicFunctions.push(name);
+  }
+}
+assert.deepEqual(publicFunctions.sort(), webHandlers, "Only the two web handlers may be public Apps Script functions");
 
 const documentedLedgerHeaders = (sheetName) => {
   const headingIndex = squareJourneyPilot.indexOf(`### \`${sheetName}\``);
@@ -738,7 +770,7 @@ ledgerSpecs.forEach((spec) => {
 
 const leadRowsBeforeLedgerSetup = structuredClone(rows);
 const leadWritesBeforeLedgerSetup = sheet.__getWriteOperationCount();
-const missingLedgerDiagnostic = JSON.parse(JSON.stringify(context.diagnoseJourneyLedgerSetup()));
+const missingLedgerDiagnostic = JSON.parse(JSON.stringify(context.diagnoseJourneyLedgerSetup_()));
 assert.equal(missingLedgerDiagnostic.ready, false);
 assert.equal(missingLedgerDiagnostic.read_only, true);
 assert.deepEqual(
@@ -751,7 +783,7 @@ assert.equal(
   leadWritesBeforeLedgerSetup,
   "Read-only diagnosis must not write or format the lead tab"
 );
-const firstLedgerSetup = JSON.parse(JSON.stringify(context.setupJourneyLedgerSheets()));
+const firstLedgerSetup = JSON.parse(JSON.stringify(context.setupJourneyLedgerSheets_()));
 assert.equal(firstLedgerSetup.ready, true);
 assert.equal(firstLedgerSetup.created_count, 2);
 assert.equal(firstLedgerSetup.initialized_count, 0);
@@ -788,7 +820,7 @@ const ledgerRowsBeforeRepeat = new Map(
 const ledgerWriteCountsBeforeDiagnostic = new Map(
   Array.from(ledgerSheets, ([name, ledgerSheet]) => [name, ledgerSheet.__getWriteOperationCount()])
 );
-const ledgerDiagnostic = JSON.parse(JSON.stringify(context.diagnoseJourneyLedgerSetup()));
+const ledgerDiagnostic = JSON.parse(JSON.stringify(context.diagnoseJourneyLedgerSetup_()));
 assert.equal(ledgerDiagnostic.ready, true);
 assert.equal(ledgerDiagnostic.read_only, true);
 ledgerSpecs.forEach((spec) => {
@@ -798,7 +830,7 @@ ledgerSpecs.forEach((spec) => {
     `${spec.name} diagnosis must perform zero writes`
   );
 });
-const repeatedLedgerSetup = JSON.parse(JSON.stringify(context.setupJourneyLedgerSheets()));
+const repeatedLedgerSetup = JSON.parse(JSON.stringify(context.setupJourneyLedgerSheets_()));
 assert.equal(repeatedLedgerSetup.created_count, 0);
 assert.equal(repeatedLedgerSetup.initialized_count, 0);
 assert.equal(repeatedLedgerSetup.verified_count, 2);
@@ -827,7 +859,7 @@ ledgerSheets.set(
   makeSheet([["wrong_header"]], 500099, "Journey Events")
 );
 assert.throws(
-  () => context.setupJourneyLedgerSheets(),
+  () => context.setupJourneyLedgerSheets_(),
   /Journey ledger preflight failed: Journey Events \(header mismatch\)/,
   "A nonblank ledger header mismatch must fail instead of being overwritten"
 );
@@ -846,7 +878,7 @@ assert.deepEqual(rows, leadRowsBeforeLedgerSetup, "Mismatch failure must not edi
 const expectLedgerPreflightFailure = (sheetName, testSheet, pattern) => {
   ledgerSheets.clear();
   ledgerSheets.set(sheetName, testSheet);
-  assert.throws(() => context.setupJourneyLedgerSheets(), pattern);
+  assert.throws(() => context.setupJourneyLedgerSheets_(), pattern);
   assert.equal(ledgerSheets.size, 1, "Rejected preflight must not partially create another ledger tab");
   assert.deepEqual(rows, leadRowsBeforeLedgerSetup, "Rejected preflight must not edit the lead tab");
   assert.equal(sheet.__getWriteOperationCount(), leadWritesBeforeLedgerSetup);
@@ -905,7 +937,7 @@ ledgerSheets.clear();
 ledgerSpecs.forEach((spec, index) => {
   ledgerSheets.set(spec.name, makeSheet([], 500110 + index, spec.name));
 });
-const initializedBlankLedgers = JSON.parse(JSON.stringify(context.setupJourneyLedgerSheets()));
+const initializedBlankLedgers = JSON.parse(JSON.stringify(context.setupJourneyLedgerSheets_()));
 assert.equal(initializedBlankLedgers.created_count, 0);
 assert.equal(initializedBlankLedgers.initialized_count, 2);
 ledgerSpecs.forEach((spec) => {
@@ -1339,11 +1371,11 @@ const notificationRows = [["timestamp", "name", "phone", "email", "source_ip"]];
 const notificationSheet = makeSheet(notificationRows, 24680);
 activeSheet = notificationSheet;
 scriptProperties.OWNER_NOTIFICATION_ENABLED = "true";
-assert.equal(context.authorizeOwnerNotificationMailAccess().message_sent, false);
+assert.equal(context.authorizeOwnerNotificationMailAccess_().message_sent, false);
 assert.equal(ownerNotificationMails.length, 0);
 
 scriptProperties.SHEET_NAME = "missing tab";
-const missingSheetDiagnostic = context.diagnoseOwnerNotifications();
+const missingSheetDiagnostic = context.diagnoseOwnerNotifications_();
 assert.equal(missingSheetDiagnostic.properties_complete, true);
 assert.equal(missingSheetDiagnostic.sheet_tab_found, false);
 assert.equal(missingSheetDiagnostic.configuration_valid, false);
@@ -1351,16 +1383,16 @@ assert.equal(missingSheetDiagnostic.sheet_resolution, "sheet_not_found");
 assert.equal(missingSheetDiagnostic.sheet_url, "");
 assert.equal(missingSheetDiagnostic.queue, null);
 assert.throws(
-  () => context.processPendingOwnerNotifications(),
+  () => context.processPendingOwnerNotifications_(),
   /Script Properties are invalid/
 );
 assert.throws(
-  () => context.installOwnerNotificationTrigger(),
+  () => context.installOwnerNotificationTrigger_(),
   /Script Properties must be complete and enabled/
 );
 scriptProperties.SHEET_NAME = "spartan leads";
 
-const configuredDiagnostic = context.diagnoseOwnerNotifications();
+const configuredDiagnostic = context.diagnoseOwnerNotifications_();
 assert.equal(configuredDiagnostic.delivery_enabled, true);
 assert.equal(configuredDiagnostic.properties_complete, true);
 assert.equal(configuredDiagnostic.sheet_tab_found, true);
@@ -1375,18 +1407,52 @@ assert.equal(configuredDiagnostic.current_account_trigger_present, false);
 assert.equal(configuredDiagnostic.operational, false);
 
 context.ScriptApp.newTrigger("unrelatedWorker").timeBased().everyMinutes(30).create();
-const firstTriggerInstall = context.installOwnerNotificationTrigger();
-const secondTriggerInstall = context.installOwnerNotificationTrigger();
+const legacyOwnerTrigger = context.ScriptApp.newTrigger("processPendingOwnerNotifications")
+  .timeBased().everyMinutes(15).create();
+const createTrigger = context.ScriptApp.newTrigger;
+try {
+  context.ScriptApp.newTrigger = () => { throw new Error("creation unavailable"); };
+  assert.throws(() => context.installOwnerNotificationTrigger_(), /creation unavailable/);
+  assert.ok(ownerNotificationTriggers.includes(legacyOwnerTrigger));
+} finally {
+  context.ScriptApp.newTrigger = createTrigger;
+}
+const firstTriggerInstall = context.installOwnerNotificationTrigger_();
+const firstPrivateClock = ownerNotificationTriggers.at(-1);
+const secondTriggerInstall = context.installOwnerNotificationTrigger_();
 const ownerTriggers = ownerNotificationTriggers.filter(
-  (trigger) => trigger.getHandlerFunction() === "processPendingOwnerNotifications"
+  (trigger) => trigger.getHandlerFunction() === "processPendingOwnerNotifications_"
 );
-assert.equal(ownerNotificationTriggers.length, 2, "Installer must preserve unrelated current-account triggers");
+assert.equal(ownerNotificationTriggers.length, 3, "Installer must preserve unrelated and legacy schedules");
+assert.ok(ownerNotificationTriggers.includes(legacyOwnerTrigger));
 assert.equal(ownerTriggers.length, 1, "Trigger installation must not create owner-alert duplicates");
+assert.equal(ownerTriggers[0], firstPrivateClock, "A repeat install must retain the existing clock");
 assert.equal(ownerTriggers[0].minutes, 15);
+assert.equal(firstTriggerInstall.handler, "processPendingOwnerNotifications_");
+assert.equal(firstTriggerInstall.interval_minutes, 15);
+assert.equal(secondTriggerInstall.interval_minutes, null, "Do not infer an existing clock's cadence");
 assert.equal(firstTriggerInstall.current_account_trigger_count, 1);
-assert.equal(secondTriggerInstall.removed_current_account_trigger_count, 1);
+assert.equal(secondTriggerInstall.removed_current_account_trigger_count, 0);
 assert.equal(secondTriggerInstall.current_account_trigger_count, 1);
-const operationalDiagnostic = context.diagnoseOwnerNotifications();
+const intendedSchedule = [...ownerNotificationTriggers];
+for (const invalidClock of [
+  { ...firstPrivateClock, getEventType: () => "ON_EDIT" },
+  { ...firstPrivateClock, getTriggerSource: () => "SPREADSHEETS" }
+]) {
+  ownerNotificationTriggers[ownerNotificationTriggers.length - 1] = invalidClock;
+  const before = [...ownerNotificationTriggers];
+  assert.equal(context.diagnoseOwnerNotifications_().operational, false);
+  assert.throws(() => context.installOwnerNotificationTrigger_(), /Inspect the owner notification triggers/);
+  assert.deepEqual(ownerNotificationTriggers, before);
+}
+ownerNotificationTriggers.splice(0, ownerNotificationTriggers.length, ...intendedSchedule);
+const duplicateClock = context.ScriptApp.newTrigger("processPendingOwnerNotifications_")
+  .timeBased().everyMinutes(15).create();
+assert.equal(context.diagnoseOwnerNotifications_().operational, false);
+assert.throws(() => context.installOwnerNotificationTrigger_(), /Inspect the owner notification triggers/);
+assert.deepEqual(ownerNotificationTriggers, [...intendedSchedule, duplicateClock]);
+ownerNotificationTriggers.pop();
+const operationalDiagnostic = context.diagnoseOwnerNotifications_();
 assert.equal(operationalDiagnostic.current_account_trigger_count, 1);
 assert.equal(operationalDiagnostic.current_account_trigger_present, true);
 assert.equal(operationalDiagnostic.operational, true);
@@ -1426,7 +1492,7 @@ assert.match(submit({
   email_consent: "yes"
 }).html, /updates=pending/);
 
-const sentOwnerSummary = context.processPendingOwnerNotifications();
+const sentOwnerSummary = context.processPendingOwnerNotifications_();
 assert.equal(sentOwnerSummary.state, "sent");
 assert.equal(sentOwnerSummary.claimed, 4);
 assert.equal(sentOwnerSummary.coupon_claims, 2);
@@ -1451,7 +1517,7 @@ notificationRows.slice(1).forEach((row) => {
   assert.ok(row[notificationIndexOf("owner_notification_attempted_at")] instanceof Date);
   assert.ok(row[notificationIndexOf("owner_notification_sent_at")] instanceof Date);
 });
-assert.equal(context.processPendingOwnerNotifications().state, "idle");
+assert.equal(context.processPendingOwnerNotifications_().state, "idle");
 assert.equal(ownerNotificationMails.length, 1, "An idle worker must not send an email");
 
 assert.match(submit({
@@ -1462,7 +1528,7 @@ assert.match(submit({
   email_consent: "yes"
 }).html, /updates=pending/);
 ownerNotificationMailShouldFail = true;
-assert.throws(() => context.processPendingOwnerNotifications(), /test mail failure/);
+assert.throws(() => context.processPendingOwnerNotifications_(), /test mail failure/);
 ownerNotificationMailShouldFail = false;
 assert.equal(notificationRows.at(-1)[notificationIndexOf("owner_notification_status")], "failed");
 assert.equal(ownerNotificationMails.length, 1, "A failed batch must not be recorded as another sent mail");
@@ -1475,7 +1541,7 @@ notificationRows.push(notificationRows[0].map((header) => ({
   owner_notification_status: "attempting"
 })[header] ?? ""));
 const ambiguousRow = notificationRows.at(-1);
-const requeueResult = context.requeueFailedOwnerNotifications();
+const requeueResult = context.requeueFailedOwnerNotifications_();
 assert.deepEqual(JSON.parse(JSON.stringify(requeueResult)), {
   requeued: 1,
   remaining_failed: 0,
@@ -1483,13 +1549,13 @@ assert.deepEqual(JSON.parse(JSON.stringify(requeueResult)), {
 });
 assert.equal(transientFailureRow[notificationIndexOf("owner_notification_status")], "pending");
 assert.equal(ambiguousRow[notificationIndexOf("owner_notification_status")], "attempting");
-const recoveredOwnerSummary = context.processPendingOwnerNotifications();
+const recoveredOwnerSummary = context.processPendingOwnerNotifications_();
 assert.equal(recoveredOwnerSummary.state, "sent");
 assert.equal(recoveredOwnerSummary.claimed, 1);
 assert.equal(recoveredOwnerSummary.finalized, 1);
 assert.equal(ownerNotificationMails.length, 2);
 assert.equal(ambiguousRow[notificationIndexOf("owner_notification_status")], "attempting");
-assert.equal(context.processPendingOwnerNotifications().state, "idle");
+assert.equal(context.processPendingOwnerNotifications_().state, "idle");
 
 const boundedRecoveryRows = [Array.from(notificationRows[0])];
 const boundedRecoveryIndexOf = (header) => boundedRecoveryRows[0].indexOf(header);
@@ -1510,7 +1576,7 @@ boundedRecoveryRows.push(boundedRecoveryRows[0].map((header) => ({
   owner_notification_status: "attempting"
 })[header] ?? ""));
 activeSheet = makeSheet(boundedRecoveryRows, 24681);
-const boundedRecovery = context.requeueFailedOwnerNotifications();
+const boundedRecovery = context.requeueFailedOwnerNotifications_();
 assert.equal(boundedRecovery.requeued, 50);
 assert.equal(boundedRecovery.remaining_failed, 1);
 assert.equal(boundedRecovery.limit, 50);
@@ -1546,7 +1612,7 @@ for (let index = 0; index < 51; index += 1) {
 }
 activeSheet = makeSheet(boundedWorkerRows, 24682);
 ownerNotificationMails.length = 0;
-const firstBoundedWorkerSummary = context.processPendingOwnerNotifications();
+const firstBoundedWorkerSummary = context.processPendingOwnerNotifications_();
 assert.equal(firstBoundedWorkerSummary.claimed, 50);
 assert.equal(firstBoundedWorkerSummary.email_consent_grants, 50);
 assert.equal(firstBoundedWorkerSummary.finalized, 50);
@@ -1556,7 +1622,7 @@ assert.equal(
   ).length,
   1
 );
-const secondBoundedWorkerSummary = context.processPendingOwnerNotifications();
+const secondBoundedWorkerSummary = context.processPendingOwnerNotifications_();
 assert.equal(secondBoundedWorkerSummary.claimed, 1);
 assert.equal(secondBoundedWorkerSummary.finalized, 1);
 assert.equal(ownerNotificationMails.length, 2);
@@ -1578,7 +1644,7 @@ ownerNotificationMailHook = () => {
   finalizationMismatchRows[1][finalizationMismatchIndexOf("owner_notification_status")] = "pending";
 };
 assert.throws(
-  () => context.processPendingOwnerNotifications(),
+  () => context.processPendingOwnerNotifications_(),
   /finalization was incomplete \(0\/1\)/
 );
 ownerNotificationMailHook = null;
@@ -1589,7 +1655,7 @@ assert.ok(quarantinedMismatchRow);
 assert.equal(quarantinedMismatchRow[finalizationMismatchIndexOf("owner_notification_status")], "attempting");
 assert.equal(quarantinedMismatchRow[finalizationMismatchIndexOf("owner_notification_sent_at")], "");
 assert.equal(ownerNotificationMails.length, 1);
-const mismatchFollowup = context.processPendingOwnerNotifications();
+const mismatchFollowup = context.processPendingOwnerNotifications_();
 assert.equal(mismatchFollowup.state, "idle");
 assert.equal(mismatchFollowup.sent, false);
 assert.equal(ownerNotificationMails.length, 1, "An ambiguous attempting row must not be sent again");

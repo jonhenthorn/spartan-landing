@@ -2,6 +2,20 @@
 
 This file records external configuration that cannot be inferred from GitHub alone. It contains no credentials or customer data. Treat every item as a dated snapshot and reverify it after account, DNS, analytics or deployment changes.
 
+## Verified December 28, 2026
+
+### Google form deployment and owner clock
+
+The public deployment and saved editor were verified separately. The original web-app URL, execution identity, access settings and v3.2 handler string stayed the same. Only `doGet` and `doPost` remained public in both sources. The August timer name below is historical; do not reinstall it.
+
+| Verified artifact | SHA-256 of captured source |
+| --- | --- |
+| Public Version 15 `Code.gs` (Version 14 plus private-function correction) | `bbe498dbb8d64d2309d8b8a7df1d8a4d59b5ff7031a2dc54af00dd16d2c4a6db` |
+| Saved editor Head `Code.gs` (retains unpublished ledger work) | `7579c4e672400796e98a6fdccb5212ff2376da82c263c905ad61e9becf11b023` |
+| Unchanged `appsscript.json` in both | `cd31a65b502af5d9ccd0abd6f7204b1bb7aa9cc68bfcdc1b2e61f556458f064e` |
+
+An anonymous parameter-free GET completed on Version 15. The owner account showed one remaining 15-minute `processPendingOwnerNotifications_` Head timer. Two automatic runs completed at 03:06:13 and 03:21:13 Central, the latter on the restored Head. Both were idle: no mail was sent, and this check did not test inbox delivery or submit a live form. No Cloudflare changes were made. For future releases, see the [separate source and clock checks](../apps-script/README.md#production-release-boundary--verified-december-28-2026).
+
 ## Verified August 16, 2026
 
 ### Google owner submission alerts

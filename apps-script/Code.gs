@@ -1,11 +1,9 @@
 /**
  * Spartan Nutrition website form handler.
  *
- * Deploy this file as the existing Google Apps Script web app that owns the
- * current lead Sheet. New forms submit by authenticated Cloudflare Worker POST
- * with a native HTML POST fallback. During the site transition, legacy GET
- * coupon claims remain accepted so cached copies of the old page cannot
- * silently lose leads.
+ * Development source, not the production web version or saved editor Head.
+ * See README.md before any release. Forms submit by authenticated Worker POST
+ * with a native HTML POST fallback. Legacy GET claims require a valid cutoff.
  *
  * Private configuration belongs in Apps Script Properties, never in GitHub.
  */
@@ -1441,7 +1439,7 @@ function summarizeJourneyLedgerInspection_(inspection) {
  * Owner-run read-only diagnostic. It does not create, format or protect tabs,
  * and it never reads or returns lead-row contents.
  */
-function diagnoseJourneyLedgerSetup() {
+function diagnoseJourneyLedgerSetup_() {
   const config = getJourneyLedgerSetupConfig_();
   const inspections = JOURNEY_LEDGER_SHEET_SPECS.map(
     spec => inspectJourneyLedgerSheet_(config.spreadsheet, spec)
@@ -1473,7 +1471,7 @@ function diagnoseJourneyLedgerSetup() {
  * data. Both existing ledger tabs are preflighted before either is changed, so
  * a nonblank header mismatch fails without a partial setup.
  */
-function setupJourneyLedgerSheets() {
+function setupJourneyLedgerSheets_() {
   const lock = LockService.getScriptLock();
   lock.waitLock(LOCK_TIMEOUT_MS);
 
@@ -1556,7 +1554,7 @@ function setupJourneyLedgerSheets() {
  * only the number format of the configured identifier columns and never calls
  * setValues(), appendRow() or any provider service.
  */
-function repairJourneyLedgerPlainTextFormatting() {
+function repairJourneyLedgerPlainTextFormatting_() {
   const lock = LockService.getScriptLock();
   lock.waitLock(LOCK_TIMEOUT_MS);
 
@@ -1653,12 +1651,12 @@ function getSquareJourneyConfig_() {
   };
 }
 
-function diagnoseSquareJourneyConfiguration() {
+function diagnoseSquareJourneyConfiguration_() {
   const config = getSquareJourneyConfig_();
   let ledgerReady = false;
   let ledgerSheets = [];
   try {
-    const ledger = diagnoseJourneyLedgerRuntime();
+    const ledger = diagnoseJourneyLedgerRuntime_();
     ledgerReady = ledger.ready;
     ledgerSheets = ledger.sheets;
   } catch (error) {
@@ -2022,7 +2020,7 @@ function getJourneyLedgerRuntime_() {
   };
 }
 
-function diagnoseJourneyLedgerRuntime() {
+function diagnoseJourneyLedgerRuntime_() {
   const runtime = getJourneyLedgerRuntime_();
   const sheets = [runtime.identityLinks, runtime.journeyEvents].map(entry => ({
     sheet_name: entry.inspection.spec.name,
@@ -2734,7 +2732,7 @@ function isOwnerNotificationConfigured_() {
  * Owner-run authorization preflight. This requests MailApp permission and
  * reports quota without sending a message or reading customer fields.
  */
-function authorizeOwnerNotificationMailAccess() {
+function authorizeOwnerNotificationMailAccess_() {
   const result = {
     notification_version: OWNER_NOTIFICATION_VERSION,
     remaining_daily_quota: MailApp.getRemainingDailyQuota(),
@@ -2746,36 +2744,56 @@ function authorizeOwnerNotificationMailAccess() {
 
 function getOwnerNotificationTriggersForCurrentAccount_() {
   return ScriptApp.getProjectTriggers()
-    .filter(trigger => trigger.getHandlerFunction() === 'processPendingOwnerNotifications');
+    .filter(trigger => trigger.getHandlerFunction() === 'processPendingOwnerNotifications_');
+}
+
+function isOwnerNotificationClock_(trigger) {
+  return trigger.getEventType() === ScriptApp.EventType.CLOCK &&
+    trigger.getTriggerSource() === ScriptApp.TriggerSource.CLOCK;
 }
 
 /**
- * Owner-run trigger installer. It replaces only current-account triggers for
- * this exact handler so repeated setup by the durable owner cannot duplicate
- * alert emails.
+ * The owner registers the private clock handler once. Preserve existing
+ * triggers so a failed creation cannot remove a working schedule.
  */
-function installOwnerNotificationTrigger() {
+function installOwnerNotificationTrigger_() {
   const config = getOwnerNotificationConfig_();
   if (!config.enabled || !config.valid) {
     throw new Error('Owner notification Script Properties must be complete and enabled.');
   }
 
-  const existingTriggers = getOwnerNotificationTriggersForCurrentAccount_();
-  existingTriggers.forEach(trigger => ScriptApp.deleteTrigger(trigger));
-
-  ScriptApp.newTrigger('processPendingOwnerNotifications')
-    .timeBased()
-    .everyMinutes(15)
-    .create();
-
-  const currentAccountTriggerCount = getOwnerNotificationTriggersForCurrentAccount_().length;
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  let currentAccountTriggerCount;
+  let created = false;
+  try {
+    const existing = getOwnerNotificationTriggersForCurrentAccount_();
+    if (existing.length > 1 || !existing.every(isOwnerNotificationClock_)) {
+      throw new Error('Inspect the owner notification triggers before changing the schedule.');
+    }
+    if (!existing.length) {
+      ScriptApp.newTrigger('processPendingOwnerNotifications_')
+        .timeBased()
+        .everyMinutes(15)
+        .create();
+      created = true;
+    }
+    const clocks = getOwnerNotificationTriggersForCurrentAccount_();
+    currentAccountTriggerCount = clocks.length;
+    if (currentAccountTriggerCount !== 1 || !isOwnerNotificationClock_(clocks[0])) {
+      throw new Error('Verify the owner notification schedule.');
+    }
+  } finally {
+    lock.releaseLock();
+  }
 
   const result = {
     notification_version: OWNER_NOTIFICATION_VERSION,
-    handler: 'processPendingOwnerNotifications',
-    interval_minutes: 15,
+    handler: 'processPendingOwnerNotifications_',
+    // The existing clock's recurrence must be verified in the owner's console.
+    interval_minutes: created ? 15 : null,
     installed: currentAccountTriggerCount === 1,
-    removed_current_account_trigger_count: existingTriggers.length,
+    removed_current_account_trigger_count: 0,
     current_account_trigger_count: currentAccountTriggerCount
   };
   console.log(JSON.stringify(result));
@@ -2786,9 +2804,10 @@ function installOwnerNotificationTrigger() {
  * Owner-run, no-send queue diagnostic. Counts only delivery states and never
  * returns customer names, phone numbers, email addresses, or coupon codes.
  */
-function diagnoseOwnerNotifications() {
+function diagnoseOwnerNotifications_() {
   const config = getOwnerNotificationConfig_();
-  const currentAccountTriggerCount = getOwnerNotificationTriggersForCurrentAccount_().length;
+  const triggers = getOwnerNotificationTriggersForCurrentAccount_();
+  const currentAccountTriggerCount = triggers.length;
   let counts = null;
 
   if (config.valid) {
@@ -2818,7 +2837,8 @@ function diagnoseOwnerNotifications() {
     sheet_url: config.sheetUrl,
     current_account_trigger_count: currentAccountTriggerCount,
     current_account_trigger_present: currentAccountTriggerCount > 0,
-    operational: config.enabled && config.valid && currentAccountTriggerCount === 1,
+    operational: config.enabled && config.valid &&
+      currentAccountTriggerCount === 1 && isOwnerNotificationClock_(triggers[0]),
     remaining_daily_quota: MailApp.getRemainingDailyQuota(),
     queue: counts
   };
@@ -2832,7 +2852,7 @@ function diagnoseOwnerNotifications() {
  * permission record. Claimed rows are never automatically reclaimed after an
  * ambiguous send/finalize failure, preventing duplicate owner messages.
  */
-function processPendingOwnerNotifications() {
+function processPendingOwnerNotifications_() {
   const config = getOwnerNotificationConfig_();
   const summary = {
     notification_version: OWNER_NOTIFICATION_VERSION,
@@ -2979,7 +2999,7 @@ function collectOwnerNotificationRecordsByStatus_(rows, headers, requiredStatus)
  * bounded batch of explicit failed rows and never touches attempting rows,
  * whose delivery outcome may be ambiguous.
  */
-function requeueFailedOwnerNotifications() {
+function requeueFailedOwnerNotifications_() {
   const config = getOwnerNotificationConfig_();
   if (!config.valid) {
     throw new Error('Owner notification Script Properties or Sheet tab are invalid.');
@@ -3382,7 +3402,7 @@ function getBrevoConfig_() {
  * result intentionally excludes the API key, subscriber data, and template
  * content so it is safe to review in the Apps Script execution log.
  */
-function diagnoseBrevoConfiguration() {
+function diagnoseBrevoConfiguration_() {
   const config = getBrevoConfig_();
   if (!config.enabled || !config.valid) {
     throw new Error('Brevo DOI Script Properties must be complete and enabled before diagnosis.');
@@ -3540,7 +3560,7 @@ function requestBrevoDoubleOptIn_(contact, config) {
  * retries a confirmation already requested, never clears a provider
  * suppression, and never processes more than 25 normalized email addresses.
  */
-function retryPendingBrevoConfirmations() {
+function retryPendingBrevoConfirmations_() {
   const config = getBrevoConfig_();
   if (!config.enabled || !config.valid) {
     throw new Error('Brevo DOI Script Properties must be complete and enabled before retrying.');

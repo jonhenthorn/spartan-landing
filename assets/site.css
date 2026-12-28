@@ -499,6 +499,22 @@ button,
   text-underline-offset: 0.2em;
 }
 
+.menu-hero {
+  padding-block: clamp(2rem, 5vw, 4.5rem);
+}
+
+.page-hero-copy > p.pickup-note {
+  font-size: 0.95rem;
+}
+
+.page-hero-copy p a,
+.intent-card p a {
+  color: var(--teal-dark);
+  font-weight: 750;
+  text-underline-offset: 0.2em;
+}
+
+.menu-hero-grid,
 .product-hero-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(20rem, 0.8fr);
@@ -734,6 +750,30 @@ button,
 .release-copy > p:not(.eyebrow) {
   color: var(--muted);
   font-size: 1.05rem;
+}
+
+.menu-finder {
+  max-width: 34rem;
+  margin: 0 auto 1.5rem;
+}
+
+.menu-filter-controls {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.menu-filter-controls input {
+  min-width: 0;
+}
+
+.menu-finder [role="status"] {
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.menu-grid.single-panel {
+  grid-template-columns: 1fr;
 }
 
 .menu-grid {
@@ -1014,6 +1054,10 @@ button,
 .action-card > * {
   position: relative;
   z-index: 1;
+}
+
+.action-card .eyebrow {
+  color: inherit;
 }
 
 .action-card h3 {
@@ -2215,6 +2259,7 @@ dialog::backdrop {
   .updates-grid,
   .visit-grid,
   .visit-map-copy,
+  .menu-hero-grid,
   .product-hero-grid,
   .savings-grid {
     grid-template-columns: 1fr;
@@ -2226,6 +2271,10 @@ dialog::backdrop {
 
   .take-home-tea-options {
     grid-template-columns: 1fr;
+  }
+
+  .menu-hero .hero-photo {
+    display: none;
   }
 
   .hero-copy {
@@ -2286,10 +2335,11 @@ dialog::backdrop {
 @media (max-width: 700px) {
   html {
     scroll-padding-top: 6rem;
+    scroll-padding-bottom: calc(4.25rem + env(safe-area-inset-bottom));
   }
 
   body {
-    padding-bottom: 4.25rem;
+    padding-bottom: calc(4.25rem + env(safe-area-inset-bottom));
   }
 
   .announcement .container {
