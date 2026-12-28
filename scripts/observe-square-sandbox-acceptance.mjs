@@ -930,6 +930,8 @@ SELECT
   (SELECT COALESCE(MAX(expires_at), '') FROM canonical_ready_passes)
     AS canonical_ready_pass_max_expires_at;`;
 
+// Aggregate the pairs once. Repeating the full CTE for each scalar count exceeds
+// SQLite 3.54's nesting limit. COUNT with FILTER still returns zero for no pairs.
 const D1_P02_QUERY = `
 WITH normalized_webhook_events AS (
   SELECT w.event_id, w.event_type, w.object_id, w.merchant_id,
@@ -1510,89 +1512,89 @@ SELECT
   (SELECT COUNT(*) FROM p02_stages WHERE phase = 'COMPLETE') AS p02_complete_count,
   (SELECT COUNT(*) FROM p02_stages WHERE phase = 'INVALID') AS p02_invalid_count,
   (SELECT COUNT(*) FROM p02_stages WHERE phase = 'MALFORMED') AS p02_malformed_count,
-  (SELECT COUNT(*) FROM p02_control_pairs) AS source_redemption_pair_count,
-  (SELECT COUNT(*) FROM p02_control_pairs
+  COUNT(*) AS source_redemption_pair_count,
+  COUNT(*) FILTER (
     WHERE apps_done_ready = 1 AND removal_pending_ready = 1)
     AS source_apps_pending_pair_count,
-  (SELECT COUNT(*) FROM p02_control_pairs
+  COUNT(*) FILTER (
     WHERE apps_done_ready = 1
       AND removal_wait_ready = 1 AND wait_before_apps_ready = 1)
     AS source_apps_wait_pair_count,
-  (SELECT COUNT(*) FROM p02_control_pairs
+  COUNT(*) FILTER (
     WHERE apps_done_ready = 1
       AND (removal_pending_ready = 1 OR (removal_wait_ready = 1 AND wait_before_apps_ready = 1)))
     AS source_apps_ready_pair_count,
-  (SELECT COUNT(*) FROM p02_control_pairs
+  COUNT(*) FILTER (
     WHERE apps_done_ready = 1 AND removal_admitted_attempt_one_control_ready = 1)
     AS source_removal_admitted_attempt_one_pair_count,
-  (SELECT COUNT(*) FROM p02_control_pairs
+  COUNT(*) FILTER (
     WHERE apps_done_ready = 1 AND removal_admitted_attempt_two_control_ready = 1)
     AS source_removal_admitted_attempt_two_pair_count,
-  (SELECT COUNT(*) FROM p02_control_pairs
+  COUNT(*) FILTER (
     WHERE apps_done_ready = 1
       AND (removal_admitted_attempt_one_control_ready = 1
         OR removal_admitted_attempt_two_control_ready = 1))
     AS source_removal_admitted_pair_count,
-  (SELECT COUNT(*) FROM p02_control_pairs
+  COUNT(*) FILTER (
     WHERE apps_done_ready = 1
       AND removal_fault_attempt_one_ready = 1 AND fault_attempt_one_control_ready = 1)
     AS source_fault_attempt_one_pair_count,
-  (SELECT COUNT(*) FROM p02_control_pairs
+  COUNT(*) FILTER (
     WHERE apps_done_ready = 1
       AND removal_fault_attempt_two_ready = 1 AND fault_attempt_two_control_ready = 1)
     AS source_fault_attempt_two_pair_count,
-  (SELECT COUNT(*) FROM p02_control_pairs
+  COUNT(*) FILTER (
     WHERE apps_done_ready = 1
       AND ((removal_fault_attempt_one_ready = 1 AND fault_attempt_one_control_ready = 1)
         OR (removal_fault_attempt_two_ready = 1 AND fault_attempt_two_control_ready = 1)))
     AS source_fault_pair_count,
-  (SELECT COUNT(*) FROM p02_control_pairs
+  COUNT(*) FILTER (
     WHERE apps_done_ready = 1 AND recovery_admitted_attempt_two_control_ready = 1)
     AS source_recovery_admitted_attempt_two_pair_count,
-  (SELECT COUNT(*) FROM p02_control_pairs
+  COUNT(*) FILTER (
     WHERE apps_done_ready = 1 AND recovery_admitted_attempt_three_control_ready = 1)
     AS source_recovery_admitted_attempt_three_pair_count,
-  (SELECT COUNT(*) FROM p02_control_pairs
+  COUNT(*) FILTER (
     WHERE apps_done_ready = 1
       AND (recovery_admitted_attempt_two_control_ready = 1
         OR recovery_admitted_attempt_three_control_ready = 1))
     AS source_recovery_admitted_pair_count,
-  (SELECT COUNT(*) FROM p02_control_pairs WHERE redeemed_add_pending_ready = 1)
+  COUNT(*) FILTER ( WHERE redeemed_add_pending_ready = 1)
     AS source_add_pending_pair_count,
-  (SELECT COUNT(*) FROM p02_control_pairs WHERE redeemed_add_processing_ready = 1)
+  COUNT(*) FILTER ( WHERE redeemed_add_processing_ready = 1)
     AS source_add_processing_pair_count,
-  (SELECT COUNT(*) FROM p02_control_pairs WHERE redeemed_add_done_ready = 1)
+  COUNT(*) FILTER ( WHERE redeemed_add_done_ready = 1)
     AS source_add_done_pair_count,
-  (SELECT COUNT(*) FROM p02_control_pairs
+  COUNT(*) FILTER (
     WHERE redeemed_add_pending_ready = 1 OR redeemed_add_processing_ready = 1
       OR redeemed_add_done_ready = 1) AS source_add_safe_pair_count,
-  (SELECT COUNT(*) FROM p02_control_pairs
+  COUNT(*) FILTER (
     WHERE apps_done_ready = 1
       AND removal_done_attempt_two_ready = 1 AND complete_attempt_two_control_ready = 1)
     AS source_complete_core_attempt_two_pair_count,
-  (SELECT COUNT(*) FROM p02_control_pairs
+  COUNT(*) FILTER (
     WHERE apps_done_ready = 1
       AND removal_done_attempt_three_ready = 1 AND complete_attempt_three_control_ready = 1)
     AS source_complete_core_attempt_three_pair_count,
-  (SELECT COUNT(*) FROM p02_control_pairs
+  COUNT(*) FILTER (
     WHERE apps_done_ready = 1
       AND ((removal_done_attempt_two_ready = 1 AND complete_attempt_two_control_ready = 1)
         OR (removal_done_attempt_three_ready = 1 AND complete_attempt_three_control_ready = 1)))
     AS source_complete_core_pair_count,
-  (SELECT COUNT(*) FROM p02_control_pairs
+  COUNT(*) FILTER (
     WHERE apps_done_ready = 1 AND redeemed_add_done_ready = 1
       AND removal_done_attempt_two_ready = 1 AND complete_attempt_two_control_ready = 1)
     AS source_complete_attempt_two_pair_count,
-  (SELECT COUNT(*) FROM p02_control_pairs
+  COUNT(*) FILTER (
     WHERE apps_done_ready = 1 AND redeemed_add_done_ready = 1
       AND removal_done_attempt_three_ready = 1 AND complete_attempt_three_control_ready = 1)
     AS source_complete_attempt_three_pair_count,
-  (SELECT COUNT(*) FROM p02_control_pairs
+  COUNT(*) FILTER (
     WHERE apps_done_ready = 1 AND redeemed_add_done_ready = 1
       AND ((removal_done_attempt_two_ready = 1 AND complete_attempt_two_control_ready = 1)
         OR (removal_done_attempt_three_ready = 1 AND complete_attempt_three_control_ready = 1)))
     AS source_complete_pair_count,
-  (SELECT COUNT(*) FROM p02_control_pairs
+  COUNT(*) FILTER (
     WHERE invalid_control_ready = 1) AS source_invalid_pair_count,
   (SELECT json_group_array(json_array(state, error_code, row_count)) FROM (
     SELECT state, COALESCE(last_error_code, '') AS error_code, COUNT(*) AS row_count
@@ -1606,7 +1608,8 @@ SELECT
   (SELECT json_group_array(json_array(action, state, error_code, row_count)) FROM (
     SELECT action, state, COALESCE(last_error_code, '') AS error_code, COUNT(*) AS row_count
       FROM square_outbox GROUP BY action, state, COALESCE(last_error_code, '')
-      ORDER BY action, state, error_code)) AS outbox_buckets_json;`;
+      ORDER BY action, state, error_code)) AS outbox_buckets_json
+FROM p02_control_pairs;`;
 
 // Aggregate-only Q-02 evidence. Private event/object identifiers and payloads
 // remain inside SQL. The result exposes only fixed classifications and counts,

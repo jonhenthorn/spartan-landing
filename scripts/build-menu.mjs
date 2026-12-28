@@ -85,7 +85,17 @@ const sections = menu.sections.map((section) => {
 }).join("");
 
 const generatedMenu = `${menuStartMarker}
-    <div class="menu-grid">${sections}
+    <div class="menu-finder" data-menu-finder hidden>
+      <div class="field">
+        <label for="menu-filter">Find a flavor or drink</label>
+        <div class="menu-filter-controls">
+          <input type="search" id="menu-filter" aria-controls="drink-list" autocomplete="off" placeholder="Try mango or chocolate" />
+          <button type="button" class="button button-ghost" data-menu-clear>Clear</button>
+        </div>
+      </div>
+      <p role="status" data-menu-status></p>
+    </div>
+    <div class="menu-grid" id="drink-list">${sections}
     </div>
     <p class="menu-note">${escapeHtml(menu.note)}</p>
     ${menuEndMarker}`;

@@ -184,7 +184,7 @@ The idempotency key is `source_system:source_event_id:event_type`. One Square pa
 
 ### Header-only setup
 
-From the Apps Script editor, run `diagnoseJourneyLedgerSetup()` first. It is read-only and reports whether both exact tabs, schemas and formats are ready. Then run `setupJourneyLedgerSheets()` once from the durable owner account. The setup:
+From the Apps Script editor, run `diagnoseJourneyLedgerSetup_()` first. It is read-only and reports whether both exact tabs, schemas and formats are ready. Then run `setupJourneyLedgerSheets_()` once from the durable owner account. The setup:
 
 - Uses the configured existing `SPREADSHEET_ID` and validates the historic lead tab without changing it.
 - Creates only `Identity Links` and `Journey Events`, or initializes an exact-name tab only when it is truly blank.
@@ -192,7 +192,7 @@ From the Apps Script editor, run `diagnoseJourneyLedgerSetup()` first. It is rea
 - Rejects case-insensitive look-alike tab names, formulas, data rows, duplicate/reordered headers, extra cells and any other schema mismatch before creating either missing tab.
 - Performs zero writes on a second successful run and never appends journey data.
 
-After setup, run `diagnoseJourneyLedgerSetup()` again and require `ready=true`. Keep both tabs header-only until the controlled Square proof is reconciled and approved.
+After setup, run `diagnoseJourneyLedgerSetup_()` again and require `ready=true`. Keep both tabs header-only until the controlled Square proof is reconciled and approved.
 
 ## Matching rules
 

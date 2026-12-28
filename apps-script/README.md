@@ -6,6 +6,20 @@ The Sheet is the evidence record for website submissions. Brevo remains responsi
 
 This release does not create SMS permission, import historical contacts, send a marketing campaign, clear a Brevo suppression, or treat a confirmation request as a confirmed subscriber.
 
+## Production release boundary — verified December 28, 2026
+
+**Do not paste this repository's development `Code.gs` into the live project as a routine update.** Three different sources exist:
+
+- **Public form:** the existing `/exec` deployment served immutable Version 15, a private-function correction to Version 14. The v3.2 health string did not change. The deployment number must be checked separately.
+- **Saved editor Head:** the owner's single 15-minute `processPendingOwnerNotifications_` clock ran this source. Head retained unpublished ledger work. Saving editor code can affect scheduled mail even when the public version is unchanged.
+- **This directory:** development code includes additional Square and operations-health paths and a non-destructive trigger installer. It is neither of the two production snapshots. Committing it does not deploy it.
+
+Only `doGet` and `doPost` are public server functions. Keep the trailing `_` on every helper, including the clock handler. This prevents calls through [HTML-service client code](https://developers.google.com/apps-script/guides/html/communication#private_functions); it does not authenticate requests to the public handlers.
+
+For an approved form-only patch, capture and compare the exact active version, saved Head, both manifests and owner schedule first. Start from the active version, not Head. Run the local checks against the intended release and review all server files. Preserve the original URL, access settings, properties, Head-only code and working clock. Verify the immutable candidate and restored Head separately before selecting the approved numbered version on the existing deployment. Confirm the version, anonymous parameter-free health response and a natural private clock run afterward. Stop on a mismatch. Never publish a temporary migration helper or a public alias for a private function.
+
+See the [dated release evidence](../docs/EXTERNAL-CONFIGURATION.md#verified-december-28-2026) for the distinct source checksums and verification limits.
+
 ## Version and health contract
 
 Open the deployed `/exec` URL with no lead fields. Before the refreshed website is published, the response must identify v3 and report the computed legacy-GET state. For example, while a valid cutoff is still in the future:
@@ -36,7 +50,7 @@ Open the deployed `/exec` URL with no lead fields. Before the refreshed website 
 - `missing_cutoff`: the property is absent or blank.
 - `invalid_cutoff`: the value is not the required UTC ISO format.
 
-`worker_json_configured` proves only that a secret of the minimum length exists in Apps Script Properties; it never reveals the secret. The internal discovery contract version proves only that this handler recognizes signed discovery requests. `owner_notifications_configured` means owner delivery is enabled, the required properties are complete, and the exact configured `SHEET_NAME` tab currently resolves. It does not prove that the current account owns an operational trigger; use `diagnoseOwnerNotifications()` for that. Health proves which handler answers the endpoint. It does not prove that a POST reaches the intended Sheet, that the Worker secret matches, that Brevo can deliver the confirmation message, or that the browser result flow works.
+`worker_json_configured` proves only that a secret of the minimum length exists in Apps Script Properties; it never reveals the secret. The internal discovery contract version proves only that this handler recognizes signed discovery requests. `owner_notifications_configured` means owner delivery is enabled, the required properties are complete, and the exact configured `SHEET_NAME` tab currently resolves. It does not prove that the current account owns an operational trigger; use `diagnoseOwnerNotifications_()` for that. Health proves which handler answers the endpoint. It does not prove that a POST reaches the intended Sheet, that the Worker secret matches, that Brevo can deliver the confirmation message, or that the browser result flow works.
 
 ### Default-off signed operations health
 
@@ -114,11 +128,11 @@ Both Sheet properties are mandatory. There is no active-spreadsheet or first-tab
 
 ## Project 2 journey-ledger foundation
 
-`diagnoseJourneyLedgerSetup()` is an owner-run, read-only check for the two reviewed header-only tabs: `Identity Links` and `Journey Events`. It reports their exact-name, header, empty-state and formatting readiness without returning lead data or changing the workbook.
+`diagnoseJourneyLedgerSetup_()` is an owner-run, read-only check for the two reviewed header-only tabs: `Identity Links` and `Journey Events`. It reports their exact-name, header, empty-state and formatting readiness without returning lead data or changing the workbook.
 
-`setupJourneyLedgerSheets()` is the corresponding repeat-safe initializer. It uses the same required `SPREADSHEET_ID` and `SHEET_NAME`, validates the historic lead-tab contract read-only, and then creates or initializes only the two reviewed ledger tabs. It never calls `ensureHeaders_()`, adds columns to the lead tab, appends a contact/event, changes consent/provider state, or changes spreadsheet sharing.
+`setupJourneyLedgerSheets_()` is the corresponding repeat-safe initializer. It uses the same required `SPREADSHEET_ID` and `SHEET_NAME`, validates the historic lead-tab contract read-only, and then creates or initializes only the two reviewed ledger tabs. It never calls `ensureHeaders_()`, adds columns to the lead tab, appends a contact/event, changes consent/provider state, or changes spreadsheet sharing.
 
-`repairJourneyLedgerPlainTextFormatting()` is the explicit owner-run recovery for an initialized ledger whose configured identifier cells were changed to automatic formatting. It preflights both exact schemas and rejects formulas or header drift before making any change. It applies only the plain-text number format, performs no value writes or row appends, never edits the lead tab and is a verified no-op when formatting is already correct. Run `diagnoseSquareJourneyConfiguration()` afterward and require `ledger_ready=true` before re-enabling connector traffic.
+`repairJourneyLedgerPlainTextFormatting_()` is the explicit owner-run recovery for an initialized ledger whose configured identifier cells were changed to automatic formatting. It preflights both exact schemas and rejects formulas or header drift before making any change. It applies only the plain-text number format, performs no value writes or row appends, never edits the lead tab and is a verified no-op when formatting is already correct. Run `diagnoseSquareJourneyConfiguration_()` afterward and require `ledger_ready=true` before re-enabling connector traffic.
 
 Safety behavior:
 
@@ -134,7 +148,7 @@ The current workbook is private and owner-only. This initializer does not attemp
 
 The local code includes private, signed Square connector operations for one optional post-coupon profile connection. They are not used by the existing form Worker and are disabled unless `SQUARE_JOURNEY_ENABLED=true` with every matching property complete. Deploying the code with that flag false does not create a Square customer, add a group, append a journey event or expose the website option.
 
-`diagnoseSquareJourneyConfiguration()` sends no provider request and performs no write. It reports only contract/version readiness, boolean property checks and the current ledger diagnosis. Require `enabled=false`, `configured=false` and `writes_performed=0` for an inert deployment. Before a sandbox or canary write, configure the exact isolated environment, enable the flag only for the test window, and require `configured=true`, `ledger_ready=true` and the reviewed IDs.
+`diagnoseSquareJourneyConfiguration_()` sends no provider request and performs no write. It reports only contract/version readiness, boolean property checks and the current ledger diagnosis. Require `enabled=false`, `configured=false` and `writes_performed=0` for an inert deployment. Before a sandbox or canary write, configure the exact isolated environment, enable the flag only for the test window, and require `configured=true`, `ledger_ready=true` and the reviewed IDs.
 
 When enabled, the private operations behave as follows:
 
@@ -146,25 +160,31 @@ The first successful prepare may append the four reviewed Square-profile-consent
 
 ## Owner submission notifications
 
+### Updating a project with an existing clock trigger
+
+The December 28 clock migration is complete. **Do not reinstall the production timer or repeat the migration.** Inspect Triggers and Executions under the durable owner account. Verify one private time-based handler, a 15-minute cadence and a completed scheduled run. If an old public handler, unexpected schedule or another owner is involved, stop and reconcile before making changes. A trigger selector can omit a private function; never remove its underscore to make it appear.
+
 Website rows are created by the deployed Apps Script, so Google Sheet edit alerts and linked-Google-Form response rules are not a reliable notification mechanism for this flow. The handler instead records `owner_notification_status=pending` on every newly appended coupon or email-signup row. Duplicate contacts and exact retries that add no row also add no owner alert.
 
-`processPendingOwnerNotifications()` runs separately from the public form. It claims at most 50 pending rows, sends one counts-only email, and then records `sent` only when every claimed row is finalized. The email separately counts genuine new first-drink coupon claims and rows containing granted email consent. A new coupon row with permission appears in both category counts, while a repeat coupon form that writes only new consent is not mislabeled as a new coupon. The total is always the number of saved rows in the batch, not the sum of the overlapping categories. The email includes the exact restricted-Sheet tab URL ending in `#gid=<sheet id>` and contains no customer names, phone numbers, email addresses, coupon codes or consent details.
+`processPendingOwnerNotifications_()` runs separately from the public form. It claims at most 50 pending rows, sends one counts-only email, and then records `sent` only when every claimed row is finalized. The email separately counts genuine new first-drink coupon claims and rows containing granted email consent. A new coupon row with permission appears in both category counts, while a repeat coupon form that writes only new consent is not mislabeled as a new coupon. The total is always the number of saved rows in the batch, not the sum of the overlapping categories. The email includes the exact restricted-Sheet tab URL ending in `#gid=<sheet id>` and contains no customer names, phone numbers, email addresses, coupon codes or consent details.
 
-`diagnoseOwnerNotifications()` sends nothing. It independently reports whether the properties are complete, whether the configured tab actually resolves, its exact `#gid=` URL, whether delivery is enabled, queue counts, and how many matching triggers are visible to the current Google account. `operational=true` requires valid configuration, delivery enabled, and exactly one matching current-account trigger.
+`diagnoseOwnerNotifications_()` sends nothing. It reports whether the properties are complete, whether the configured tab resolves, its exact `#gid=` URL, whether delivery is enabled, queue counts and how many matching triggers are visible to the current Google account. In development, `operational=true` requires valid configuration, delivery enabled and exactly one matching private clock. It cannot verify other owners, cadence, inbox delivery or the absence of obsolete triggers.
 
-Before deploying a version that adds `MailApp`, keep `OWNER_NOTIFICATION_ENABLED=false`, select `authorizeOwnerNotificationMailAccess` in the Apps Script editor, and choose **Run** from the durable Spartan business account. Approve the new mail scope and confirm `message_sent=false`. A deployed web app or time-driven trigger cannot stop to request that authorization, so this preflight must happen before updating the live `/exec` deployment.
+### New installation only
 
-To activate safely:
+Before deploying a version that adds `MailApp`, keep `OWNER_NOTIFICATION_ENABLED=false`, select `authorizeOwnerNotificationMailAccess_` in the Apps Script editor, and choose **Run** from the durable Spartan business account. Approve the new mail scope and confirm `message_sent=false`. A deployed web app or time-driven trigger cannot stop to request that authorization, so this preflight must happen before updating the live `/exec` deployment.
+
+For a separately approved new installation using this development source:
 
 1. Complete the pre-deployment mail-authorization preflight above with `OWNER_NOTIFICATION_ENABLED=false`, publish the reviewed version, and confirm the three notification headers.
-2. Set `OWNER_NOTIFICATION_EMAIL=bixbynutrition@gmail.com`, leave delivery disabled, and run `diagnoseOwnerNotifications`. Require `properties_complete=true`, `sheet_tab_found=true`, `configuration_valid=true`, and the exact intended `sheet_url`. At this point `operational=false` is expected because delivery and its trigger are not active.
-3. Set `OWNER_NOTIFICATION_ENABLED=true`, then submit one labeled owner-controlled coupon claim through production and run `processPendingOwnerNotifications`. Verify one generic email arrives and the exact Sheet row changes from `pending` to `sent`.
+2. Set `OWNER_NOTIFICATION_EMAIL=bixbynutrition@gmail.com`, leave delivery disabled, and run `diagnoseOwnerNotifications_`. Require `properties_complete=true`, `sheet_tab_found=true`, `configuration_valid=true`, and the exact intended `sheet_url`. At this point `operational=false` is expected because delivery and its trigger are not active.
+3. Set `OWNER_NOTIFICATION_ENABLED=true`, then submit one labeled owner-controlled coupon claim through production and run `processPendingOwnerNotifications_`. Verify one generic email arrives and the exact Sheet row changes from `pending` to `sent`.
 4. Retry the exact same submission identifier and run the worker again. It must report `idle` and send no second email.
-5. From the durable Spartan business account that will continue to own the schedule, run `installOwnerNotificationTrigger`. It removes only that current account's existing triggers for this exact handler and creates one 15-minute trigger. It cannot discover or deduplicate a matching trigger created by a different Google account.
-6. Run `diagnoseOwnerNotifications` again. Require `current_account_trigger_count=1` and `operational=true`.
-7. In **Triggers**, confirm one `processPendingOwnerNotifications` trigger under the durable account and enable immediate failure notifications for that Apps Script owner. Do not install from a temporary or personal account that will not remain responsible for the automation.
+5. From the durable Spartan business account, run `installOwnerNotificationTrigger_`. This development installer creates a 15-minute clock only if absent, preserves a single existing one (`interval_minutes=null` until separately verified), and stops on duplicate or non-clock matches. It never deletes triggers. Verify the interval in Triggers.
+6. Run `diagnoseOwnerNotifications_` again. Require `current_account_trigger_count=1` and `operational=true`.
+7. In **Triggers**, confirm one `processPendingOwnerNotifications_` trigger under the durable account and enable immediate failure notifications for that Apps Script owner. Do not install from a temporary or personal account that will not remain responsible for the automation.
 
-If `MailApp.sendEmail` throws before completing, claimed rows are marked `failed` and the trigger execution fails visibly. After reviewing the execution and confirming no owner email was accepted, run `requeueFailedOwnerNotifications()` manually; one run moves at most 50 explicit `failed` rows back to `pending`, reports how many remain, and sends nothing. Then run the worker once and reconcile its single counts-only email and the exact rows. The recovery function never touches `attempting` rows.
+If `MailApp.sendEmail` throws before completing, claimed rows are marked `failed` and the trigger execution fails visibly. After reviewing the execution and confirming no owner email was accepted, run `requeueFailedOwnerNotifications_()` manually; one run moves at most 50 explicit `failed` rows back to `pending`, reports how many remain, and sends nothing. Then run the worker once and reconcile its single counts-only email and the exact rows. The recovery function never touches `attempting` rows.
 
 If the mail call completes but final status recording fails or updates fewer rows than were claimed, the worker does not report `sent`; any unresolved rows remain `attempting`. That state is deliberately quarantined because the email may already have been accepted. Do not change or requeue an `attempting` row until the restricted Sheet, Apps Script execution log, destination mailbox, batch counts, and timestamps have been reconciled. Automatic runs claim only `pending`, so they do not retry an ambiguous batch. The worker also checks mail quota before claiming and never sends when no rows are pending.
 
@@ -205,13 +225,15 @@ An HTTP `201` means Brevo accepted the request to send a confirmation message. I
 
 ## Deployment order
 
-### Current Spartan incremental release
+### Historical owner-notification rollout — August 16, 2026
+
+The following two incremental rollouts are historical, not instructions for the active December deployment.
 
 Production already runs the v3.2 handler and Worker-v1 contract. For the August 16 owner-notification update, preserve the existing `/exec` URL and every existing Script Property, including the enabled Brevo configuration and current legacy-GET cutoff. Add only the owner-notification properties with delivery disabled, paste the reviewed code, run the no-send MailApp authorization preflight from the durable business account, and then publish a new version of the existing deployment. Do not repeat the original no-provider bootstrap or disable working double opt-in. The Worker does not require another deployment unless its upstream URL or signing secret changes.
 
 After the incremental deployment, require the new notification health fields, run the disabled diagnostic, complete the controlled counts-only alert and exact-retry checks, enable delivery, and install exactly one 15-minute trigger from the durable business account. The broader sequence below remains the clean-install and disaster-recovery procedure.
 
-### Post-coupon discovery incremental release
+### Historical post-coupon discovery rollout — August 16, 2026
 
 Deploy this addition backend first. Preserve the existing `/exec` URL, Script Properties, Brevo configuration, owner-notification trigger and current coupon/email behavior.
 
@@ -224,13 +246,17 @@ Deploy this addition backend first. Preserve the existing `/exec` URL, Script Pr
 
 Rollback in reverse exposure order: hide the frontend question first, then remove the Worker discovery route if needed, and remove the Apps Script discovery handler last. Leaving the unused backend route in place temporarily is safer than serving a question that has nowhere to save. Never roll back by deleting or rewriting customer rows.
 
+### Clean installation or separately approved disaster recovery only
+
+Use the specifically reviewed release artifact. Never substitute the current development tree or overwrite a working Head or clock as part of a public form patch.
+
 1. Export or copy the current Sheet and record its baseline row count, exact tab name, and full header row.
 2. Visually confirm the first five headers are exactly `timestamp`, `name`, `phone`, `email`, and `source_ip`.
 3. Open the Apps Script project currently serving the website endpoint. Preserve its current code, Script Properties, and deployment details.
 4. Run `node scripts/validate-form-backend.mjs` from the repository root.
 5. Publish the compatibility frontend first: JSON responses must require v3.2 plus the Worker contract, while native fallback returns temporarily accept both the deployed v3.1 and reviewed v3.2 handler versions. Before the Worker route exists, a JSON attempt may fail safely and offer the native fallback.
-6. Replace the handler with the reviewed `Code.gs` from this directory and set all required properties, including `WORKER_SHARED_SECRET`, with `BREVO_SYNC_ENABLED=false`, `OWNER_NOTIFICATION_ENABLED=false`, and a short, explicit `LEGACY_GET_UNTIL` initially.
-7. Before deployment, select `authorizeOwnerNotificationMailAccess` in the Apps Script editor and choose **Run** from the durable Spartan business account. Approve the new mail scope and verify the returned summary says `message_sent=false`. Do not defer this step: a deployed web app or trigger cannot prompt for authorization.
+6. Stage only the approved release's `Code.gs` and set all required properties, including `WORKER_SHARED_SECRET`, with `BREVO_SYNC_ENABLED=false`, `OWNER_NOTIFICATION_ENABLED=false`, and a short, explicit `LEGACY_GET_UNTIL` initially.
+7. Before deployment, select `authorizeOwnerNotificationMailAccess_` in the Apps Script editor and choose **Run** from the durable Spartan business account. Approve the new mail scope and verify the returned summary says `message_sent=false`. Do not defer this step: a deployed web app or trigger cannot prompt for authorization.
 8. Choose **Deploy -> Manage deployments -> Edit**, select **New version**, and retain:
    - **Execute as:** Me
    - **Who has access:** Anyone
@@ -384,10 +410,10 @@ Provider behavior:
 
 ## Owner-run provider retry
 
-`retryPendingBrevoConfirmations()` is a manual recovery function, not an automatic campaign or timer. Run it only from the Apps Script editor after reviewing the affected rows and confirming the DOI configuration:
+`retryPendingBrevoConfirmations_()` is a manual recovery function, not an automatic campaign or timer. Run it only from the Apps Script editor after reviewing the affected rows and confirming the DOI configuration:
 
 1. Set complete Brevo properties and `BREVO_SYNC_ENABLED=true`.
-2. In the function selector, choose `retryPendingBrevoConfirmations`.
+2. In the function selector, choose `retryPendingBrevoConfirmations_`.
 3. Select **Run** and approve the normal Apps Script authorization if requested.
 4. Review the returned execution log summary and the updated Sheet rows.
 5. Stop and investigate repeated failures before running another batch.
@@ -449,7 +475,7 @@ Then run one approved DOI case:
 |---|---|---|---|
 | BR1 | New updates signup from an owner-controlled address with Brevo enabled | `updates=requested` | One row with `confirmation_requested`; DOI email received; confirmation click reaches `updates=confirmed`; contact appears only in the intended list |
 
-Finally test `retryPendingBrevoConfirmations()` against labeled test rows containing eligible statuses, duplicate emails, an older eligible row beneath a newer opt-out, wrong consent versions, already requested rows, and more than 25 eligible addresses. Verify the eligibility rules, 25-address ceiling, DOI payload, and submission-ID-targeted updates.
+Finally test `retryPendingBrevoConfirmations_()` against labeled test rows containing eligible statuses, duplicate emails, an older eligible row beneath a newer opt-out, wrong consent versions, already requested rows, and more than 25 eligible addresses. Verify the eligibility rules, 25-address ceiling, DOI payload, and submission-ID-targeted updates.
 
 Finish with one coupon and one updates submission through the real production browser. Confirm there is no Google Saved-page step in the normal Worker flow, then reconcile the page behavior, matching identifier, Sheet row, Brevo state, and analytics event. Separately exercise the native Saved-page fallback once before launch. Use owner-controlled test data, and never delete historical rows to make a test count appear correct.
 

@@ -262,7 +262,7 @@ leadRows.push(rowFrom({
   tags: "website_coupon"
 }));
 
-const setup = JSON.parse(JSON.stringify(context.setupJourneyLedgerSheets()));
+const setup = JSON.parse(JSON.stringify(context.setupJourneyLedgerSheets_()));
 assert.equal(setup.ready, true);
 assert.equal(setup.created_count, 2);
 
@@ -403,7 +403,7 @@ const eventRows = ledgerSheets.get("Journey Events").__rows;
 assert.equal(identityRows.length, 2);
 assert.equal(eventRows.length, 2);
 
-const runtimeAfterFirstFinalize = JSON.parse(JSON.stringify(context.diagnoseJourneyLedgerRuntime()));
+const runtimeAfterFirstFinalize = JSON.parse(JSON.stringify(context.diagnoseJourneyLedgerRuntime_()));
 assert.equal(runtimeAfterFirstFinalize.ready, true);
 assert.deepEqual(
   runtimeAfterFirstFinalize.sheets.map((sheet) => sheet.state),
@@ -427,7 +427,7 @@ assert.equal(finalizeRetry.offer_finalize_result, "already_linked");
 assert.equal(identityRows.length, 2, "Finalize retry must not duplicate identity links");
 assert.equal(eventRows.length, 2, "Finalize retry must not duplicate identity events");
 
-const runtime = JSON.parse(JSON.stringify(context.diagnoseJourneyLedgerRuntime()));
+const runtime = JSON.parse(JSON.stringify(context.diagnoseJourneyLedgerRuntime_()));
 assert.equal(runtime.ready, true);
 assert.deepEqual(runtime.sheets.map((sheet) => sheet.state), ["active", "active"]);
 
@@ -446,7 +446,7 @@ ledgerSheets.get("Journey Events")
   .getRange(2, eventSpec.headers.indexOf("event_id") + 1, 1, 1)
   .setNumberFormat("General");
 assert.equal(
-  JSON.parse(JSON.stringify(context.diagnoseSquareJourneyConfiguration())).ledger_ready,
+  JSON.parse(JSON.stringify(context.diagnoseSquareJourneyConfiguration_())).ledger_ready,
   false,
   "A damaged existing ID-cell format must block runtime readiness"
 );
@@ -454,7 +454,7 @@ const rowsBeforeFormattingRepair = new Map(
   Array.from(ledgerSheets, ([name, ledgerSheet]) => [name, structuredClone(ledgerSheet.__rows)])
 );
 const formattingRepair = JSON.parse(JSON.stringify(
-  context.repairJourneyLedgerPlainTextFormatting()
+  context.repairJourneyLedgerPlainTextFormatting_()
 ));
 assert.equal(formattingRepair.ready, true);
 assert.equal(formattingRepair.format_change_count, 2);
@@ -468,12 +468,12 @@ for (const [name, ledgerSheet] of ledgerSheets) {
   );
 }
 assert.equal(
-  JSON.parse(JSON.stringify(context.diagnoseSquareJourneyConfiguration())).ledger_ready,
+  JSON.parse(JSON.stringify(context.diagnoseSquareJourneyConfiguration_())).ledger_ready,
   true,
   "Owner formatting repair must restore runtime readiness"
 );
 const repeatedFormattingRepair = JSON.parse(JSON.stringify(
-  context.repairJourneyLedgerPlainTextFormatting()
+  context.repairJourneyLedgerPlainTextFormatting_()
 ));
 assert.equal(repeatedFormattingRepair.format_change_count, 0);
 assert.equal(repeatedFormattingRepair.write_operation_count, 0);

@@ -1999,6 +1999,8 @@ assert.match(__test.D1_P02_QUERY,
 assert.match(__test.D1_P02_QUERY,
   /o\.available_at = strftime\('%Y-%m-%dT%H:%M:%fZ', o\.updated_at, '\+60 seconds'\)/);
 assert.match(__test.D1_P02_QUERY, /p02_lineage AS MATERIALIZED/);
+assert.equal((__test.D1_P02_QUERY.match(/\bFROM\s+p02_control_pairs\b/gi) || []).length, 1,
+  "P02 must aggregate the control pairs once to stay within SQLite's preparation limit");
 assert.match(__test.D1_P02_QUERY,
   /json_extract\(o\.payload_json,\s+'\$\.square_event_id', '\$\.square_event_type'/);
 assert.match(__test.D1_P02_QUERY,

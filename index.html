@@ -13,7 +13,7 @@
     <meta name="theme-color" content="#18302a" />
     <link rel="canonical" href="https://spartandrink.com/" />
     <link rel="icon" href="assets/favicon.ico" sizes="any" />
-    <link rel="stylesheet" href="assets/site.css?v=20260817a" />
+    <link rel="stylesheet" href="assets/site.css?v=20261228a" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Spartan Nutrition" />
@@ -345,7 +345,17 @@
             <p>Flavor availability and ingredients can change. Ask the team if you have an allergy, dietary preference, or caffeine question.</p>
           </div>
           <!-- MENU_DATA_START -->
-    <div class="menu-grid">
+    <div class="menu-finder" data-menu-finder hidden>
+      <div class="field">
+        <label for="menu-filter">Find a flavor or drink</label>
+        <div class="menu-filter-controls">
+          <input type="search" id="menu-filter" aria-controls="drink-list" autocomplete="off" placeholder="Try mango or chocolate" />
+          <button type="button" class="button button-ghost" data-menu-clear>Clear</button>
+        </div>
+      </div>
+      <p role="status" data-menu-status></p>
+    </div>
+    <div class="menu-grid" id="drink-list">
       <article class="menu-panel" id="energy-teas">
         <p class="eyebrow">Hot or iced, made to order</p>
         <h3>Energy teas</h3>
@@ -508,7 +518,7 @@
           <div class="offer-copy">
             <p class="eyebrow">First time at Spartan?</p>
             <h2>Your first drink is 50% off.</h2>
-            <p>Claim the offer, save the coupon to your phone, and show it to the team when you order.</p>
+            <p>Claim your coupon here. Show it on your phone at the counter before you pay.</p>
             <button class="button" type="button" data-open-coupon>Claim the first-drink offer</button>
           </div>
           <div class="offer-rules">
@@ -1265,8 +1275,9 @@
           <h2 id="coupon-result-title" tabindex="-1" data-coupon-result-title>Your coupon is ready.</h2>
           <p class="coupon-state-notice" data-coupon-state-notice hidden></p>
           <img src="assets/coupon.webp" width="800" height="450" alt="Spartan Nutrition coupon for 50% off any first drink" />
-          <p data-coupon-result-instruction>Save or screenshot this coupon and show it to staff when ordering.</p>
+          <p data-coupon-result-instruction>Show staff this coupon on your phone before you pay.</p>
           <p class="coupon-code">Claim: <span data-coupon-code>FIRST-VISIT</span></p>
+          <p class="fine-print">Screenshots and copied codes may be declined. <a href="offer-terms.html">Offer terms</a></p>
           <p class="coupon-result-message" data-coupon-result-message hidden></p>
           <section class="square-offer" data-square-offer hidden aria-labelledby="square-offer-title">
             <p class="eyebrow">Faster checkout</p>
@@ -1322,6 +1333,6 @@
       <button class="primary" type="button" data-open-coupon>50% off</button>
     </nav>
 
-    <script src="assets/site.js?v=20260817a" defer></script>
+    <script src="assets/site.js?v=20261228a" defer></script>
   </body>
 </html>
