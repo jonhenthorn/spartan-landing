@@ -65,12 +65,16 @@ function page({ query = "", preview = false, session = storage(), broken = "", l
     };
   }
   const coupon = form("first-visit-modal-"), updates = form("homepage-updates-");
+  const vip = { checked: false, value: "yes" };
+  const email = { addEventListener(key, handler) { this[key] = handler; } };
+  coupon.fields.set("email_consent", vip);
   updates.fields.set("email_consent", { value: "yes" });
   fallback.closest = () => updates;
   const dialog = { open: false, addEventListener() {}, setAttribute() {}, showModal() { this.open = true; } };
   const document = {
     title: "Offline test",
-    getElementById: id => ({ "coupon-form": coupon, "coupon-dialog": dialog, "updates-form": updates, "updates-status": updatesStatus })[id] ?? null,
+    getElementById: id => ({ "coupon-form": coupon, "coupon-dialog": dialog, "coupon-email-consent": vip,
+      "coupon-email": email, "updates-form": updates, "updates-status": updatesStatus })[id] ?? null,
     querySelector: key => {
       if (key === "[data-coupon-code]") return result;
       if (key === "[data-coupon-result-message]") return couponMessage;
@@ -107,7 +111,7 @@ function page({ query = "", preview = false, session = storage(), broken = "", l
   const env = { document, window, localStorage: storage(), sessionStorage: session,
     URL, URLSearchParams, AbortController,
     FormData: class extends Map {
-      constructor(form) { super([...form.fields].map(([key, field]) => [key, field.value])); }
+      constructor(form) { super([...form.fields].filter(([, field]) => field.checked !== false).map(([key, field]) => [key, field.value])); }
     },
     async fetch(url, request) {
       assert.equal(url, "/api/forms");
@@ -128,8 +132,7 @@ function page({ query = "", preview = false, session = storage(), broken = "", l
   return {
     open() { dialog.open = false; button.click(); },
     coupon(result = {}, checked = Boolean(result?.updates_result)) {
-      if (checked) coupon.fields.set("email_consent", { value: "yes" });
-      else coupon.fields.delete("email_consent");
+      vip.checked = checked;
       responses.push(result && { record_type: "coupon_claim", coupon_code: testCode, ...result });
       return coupon.onsubmit({ preventDefault() {} });
     },
@@ -139,7 +142,7 @@ function page({ query = "", preview = false, session = storage(), broken = "", l
     },
     ids, payloads, session, meta, layer, result, updatesStatus, fallback,
     updatesFields, updatesHelp, updatesRestart, updatesForm: updates,
-    couponMessage, couponSignup, couponEmailHelp,
+    couponMessage, couponSignup, couponEmailHelp, vip, email,
     expect(...expected) {
       assert.deepEqual(events, expected);
       const payload = JSON.stringify(sentTags);
@@ -151,7 +154,7 @@ function page({ query = "", preview = false, session = storage(), broken = "", l
 
 const fresh = page({ query: "?claim=first-drink" });
 await fresh.coupon({ coupon_result: "success", updates_result: "requested" });
-assert.match(fresh.couponMessage.textContent, /Email signup is separate from your coupon\. Thanks for signing up/);
+assert.equal(fresh.couponMessage.textContent, "You’re signed up for Spartan VIP emails.");
 assert.equal(fresh.payloads[0].form_id, "first-visit-modal-v2");
 assert.equal(fresh.payloads[0].email_consent, "yes");
 assert.equal("consent_language_version" in fresh.payloads[0], false);
@@ -170,11 +173,17 @@ await existing.coupon({ coupon_result: "duplicate", updates_result: "requested" 
 existing.expect("coupon_open", "coupon_submit", "email_signup_accepted");
 
 const couponOnly = page();
+couponOnly.vip.checked = true;
+couponOnly.email.input();
+assert.equal(couponOnly.vip.checked, false, "Changing the address clears the permission choice");
+couponOnly.vip.checked = true;
+couponOnly.open();
+assert.equal(couponOnly.vip.checked, false, "Reopening the claim never preselects VIP");
 await couponOnly.coupon({ coupon_result: "success" }, false);
 assert.equal("email_consent" in couponOnly.payloads[0], false);
 assert.equal(couponOnly.couponMessage.hidden, true);
 assert.equal(couponOnly.couponSignup.hidden, false);
-couponOnly.expect("coupon_submit", "coupon_confirmed");
+couponOnly.expect("coupon_open", "coupon_submit", "coupon_confirmed");
 
 const retry = page();
 retry.open();
@@ -233,7 +242,7 @@ for (const [status, guidance] of [
   const claim = page();
   await claim.coupon({ coupon_result: "success", updates_result: status });
   assert.equal(claim.result.textContent, testCode);
-  assert.match(claim.couponMessage.textContent, guidance);
+  assert.match(claim.couponMessage.textContent, status === "requested" ? /signed up for Spartan VIP emails/ : guidance);
   assert.equal(claim.couponSignup.hidden, true);
 }
 const unknown = page();
@@ -282,7 +291,7 @@ page({ query: nativeReturn, session: newPage.session }).expect();
 const nativeClaim = page();
 await nativeClaim.coupon(null, true);
 const nativeCoupon = page({ query: query + "&updates=requested", session: nativeClaim.session });
-assert.match(nativeCoupon.couponMessage.textContent, /Thanks for signing up/);
+assert.equal(nativeCoupon.couponMessage.textContent, "You’re signed up for Spartan VIP emails.");
 nativeCoupon.expect("coupon_confirmed", "email_signup_accepted");
 const preview = page({ preview: true });
 await preview.coupon({ coupon_result: "success" });

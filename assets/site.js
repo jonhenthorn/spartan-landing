@@ -25,6 +25,11 @@
   const squareOfferPass = document.querySelector("[data-square-offer-pass]");
   const couponResultNextAction = document.querySelector(".coupon-next-actions a");
   const couponForm = document.getElementById("coupon-form");
+  const couponOptIn = document.getElementById("coupon-email-consent");
+  const clearCouponOptIn = () => {
+    if (couponOptIn) couponOptIn.checked = false;
+  };
+  document.getElementById("coupon-email")?.addEventListener("input", clearCouponOptIn);
   const updatesForm = document.getElementById("updates-form");
   const updatesStatus = document.getElementById("updates-status");
   const updatesFields = document.querySelector("[data-updates-fields]");
@@ -415,6 +420,7 @@
   };
 
   const showCouponForm = () => {
+    clearCouponOptIn();
     couponResult?.setAttribute("hidden", "");
     couponFormStep?.removeAttribute("hidden");
     couponDialog?.setAttribute("aria-labelledby", "coupon-title");
@@ -734,10 +740,12 @@
     } catch (error) {
       // A confirmed coupon must remain visible even when storage is blocked.
     }
-    const nextStep = updatesMessage(updatesResult, oneStep);
+    const nextStep = oneStep && updatesResult === "requested"
+      ? "You’re signed up for Spartan VIP emails."
+      : updatesMessage(updatesResult, oneStep);
     showCouponResult(
       safeCode,
-      nextStep ? `Email signup is separate from your coupon. ${nextStep}` : "",
+      nextStep,
       couponStatus === "duplicate" ? "duplicate" : "success"
     );
     if (!couponDialog?.open) couponDialog?.showModal();

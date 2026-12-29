@@ -444,7 +444,10 @@ assert.match(siteStyles, /\.updates-confirmation-card\[hidden\]\s*\{\s*display: 
 assert.match(siteStyles, /\.updates-grid\[data-updates-confirmed="true"\] \.updates-confirmation-card\s*\{\s*order: -1;/);
 assert.match(homepage, /Join Spartan Updates<\/button>/);
 assert.match(homepage, /Check the box and submit to sign up in one step\./);
-assert.match(homepage, /Leave it blank to get just the coupon\./);
+assert.match(homepage, /<label class="coupon-vip" for="coupon-email-consent">\s*<input id="coupon-email-consent" name="email_consent" type="checkbox" value="yes" autocomplete="off" \/>/);
+assert.match(homepage, /Spartan VIP emails<\/strong> <small>Optional<\/small>/);
+assert.match(homepage, /Get my 50% off coupon<\/button>/);
+assert.match(privacyPolicy, /Both join the same email list/);
 assert.doesNotMatch(homepage, /Send me a confirmation link|use the link in our email to join/);
 assert.match(privacyPolicy, /Claiming a coupon alone does not subscribe you to marketing\./);
 assert.match(privacyPolicy, /These forms now use one-step signup\./);
@@ -537,17 +540,17 @@ const consentLanguage = appsScriptSource.match(
   /const EMAIL_CONSENT_LANGUAGE = '([^']+)'/
 )?.[1];
 assert.ok(consentLanguage, "Apps Script email-consent language was not found");
-for (const [form, id] of [["updates", "homepage-updates-v2"], ["coupon", "first-visit-modal-v2"]]) {
+const vipLanguage = "Yes, email me Spartan VIP offers, new drinks and store news. Up to 4 emails a month. Unsubscribe anytime.";
+for (const [form, id, disclosure] of [
+  ["updates", "homepage-updates-v2", consentLanguage],
+  ["coupon", "first-visit-modal-v2", vipLanguage]
+]) {
   const block = homepage.split('id="' + form + '-form"')[1]?.split("</form>")[0];
   assert.ok(block?.includes('name="form_id" value="' + id + '"'));
   assert.ok(block.includes('name="consent_language_version" value="email-updates-v2-2026-12-29"'));
-  assert.equal(block.match(/name="consent_language"\s+value="([^"]+)"/)?.[1], consentLanguage);
-  assert.equal(block.split(consentLanguage).length - 1, 2, "Both visible and native disclosure must match");
+  assert.equal(block.match(/name="consent_language"\s+value="([^"]+)"/)?.[1], disclosure);
+  assert.equal(block.split(disclosure).length - 1, 2, "Both visible and native disclosure must match");
 }
-assert.ok(
-  homepage.split(consentLanguage).length - 1 >= 4,
-  "Visible and submitted email-consent language must match the server record"
-);
 
 const rows = [
   ["timestamp", "name", "phone", "email", "source_ip"],

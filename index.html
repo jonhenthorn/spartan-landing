@@ -13,7 +13,7 @@
     <meta name="theme-color" content="#18302a" />
     <link rel="canonical" href="https://spartandrink.com/" />
     <link rel="icon" href="assets/favicon.ico" sizes="any" />
-    <link rel="stylesheet" href="assets/site.css?v=20261228b" />
+    <link rel="stylesheet" href="assets/site.css?v=20261229b" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Spartan Nutrition" />
@@ -1226,8 +1226,8 @@
 
         <div data-coupon-form-step>
           <p class="eyebrow">First-time guests</p>
-          <h2 id="coupon-title">Claim 50% off your first drink.</h2>
-          <p>Enter your details so we can record one offer per person. Marketing permission is optional and separate from the coupon.</p>
+          <h2 id="coupon-title">50% off your first drink</h2>
+          <p class="coupon-intro">Your coupon will appear here. Show it at checkout.</p>
 
           <form
             id="coupon-form"
@@ -1240,7 +1240,7 @@
             <input
               type="hidden"
               name="consent_language"
-              value="Email me Spartan Nutrition Updates including new menus, holiday hours, products, store announcements, and occasional promotions. Usually 1–4 emails per month. I can unsubscribe at any time."
+              value="Yes, email me Spartan VIP offers, new drinks and store news. Up to 4 emails a month. Unsubscribe anytime."
             />
             <input type="hidden" name="source_page" value="homepage" />
             <input type="hidden" name="return_url" value="https://spartandrink.com/#first-visit" />
@@ -1262,15 +1262,16 @@
                 <input id="coupon-email" name="email" type="email" autocomplete="email" required />
               </div>
             </div>
-            <div class="consent-row consent-row-optional">
-              <input id="coupon-email-consent" name="email_consent" type="checkbox" value="yes" />
-              <label for="coupon-email-consent">
-                <strong>Optional:</strong> Email me Spartan Nutrition Updates including new menus, holiday hours, products, store announcements, and occasional promotions. Usually 1–4 emails per month. I can unsubscribe at any time.
-              </label>
-            </div>
-            <button class="button button-primary" type="submit">Save my claim &amp; show coupon</button>
+            <label class="coupon-vip" for="coupon-email-consent">
+              <input id="coupon-email-consent" name="email_consent" type="checkbox" value="yes" autocomplete="off" />
+              <span>
+                <span class="coupon-vip-heading"><strong>Spartan VIP emails</strong> <small>Optional</small></span>
+                <span class="coupon-vip-offer">Yes, email me Spartan VIP offers, new drinks and store news. Up to 4 emails a month. Unsubscribe anytime.</span>
+              </span>
+            </label>
+            <button class="button button-primary" type="submit">Get my 50% off coupon</button>
             <p class="fine-print">
-              Check the box to sign up when you claim your coupon. Leave it blank to get just the coupon. No texts. See our <a href="privacy.html">Privacy Policy</a>.
+              One coupon per guest. No texts. <a href="privacy.html">Privacy Policy</a>
             </p>
             <p class="form-status" role="status" aria-live="polite" data-form-status></p>
             <button class="form-fallback" type="button" data-native-submit hidden>Use the secure backup form</button>
@@ -1343,6 +1344,6 @@
       <button class="primary" type="button" data-open-coupon>50% off</button>
     </nav>
 
-    <script src="assets/site.js?v=20261229a" defer></script>
+    <script src="assets/site.js?v=20261229b" defer></script>
   </body>
 </html>
