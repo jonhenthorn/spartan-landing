@@ -1,0 +1,149 @@
+/* The longer homepage menu still needs to fit above the sticky mobile actions. */
+@media (max-width: 960px) {
+  .desktop-nav {
+    max-height: calc(100vh - 14rem);
+    max-height: max(7rem, calc(100dvh - 14rem));
+    overflow-y: auto;
+    gap: 0.15rem;
+  }
+}
+
+@media (min-width: 961px) {
+  .desktop-nav {
+    gap: clamp(0.65rem, 5vw - 2.5rem, 1.35rem);
+  }
+
+  .desktop-nav > a {
+    font-size: clamp(0.825rem, 1.35vw, 0.91rem);
+    white-space: nowrap;
+  }
+
+  .desktop-nav .button {
+    flex-shrink: 0;
+  }
+}
+
+#gift-cards {
+  overflow: clip;
+  padding: clamp(3rem, 6vw, 5rem) 0;
+  background: radial-gradient(ellipse at 80% 80%, #ffedca, transparent 58%), var(--cream);
+}
+
+.spartan-gifts {
+  display: grid;
+  align-items: center;
+  gap: 2rem;
+}
+
+.spartan-gifts .section-heading {
+  margin: 0;
+}
+
+.spartan-gifts h2 {
+  text-wrap: balance;
+}
+
+.spartan-gifts em {
+  color: var(--coral-dark);
+  white-space: nowrap;
+}
+
+.gift-art {
+  position: relative;
+  isolation: isolate;
+  justify-self: center;
+  width: min(80%, 22rem);
+  aspect-ratio: 1.65;
+  margin-block: 2rem;
+  container-type: inline-size;
+}
+
+.gift-art::before,
+.gift-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 6% / 10%;
+  box-shadow: 0 2px 5px #18302a20, 0 1.2rem 2rem -0.8rem #18302a59;
+}
+
+.gift-art::before {
+  content: "";
+  transform: translate(3%, 2%) rotate(9deg);
+  background: linear-gradient(115deg, var(--coral), #ff845a);
+}
+
+.gift-face {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding-left: 8%;
+  transform: rotate(-6deg);
+  background:
+    repeating-radial-gradient(circle at 107% 122%, transparent 0 6%, #aaf4da35 6.1% 6.3%),
+    linear-gradient(115deg, #15352d, var(--teal));
+  color: var(--cream);
+  line-height: 1;
+}
+
+.gift-face img {
+  width: 23%;
+  height: auto;
+  border-radius: 50%;
+  outline: 2px solid var(--cream);
+}
+
+.gift-face strong {
+  margin: 6% 0 3%;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 12cqw;
+  letter-spacing: -0.04em;
+}
+
+.gift-face span {
+  color: #ffdb86;
+  font-size: 3.5cqw;
+  font-weight: 850;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.gift-ribbon {
+  position: absolute;
+  inset: 0 15% 0 auto;
+  width: 9%;
+  background: linear-gradient(90deg, #d79526, #ffe491 45%, var(--sun));
+  box-shadow: 1px 1px 4px #18302a44;
+}
+
+.gift-ribbon::before,
+.gift-ribbon::after {
+  content: "";
+  position: absolute;
+  bottom: 98%;
+  width: 155%;
+  height: 14%;
+  border: 2.3cqw solid var(--sun);
+  box-shadow: 0 3px 5px #18302a25;
+}
+
+.gift-ribbon::before {
+  right: 50%;
+  border-radius: 55% 80% 4% 65%;
+  transform: skewY(19deg);
+  transform-origin: bottom right;
+}
+
+.gift-ribbon::after {
+  left: 50%;
+  border-radius: 80% 55% 65% 4%;
+  transform: skewY(-19deg);
+  transform-origin: bottom left;
+}
+
+@media (min-width: 760px) {
+  .spartan-gifts {
+    grid-template-columns: 1.1fr 1fr;
+    gap: 1rem;
+  }
+}
