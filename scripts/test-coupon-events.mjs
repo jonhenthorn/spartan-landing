@@ -10,13 +10,14 @@ const optIn = homepage.match(/<input id="email-consent"[^>]+>/)?.[0];
 const couponOptIn = homepage.match(/<input id="coupon-email-consent"[^>]+>/)?.[0];
 assert.match(optIn, /type="checkbox".*required/);
 assert.doesNotMatch(optIn, /checked/);
-assert.match(couponOptIn, /type="checkbox"/);
-assert.doesNotMatch(couponOptIn, /checked|required/);
+assert.match(couponOptIn, /type="checkbox".*required/);
+assert.doesNotMatch(couponOptIn, /checked/);
+assert.equal(homepage.split('id="coupon-form"')[1].split("</form>")[0].match(/name="email_consent"/g)?.length, 1);
 assert.match(homepage, /<fieldset data-updates-fields>[\s\S]*id="email-consent"[\s\S]*?<\/fieldset>\s*<p class="form-status" id="updates-status"[^>]+tabindex="-1"/);
 assert.match(homepage, /data-updates-help hidden>[\s\S]*type="button" data-updates-restart/);
 assert.match(homepage, /Visiting this page alone doesn’t sign you up\./);
 const tracked = new Set(["coupon_open", "coupon_submit", "coupon_confirmed",
-  "email_signup_submit", "email_doi_requested", "email_confirmation_return"]);
+  "email_signup_submit", "email_signup_accepted", "email_doi_requested", "email_confirmation_return"]);
 const version = "spartan-forms-v3.2-2026-08-15";
 const testId = "fixture-only-synthetic-1";
 const testCode = "NO-VALUE-TEST";
@@ -29,8 +30,8 @@ function storage() {
   };
 }
 
-function page({ query = "", preview = false, session = storage(), broken = "" } = {}) {
-  const events = [], ids = [], sentTags = [], responses = [];
+function page({ query = "", preview = false, session = storage(), broken = "", legacy = false } = {}) {
+  const events = [], ids = [], payloads = [], sentTags = [], responses = [];
   const meta = [], layer = [], result = {};
   const fallback = { hidden: true, addEventListener(key, handler) { this[key] = handler; } };
   const updatesStatus = { focus() { this.focused = true; } };
@@ -43,8 +44,11 @@ function page({ query = "", preview = false, session = storage(), broken = "" } 
     sentTags.push(args);
   }
   const button = { addEventListener(key, handler) { this[key] = handler; } };
-  function form() {
-    const fields = new Map();
+  function form(id) {
+    const fields = new Map([
+      ["form_id", { value: id + (legacy ? "v1" : "v2") }],
+      ["consent_language_version", { value: legacy ? "email-updates-v1-2026-07-31" : "email-updates-v2-2026-12-29" }]
+    ]);
     return {
       submitButton: { textContent: "Start", dataset: {} },
       reset() { this.resets = (this.resets || 0) + 1; },
@@ -61,12 +65,17 @@ function page({ query = "", preview = false, session = storage(), broken = "" } 
       }
     };
   }
-  const coupon = form(), updates = form();
+  const coupon = form("first-visit-modal-"), updates = form("homepage-updates-");
+  const vip = { checked: false, value: "yes" };
+  const email = { addEventListener(key, handler) { this[key] = handler; } };
+  coupon.fields.set("email_consent", vip);
+  updates.fields.set("email_consent", { value: "yes" });
   fallback.closest = () => updates;
   const dialog = { open: false, addEventListener() {}, setAttribute() {}, showModal() { this.open = true; } };
   const document = {
     title: "Offline test",
-    getElementById: id => ({ "coupon-form": coupon, "coupon-dialog": dialog, "updates-form": updates, "updates-status": updatesStatus })[id] ?? null,
+    getElementById: id => ({ "coupon-form": coupon, "coupon-dialog": dialog, "coupon-email-consent": vip,
+      "coupon-email": email, "updates-form": updates, "updates-status": updatesStatus })[id] ?? null,
     querySelector: key => {
       if (key === "[data-coupon-code]") return result;
       if (key === "[data-coupon-result-message]") return couponMessage;
@@ -103,11 +112,13 @@ function page({ query = "", preview = false, session = storage(), broken = "" } 
   const env = { document, window, localStorage: storage(), sessionStorage: session,
     URL, URLSearchParams, AbortController,
     FormData: class extends Map {
-      constructor(form) { super([...form.fields].map(([key, field]) => [key, field.value])); }
+      constructor(form) { super([...form.fields].filter(([, field]) => field.checked !== false).map(([key, field]) => [key, field.value])); }
     },
     async fetch(url, request) {
       assert.equal(url, "/api/forms");
-      const { submission_id } = JSON.parse(request.body);
+      const payload = JSON.parse(request.body);
+      payloads.push(payload);
+      const { submission_id } = payload;
       ids.push(submission_id);
       const result = responses.shift();
       if (!result) throw new Error("Simulated missing response");
@@ -121,7 +132,8 @@ function page({ query = "", preview = false, session = storage(), broken = "" } 
   script.runInNewContext(env);
   return {
     open() { dialog.open = false; button.click(); },
-    coupon(result = {}) {
+    coupon(result = {}, checked = !legacy || Boolean(result?.updates_result)) {
+      vip.checked = checked;
       responses.push(result && { record_type: "coupon_claim", coupon_code: testCode, ...result });
       return coupon.onsubmit({ preventDefault() {} });
     },
@@ -129,9 +141,9 @@ function page({ query = "", preview = false, session = storage(), broken = "" } 
       responses.push({ record_type: "email_signup", updates_result: status });
       return updates.onsubmit({ preventDefault() {} });
     },
-    ids, session, meta, layer, result, updatesStatus, fallback,
+    ids, payloads, session, meta, layer, result, updatesStatus, fallback,
     updatesFields, updatesHelp, updatesRestart, updatesForm: updates,
-    couponMessage, couponSignup, couponEmailHelp,
+    couponMessage, couponSignup, couponEmailHelp, vip, email, couponForm: coupon,
     expect(...expected) {
       assert.deepEqual(events, expected);
       const payload = JSON.stringify(sentTags);
@@ -143,20 +155,50 @@ function page({ query = "", preview = false, session = storage(), broken = "" } 
 
 const fresh = page({ query: "?claim=first-drink" });
 await fresh.coupon({ coupon_result: "success", updates_result: "requested" });
-assert.match(fresh.couponMessage.textContent, /Email signup is separate from your coupon\. Check your inbox/);
+assert.equal(fresh.couponMessage.textContent, "You’re signed up for Spartan VIP updates.");
+assert.equal(fresh.payloads[0].form_id, "first-visit-modal-v2");
+assert.equal(fresh.payloads[0].email_consent, "yes");
+assert.equal("consent_language_version" in fresh.payloads[0], false);
 assert.equal(fresh.couponSignup.hidden, true);
 assert.equal(fresh.couponEmailHelp.hidden, false);
 fresh.open(); // Saved coupon is shown on reopen, not another claim.
 assert.equal(fresh.couponMessage.hidden, true);
 assert.equal(fresh.couponSignup.hidden, false);
 assert.equal(fresh.couponEmailHelp.hidden, true);
-fresh.expect("coupon_open", "coupon_submit", "coupon_confirmed", "email_doi_requested", "coupon_open");
+fresh.expect("coupon_open", "coupon_submit", "coupon_confirmed", "email_signup_accepted", "coupon_open");
 assert.deepEqual(fresh.ids, [testId]);
 
 const existing = page();
 existing.open();
 await existing.coupon({ coupon_result: "duplicate", updates_result: "requested" });
-existing.expect("coupon_open", "coupon_submit", "email_doi_requested");
+existing.expect("coupon_open", "coupon_submit", "email_signup_accepted");
+
+const couponOnly = page();
+couponOnly.vip.checked = true;
+couponOnly.email.input();
+assert.equal(couponOnly.vip.checked, false, "Changing the address clears the permission choice");
+couponOnly.vip.checked = true;
+couponOnly.open();
+assert.equal(couponOnly.vip.checked, false, "Reopening the claim never preselects VIP");
+await couponOnly.coupon({ coupon_result: "success" }, false);
+assert.equal(couponOnly.payloads.length, 0, "No claim or enrollment without affirmative VIP consent");
+couponOnly.expect("coupon_open");
+const backupClaim = page();
+await backupClaim.coupon(null, true);
+backupClaim.fallback.closest = () => backupClaim.couponForm;
+backupClaim.couponForm.valid = true;
+backupClaim.email.input();
+backupClaim.fallback.click();
+assert.equal(backupClaim.couponForm.nativePosts, undefined, "Changing email blocks the backup submission too");
+backupClaim.vip.checked = true;
+backupClaim.fallback.click();
+assert.equal(backupClaim.couponForm.nativePosts, 1);
+const legacyClaim = page({ legacy: true });
+await legacyClaim.coupon({ coupon_result: "success" }, false);
+assert.equal("email_consent" in legacyClaim.payloads[0], false);
+assert.equal(legacyClaim.couponMessage.hidden, true);
+assert.equal(legacyClaim.couponSignup.hidden, false);
+legacyClaim.expect("coupon_submit", "coupon_confirmed");
 
 const retry = page();
 retry.open();
@@ -181,14 +223,17 @@ page({ query, session: fallback.session }).expect("coupon_confirmed");
 page({ query, session: fallback.session }).expect(); // replay after pending match consumed
 page({ query }).expect(); // no pending submission
 for (const [status, guidance] of [
-  ["pending", /can’t verify.*confirmation email/],
-  ["blocked", /kept your email opt-out.*Ask the Spartan team/],
-  ["duplicate", /No new email was sent/],
-  ["requested", /Check your inbox.*confirmation link.*Spam or Promotions/]
+  ["pending", /signup is still pending/],
+  ["blocked", /preferences haven’t changed.*Ask the Spartan team/],
+  ["duplicate", /already have a request/],
+  ["requested", /Thanks for signing up for Spartan VIP updates/]
 ]) {
   const u = page();
   await u.updates(status);
   assert.match(u.updatesStatus.textContent, guidance);
+  assert.doesNotMatch(u.updatesStatus.textContent, /confirmation|inbox/i);
+  assert.equal(u.payloads[0].form_id, "homepage-updates-v2");
+  assert.equal(u.payloads[0].email_consent, "yes");
   assert.equal(u.updatesStatus.focused, true);
   assert.equal(u.updatesFields.disabled, true);
   assert.equal(u.updatesFields.hidden, true);
@@ -196,7 +241,7 @@ for (const [status, guidance] of [
   assert.equal(u.updatesForm.submitButton.textContent, "Start");
   assert.equal(u.fallback.hidden, true);
   assert.equal(u.session.getItem("spartanPendingUpdatesSubmission"), null);
-  u.expect("email_signup_submit", ...(status === "requested" ? ["email_doi_requested"] : []));
+  u.expect("email_signup_submit", ...(status === "requested" ? ["email_signup_accepted"] : []));
   u.updatesRestart.click();
   assert.equal(u.updatesForm.resets, 1);
   assert.equal(u.updatesForm.fields.get("submission_id").value, "");
@@ -212,7 +257,7 @@ for (const [status, guidance] of [
   const claim = page();
   await claim.coupon({ coupon_result: "success", updates_result: status });
   assert.equal(claim.result.textContent, testCode);
-  assert.match(claim.couponMessage.textContent, guidance);
+  assert.match(claim.couponMessage.textContent, status === "requested" ? /signed up for Spartan VIP updates/ : guidance);
   assert.equal(claim.couponSignup.hidden, true);
 }
 const unknown = page();
@@ -228,10 +273,41 @@ unknown.fallback.click();
 assert.equal(unknown.updatesForm.nativePosts, 1);
 assert.equal(unknown.updatesForm.fields.get("submission_id").value, testId);
 const nativePending = page({ query: "?updates=pending&handler_version=" + version + "&submission_id=" + testId, session: unknown.session });
-assert.match(nativePending.updatesStatus.textContent, /can’t verify/);
+assert.match(nativePending.updatesStatus.textContent, /signup is still pending/);
 assert.equal(nativePending.session.getItem("spartanPendingUpdatesSubmission"), null);
 assert.equal(nativePending.ids.length, 0);
 page({ query: "?updates=confirmed" }).expect("email_confirmation_return");
+
+// A cached form or a pre-release fallback session must never imply that
+// a two-step confirmation request already subscribed someone.
+const oldPage = page({ legacy: true });
+await oldPage.updates("requested");
+oldPage.expect("email_signup_submit", "email_doi_requested");
+assert.match(oldPage.updatesStatus.textContent, /confirmation link/);
+const legacyNative = storage();
+const pendingKey = "spartanPendingUpdatesSubmission";
+const nativeReturn = "?updates=requested&handler_version=" + version + "&submission_id=" + testId;
+legacyNative.setItem(pendingKey, JSON.stringify({ id: testId, createdAt: Date.now() }));
+const legacyReturn = page({ query: nativeReturn, session: legacyNative });
+legacyReturn.expect("email_doi_requested");
+assert.match(legacyReturn.updatesStatus.textContent, /confirmation link/);
+const interruptedLegacy = storage();
+interruptedLegacy.setItem(pendingKey, JSON.stringify({ id: "old-pending-example", createdAt: Date.now() }));
+const newPage = page({ session: interruptedLegacy });
+await newPage.updates("unrecognized");
+assert.deepEqual(newPage.ids, [testId], "A v2 submission must not reuse a v1 ID");
+newPage.updatesForm.valid = true;
+newPage.fallback.click();
+assert.equal(newPage.updatesForm.fields.get("submission_id").value, testId);
+const oneStepReturn = page({ query: nativeReturn, session: newPage.session });
+oneStepReturn.expect("email_signup_accepted");
+assert.match(oneStepReturn.updatesStatus.textContent, /Thanks for signing up/);
+page({ query: nativeReturn, session: newPage.session }).expect();
+const nativeClaim = page();
+await nativeClaim.coupon(null, true);
+const nativeCoupon = page({ query: query + "&updates=requested", session: nativeClaim.session });
+assert.equal(nativeCoupon.couponMessage.textContent, "You’re signed up for Spartan VIP updates.");
+nativeCoupon.expect("coupon_confirmed", "email_signup_accepted");
 const preview = page({ preview: true });
 await preview.coupon({ coupon_result: "success" });
 preview.expect();
@@ -245,16 +321,16 @@ for (const broken of ["dataLayer", "gtag", "fbq", "all"]) {
   assert.deepEqual(p.ids, [testId]);
   assert.equal(p.result.textContent, testCode);
   assert.equal(p.fallback.hidden, true, "A saved coupon must not offer an unconfirmed retry");
-  const sequence = ["coupon_open", "coupon_submit", "coupon_confirmed", "email_doi_requested"];
+  const sequence = ["coupon_open", "coupon_submit", "coupon_confirmed", "email_signup_accepted"];
   p.expect(...(broken === "gtag" || broken === "all" ? [] : sequence));
   assert.deepEqual(p.layer, broken === "dataLayer" || broken === "all" ? [] : sequence);
   assert.deepEqual(p.meta, broken === "fbq" || broken === "all" ? [] :
-    ["PageView", "coupon_open", "coupon_submit", "Lead", "coupon_confirmed", "email_doi_requested"]);
+    ["PageView", "coupon_open", "coupon_submit", "Lead", "coupon_confirmed", "email_signup_accepted"]);
 
   const signup = page({ broken });
   await signup.updates("requested");
   assert.deepEqual(signup.ids, [testId]);
-  assert.match(signup.updatesStatus.textContent, /Check your inbox/);
+  assert.match(signup.updatesStatus.textContent, /Thanks for signing up/);
   assert.equal(signup.fallback.hidden, true);
   const native = page({ broken });
   await native.coupon(null);
@@ -262,4 +338,4 @@ for (const broken of ["dataLayer", "gtag", "fbq", "all"]) {
   const returned = page({ broken, query, session: native.session });
   assert.equal(returned.result.textContent, testCode);
 }
-console.log("Coupon/DOI event and analytics failure-isolation tests passed.");
+console.log("Coupon, one-step signup, legacy DOI and analytics failure-isolation tests passed.");

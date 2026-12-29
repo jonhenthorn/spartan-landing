@@ -25,6 +25,11 @@
   const squareOfferPass = document.querySelector("[data-square-offer-pass]");
   const couponResultNextAction = document.querySelector(".coupon-next-actions a");
   const couponForm = document.getElementById("coupon-form");
+  const couponOptIn = document.getElementById("coupon-email-consent");
+  const clearCouponOptIn = () => {
+    if (couponOptIn) couponOptIn.checked = false;
+  };
+  document.getElementById("coupon-email")?.addEventListener("input", clearCouponOptIn);
   const updatesForm = document.getElementById("updates-form");
   const updatesStatus = document.getElementById("updates-status");
   const updatesFields = document.querySelector("[data-updates-fields]");
@@ -415,6 +420,7 @@
   };
 
   const showCouponForm = () => {
+    clearCouponOptIn();
     couponResult?.setAttribute("hidden", "");
     couponFormStep?.removeAttribute("hidden");
     couponDialog?.setAttribute("aria-labelledby", "coupon-title");
@@ -549,10 +555,20 @@
     return `sn-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 14)}`;
   };
 
-  const storePendingSubmission = (kind, submissionId) => {
+  // The Worker retains its existing response vocabulary. An old page can
+  // still submit a two-step request, even after a new page is deployed.
+  const singleOptIn = (form) => {
+    const id = form?.querySelector('input[name="form_id"]')?.value;
+    const version = form?.querySelector('input[name="consent_language_version"]')?.value;
+    return id === (form === couponForm ? "first-visit-modal-v2" : "homepage-updates-v2")
+      && version === "email-updates-v2-2026-12-29";
+  };
+
+  const storePendingSubmission = (kind, submissionId, oneStep) => {
     try {
       sessionStorage.setItem(pendingKeys[kind], JSON.stringify({
         id: submissionId,
+        oneStep,
         createdAt: Date.now()
       }));
     } catch (error) {
@@ -583,19 +599,21 @@
   const prepareSubmission = (form, kind) => {
     const field = ensureHiddenField(form, "submission_id");
     const existingId = String(field?.value || "").replace(/[^a-zA-Z0-9-]/g, "").slice(0, 80);
+    const oneStep = singleOptIn(form);
     const pending = readPendingSubmission(kind);
-    if (existingId && (!pending || pending.id === existingId)) {
-      storePendingSubmission(kind, existingId);
+    const compatible = !pending || Boolean(pending.oneStep) === oneStep;
+    if (compatible && existingId && (!pending || pending.id === existingId)) {
+      storePendingSubmission(kind, existingId, oneStep);
       return existingId;
     }
-    if (!existingId && pending) {
+    if (compatible && !existingId && pending) {
       if (field) field.value = pending.id;
       return pending.id;
     }
 
     const submissionId = createSubmissionId();
     if (field) field.value = submissionId;
-    storePendingSubmission(kind, submissionId);
+    storePendingSubmission(kind, submissionId, oneStep);
     return submissionId;
   };
 
@@ -636,8 +654,11 @@
     if (fallback) fallback.hidden = !available;
   };
 
+  const vipConsentMissing = (form) => form === couponForm && singleOptIn(form)
+    && (!couponOptIn?.checked || couponOptIn.value !== "yes" || couponOptIn.disabled);
+
   const nativeFallback = (form, kind) => {
-    if (!form || !form.reportValidity()) return;
+    if (!form || !form.reportValidity() || vipConsentMissing(form)) return;
     prepareSubmission(form, kind);
     setReturnUrl(form, kind);
     setAttributionFields(form);
@@ -690,23 +711,31 @@
     && result.filtered !== true
   );
 
-  const updatesMessage = (updatesResult) => {
+  const updatesMessage = (updatesResult, oneStep) => {
     if (updatesResult === "requested") {
-      return "Check your inbox for Spartan Nutrition. Open the email and tap the confirmation link to join Spartan Updates. If it’s missing, check Spam or Promotions.";
+      return oneStep
+        ? "Thanks for signing up for Spartan VIP updates."
+        : "Check your inbox for Spartan Nutrition and tap the confirmation link to join Spartan Updates.";
     }
     if (updatesResult === "pending") {
-      return "We saved your request but can’t verify that a confirmation email went out. Check your inbox and spam folder for Spartan Nutrition. If it’s missing, contact us.";
+      return "We saved your request, but your email signup is still pending. Contact the store if you need help.";
     }
     if (updatesResult === "blocked") {
-      return "No confirmation was sent. We’ve kept your email opt-out in place. Ask the Spartan team for help if you want to rejoin.";
+      return "Your email preferences haven’t changed. Ask the Spartan team for help if you want to rejoin.";
     }
     if (updatesResult === "duplicate") {
-      return "We already have a request for this address. No new email was sent. If you haven’t confirmed yet, look for the earlier Spartan Nutrition email in your inbox or spam folder.";
+      return "We already have a request for this address. Your email preferences haven’t changed.";
     }
     return "";
   };
 
-  const acceptCouponConfirmation = ({ couponStatus, code, updatesResult = "", submissionId }) => {
+  const trackSignupResult = (updatesResult, submissionId, oneStep) => {
+    if (updatesResult === "requested") {
+      trackConfirmedOnce("email", submissionId, () => track(oneStep ? "email_signup_accepted" : "email_doi_requested"));
+    }
+  };
+
+  const acceptCouponConfirmation = ({ couponStatus, code, updatesResult = "", submissionId, oneStep }) => {
     const safeCode = String(code || "FIRST-VISIT").replace(/[^A-Z0-9-]/gi, "").slice(0, 24) || "FIRST-VISIT";
     try {
       localStorage.setItem("spartanCouponClaimed", "true");
@@ -714,10 +743,12 @@
     } catch (error) {
       // A confirmed coupon must remain visible even when storage is blocked.
     }
-    const nextStep = updatesMessage(updatesResult);
+    const nextStep = oneStep && updatesResult === "requested"
+      ? "You’re signed up for Spartan VIP updates."
+      : updatesMessage(updatesResult, oneStep);
     showCouponResult(
       safeCode,
-      nextStep ? `Email signup is separate from your coupon. ${nextStep}` : "",
+      nextStep,
       couponStatus === "duplicate" ? "duplicate" : "success"
     );
     if (!couponDialog?.open) couponDialog?.showModal();
@@ -738,12 +769,10 @@
       showSquareOfferOption(submissionId, safeCode);
     }
 
-    if (updatesResult === "requested") {
-      trackConfirmedOnce("email", submissionId, () => track("email_doi_requested"));
-    }
+    trackSignupResult(updatesResult, submissionId, oneStep);
   };
 
-  const acceptUpdatesConfirmation = (updatesResult, submissionId) => {
+  const acceptUpdatesConfirmation = (updatesResult, submissionId, oneStep) => {
     // A matched result ends this attempt, even if email delivery is uncertain.
     // Never reuse consent for a different address or replay a pending request.
     clearPendingSubmission("updates");
@@ -754,12 +783,10 @@
     }
     if (updatesHelp) updatesHelp.hidden = false;
     if (updatesStatus) {
-      updatesStatus.textContent = updatesMessage(updatesResult);
+      updatesStatus.textContent = updatesMessage(updatesResult, oneStep);
       updatesStatus.focus?.();
     }
-    if (updatesResult === "requested") {
-      trackConfirmedOnce("email", submissionId, () => track("email_doi_requested"));
-    }
+    trackSignupResult(updatesResult, submissionId, oneStep);
   };
 
   updatesRestart?.addEventListener("click", () => {
@@ -965,8 +992,8 @@
   const showUnconfirmedState = (form, status, kind) => {
     if (status) {
       status.textContent = kind === "coupon"
-        ? "We couldn’t confirm the result yet. Try again, or use secure confirmation below; your claim will not be duplicated."
-        : "We couldn’t verify your request. Check your inbox and spam folder before trying again or using secure confirmation below.";
+        ? "We couldn’t verify your claim. Use the secure backup form below to check your claim without creating a second coupon."
+        : "We couldn’t verify your signup. Use the secure backup form below or contact the store for help.";
     }
     setFormBusy(form, false, "");
     setFallbackAvailable(form, true);
@@ -980,7 +1007,13 @@
       return;
     }
 
+    if (vipConsentMissing(couponForm)) {
+      if (status) status.textContent = "Check the Spartan VIP updates box to claim this welcome offer.";
+      couponForm.reportValidity();
+      return;
+    }
     const submissionId = prepareSubmission(couponForm, "coupon");
+    const oneStep = singleOptIn(couponForm);
     setFormBusy(couponForm, true, "Saving your claim…");
     setFallbackAvailable(couponForm, false);
     if (status) status.textContent = "Saving your claim and preparing your coupon…";
@@ -994,6 +1027,7 @@
         couponStatus: result.coupon_result,
         code: result.coupon_code,
         updatesResult: result.updates_result || "",
+        oneStep,
         submissionId
       });
     } catch (error) {
@@ -1010,6 +1044,7 @@
     }
 
     const submissionId = prepareSubmission(updatesForm, "updates");
+    const oneStep = singleOptIn(updatesForm);
     setFormBusy(updatesForm, true, "Saving your permission…");
     setFallbackAvailable(updatesForm, false);
     if (updatesStatus) updatesStatus.textContent = "Saving your email permission…";
@@ -1019,7 +1054,7 @@
       const result = await requestConfirmation(updatesForm);
       if (!responseMatches(result, submissionId, "email_signup")) throw new Error("Mismatched form response");
       if (!["requested", "pending", "blocked", "duplicate"].includes(result.updates_result)) throw new Error("Missing updates result");
-      acceptUpdatesConfirmation(result.updates_result, submissionId);
+      acceptUpdatesConfirmation(result.updates_result, submissionId, oneStep);
     } catch (error) {
       showUnconfirmedState(updatesForm, updatesStatus, "updates");
     }
@@ -1072,6 +1107,9 @@
   const isDoiConfirmation = updatesResult === "confirmed";
   const returnKind = hasCouponResult ? "coupon" : hasUpdatesResult ? "updates" : "";
   const pendingSubmission = returnKind ? readPendingSubmission(returnKind) : null;
+  // Unversioned, pre-upgrade session entries are always two-step.
+  const returnedOneStep = pendingSubmission?.oneStep === true
+    && params.get("handler_version") === expectedHandlerVersion;
   const returnMatches = Boolean(
     !isFilteredReturn
     && handlerMatches
@@ -1123,12 +1161,13 @@
       couponStatus,
       code,
       updatesResult,
+      oneStep: returnedOneStep,
       submissionId: returnedSubmissionId
     });
   }
 
   if (returnMatches && hasUpdatesResult && !hasCouponResult) {
-    acceptUpdatesConfirmation(updatesResult, returnedSubmissionId);
+    acceptUpdatesConfirmation(updatesResult, returnedSubmissionId, returnedOneStep);
   }
 
   if (returnKind && isFilteredReturn) {

@@ -2001,6 +2001,116 @@ dialog::backdrop {
   color: var(--muted);
 }
 
+.coupon-intro {
+  margin: 0.65rem 0 1rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+#coupon-form .field-grid {
+  margin-top: 0.75rem;
+}
+
+#coupon-form .field-grid .field {
+  margin-top: 0;
+}
+
+#coupon-form .field,
+#coupon-form .field input {
+  min-width: 0;
+}
+
+.coupon-vip {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.75rem;
+  margin: 1rem 0;
+  padding: 0.9rem;
+  border: 2px solid #b8d6cc;
+  border-radius: var(--radius-sm);
+  background: #f5fbf8;
+  color: var(--ink);
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.coupon-vip input {
+  width: 1.4rem;
+  height: 1.4rem;
+  margin: 0;
+  accent-color: var(--teal-dark);
+  cursor: pointer;
+}
+
+.coupon-vip-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.15rem 0.5rem;
+  color: var(--teal-dark);
+}
+
+.coupon-vip-heading small {
+  color: #475e54;
+  font-size: 0.78rem;
+}
+
+.coupon-vip-offer {
+  display: block;
+  margin-top: 0.28rem;
+  font-size: 0.875rem;
+}
+
+.coupon-vip:has(input:checked) {
+  border-color: var(--teal);
+  background: var(--sea);
+}
+
+.coupon-vip:has(input:focus-visible) {
+  outline: 3px solid var(--teal-dark);
+  outline-offset: 3px;
+}
+
+#coupon-form .button {
+  width: 100%;
+  background: var(--coral-dark);
+}
+
+#coupon-form .fine-print {
+  margin: 0.85rem 0 0;
+  text-align: center;
+}
+
+#coupon-form .form-status:empty {
+  margin: 0;
+  min-height: 0;
+}
+
+@media (max-width: 520px) {
+  #coupon-dialog .dialog-shell {
+    padding: 1.15rem;
+  }
+
+  #coupon-form .field-grid {
+    gap: 0.6rem;
+    margin-top: 0.6rem;
+  }
+
+  #coupon-form .field input {
+    min-height: 2.8rem;
+    padding-block: 0.55rem;
+  }
+
+  .coupon-vip {
+    gap: 0.6rem;
+    padding: 0.75rem;
+    margin: 0.8rem 0;
+  }
+}
+
 .coupon-result {
   text-align: center;
 }
