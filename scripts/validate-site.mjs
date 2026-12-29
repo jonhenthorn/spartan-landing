@@ -393,7 +393,7 @@ assert.doesNotMatch(
 assert.match(siteScript, /crypto\.randomUUID/);
 assert.match(siteScript, /prepareSubmission\(couponForm, "coupon"\)/);
 assert.match(siteScript, /returnedSubmissionId === pendingSubmission\.id/);
-assert.match(siteScript, /if \(!existingId && pending\)/);
+assert.match(siteScript, /if \(compatible && !existingId && pending\)/);
 assert.match(siteScript, /spartan-forms-v3\.1-2026-08-10/);
 assert.match(siteScript, /spartan-forms-v3\.2-2026-08-15/);
 assert.match(siteScript, /spartan-worker-form-v1-2026-08-15/);
@@ -424,6 +424,7 @@ assert.match(siteScript, /updatesResult === "pending"/);
 assert.match(siteScript, /updatesResult === "blocked"/);
 assert.match(siteScript, /updatesResult === "confirmed"/);
 assert.match(siteScript, /email_doi_requested/);
+assert.match(siteScript, /email_signup_accepted/);
 assert.match(siteScript, /email_confirmation_return/);
 assert.doesNotMatch(siteScript, /email_signup_confirmed/);
 assert.match(siteScript, /const showUpdatesConfirmation = \(\) =>/);
@@ -441,7 +442,13 @@ assert.match(homepage, /data-track="directions_click"[\s\S]*data-track-location=
 assert.match(siteStyles, /\.updates-confirmation-card/);
 assert.match(siteStyles, /\.updates-confirmation-card\[hidden\]\s*\{\s*display: none;/);
 assert.match(siteStyles, /\.updates-grid\[data-updates-confirmed="true"\] \.updates-confirmation-card\s*\{\s*order: -1;/);
-assert.match(homepage, /We’ll email a confirmation link; you join the list only after confirming\./);
+assert.match(homepage, /Join Spartan Updates<\/button>/);
+assert.match(homepage, /Check the box and submit to sign up in one step\./);
+assert.match(homepage, /Leave it blank to get just the coupon\./);
+assert.doesNotMatch(homepage, /Send me a confirmation link|use the link in our email to join/);
+assert.match(privacyPolicy, /Claiming a coupon alone does not subscribe you to marketing\./);
+assert.match(privacyPolicy, /These forms now use one-step signup\./);
+assert.match(privacyPolicy, /Earlier requests that required email confirmation stay subject to that requirement\./);
 assert.match(homepage, /id="coupon-result-title" tabindex="-1" data-coupon-result-title/);
 assert.match(homepage, /data-coupon-state-notice hidden/);
 assert.match(homepage, /data-track="menu_click" data-track-location="coupon_result"/);
@@ -530,6 +537,13 @@ const consentLanguage = appsScriptSource.match(
   /const EMAIL_CONSENT_LANGUAGE = '([^']+)'/
 )?.[1];
 assert.ok(consentLanguage, "Apps Script email-consent language was not found");
+for (const [form, id] of [["updates", "homepage-updates-v2"], ["coupon", "first-visit-modal-v2"]]) {
+  const block = homepage.split('id="' + form + '-form"')[1]?.split("</form>")[0];
+  assert.ok(block?.includes('name="form_id" value="' + id + '"'));
+  assert.ok(block.includes('name="consent_language_version" value="email-updates-v2-2026-12-29"'));
+  assert.equal(block.match(/name="consent_language"\s+value="([^"]+)"/)?.[1], consentLanguage);
+  assert.equal(block.split(consentLanguage).length - 1, 2, "Both visible and native disclosure must match");
+}
 assert.ok(
   homepage.split(consentLanguage).length - 1 >= 4,
   "Visible and submitted email-consent language must match the server record"
