@@ -13,7 +13,7 @@
     <meta name="theme-color" content="#18302a" />
     <link rel="canonical" href="https://spartandrink.com/" />
     <link rel="icon" href="assets/favicon.ico" sizes="any" />
-    <link rel="stylesheet" href="assets/site.css?v=20261228a" />
+    <link rel="stylesheet" href="assets/site.css?v=20261228b" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Spartan Nutrition" />
@@ -980,30 +980,37 @@
               <label>Leave this field empty <input type="text" name="company" tabindex="-1" autocomplete="off" /></label>
             </div>
 
-            <div class="field-grid">
-              <div class="field">
-                <label for="updates-name">First name</label>
-                <input id="updates-name" name="name" type="text" autocomplete="given-name" required />
+            <fieldset data-updates-fields>
+              <legend>Get Spartan Updates by email</legend>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="updates-name">First name</label>
+                  <input id="updates-name" name="name" type="text" autocomplete="given-name" required />
+                </div>
+                <div class="field">
+                  <label for="updates-email">Email address</label>
+                  <input id="updates-email" name="email" type="email" autocomplete="email" required />
+                </div>
               </div>
-              <div class="field">
-                <label for="updates-email">Email address</label>
-                <input id="updates-email" name="email" type="email" autocomplete="email" required />
+
+              <div class="consent-row">
+                <input id="email-consent" name="email_consent" type="checkbox" value="yes" required />
+                <label for="email-consent">
+                  Email me Spartan Nutrition Updates including new menus, holiday hours, products, store announcements, and occasional promotions. Usually 1–4 emails per month. I can unsubscribe at any time.
+                </label>
               </div>
-            </div>
 
-            <div class="consent-row">
-              <input id="email-consent" name="email_consent" type="checkbox" value="yes" required />
-              <label for="email-consent">
-                Email me Spartan Nutrition Updates including new menus, holiday hours, products, store announcements, and occasional promotions. Usually 1–4 emails per month. I can unsubscribe at any time.
-              </label>
-            </div>
-
-            <button class="button button-secondary" type="submit">Join the email list</button>
-            <p class="fine-print">
-              We’ll email a confirmation link; you join the list only after confirming. Email only—this does not sign you up for text messages. Consent is optional and is not required to make a purchase. See our <a href="privacy.html">Privacy Policy</a>.
-            </p>
-            <p class="form-status" id="updates-status" role="status" aria-live="polite"></p>
+              <button class="button button-secondary" type="submit">Send me a confirmation link</button>
+              <p class="fine-print">
+                We’ll email a confirmation link; you join the list only after confirming. Email only. No texts, and no signup required to buy a drink or use your coupon. See our <a href="privacy.html">Privacy Policy</a>.
+              </p>
+            </fieldset>
+            <p class="form-status" id="updates-status" role="status" aria-live="polite" tabindex="-1"></p>
             <button class="form-fallback" type="button" data-native-submit hidden>Open secure confirmation</button>
+            <div data-updates-help hidden>
+              <p>Need help? <a href="mailto:bixbynutrition@gmail.com">Email Spartan</a> or <a href="tel:+19189289755">call the store</a>.</p>
+              <button class="form-fallback" type="button" data-updates-restart>Use a different email address</button>
+            </div>
           </form>
 
           <div
@@ -1015,10 +1022,10 @@
           >
             <div class="updates-confirmation-mark" aria-hidden="true">✓</div>
             <p class="eyebrow">Spartan Updates</p>
-            <h3 id="updates-confirmation-title" tabindex="-1" data-updates-confirmation-title>You’re confirmed!</h3>
-            <p class="updates-confirmation-lead">Your Spartan Updates subscription is confirmed.</p>
+            <h3 id="updates-confirmation-title" tabindex="-1" data-updates-confirmation-title>Welcome to Spartan Updates!</h3>
+            <p class="updates-confirmation-lead">Just clicked the link in our email? Your Spartan Updates subscription is confirmed.</p>
             <p>
-              You’re ready for new menus, special hours, store announcements, occasional offers and make-at-home ideas. Nothing else is required, and you can unsubscribe from any email.
+              New subscribers can pick favorite topics in the welcome email. That’s optional, and you can unsubscribe anytime. Visiting this page alone doesn’t sign you up.
             </p>
             <div class="inline-actions">
               <a class="button button-secondary" href="/menu/" data-track="menu_click" data-track-location="updates_confirmation">View the menu</a>
@@ -1263,7 +1270,7 @@
             </div>
             <button class="button button-primary" type="submit">Save my claim &amp; show coupon</button>
             <p class="fine-print">
-              The email checkbox is optional, is not required to claim the offer or make a purchase, and never signs you up for texts. If checked, we’ll email a confirmation link. We otherwise use these details only to record and administer the offer. See our <a href="privacy.html">Privacy Policy</a>.
+              Email updates aren’t required to claim your coupon or buy a drink. If you check the box, use the link in our email to join Spartan Updates. We otherwise use these details only to record and administer the offer. No texts. See our <a href="privacy.html">Privacy Policy</a>.
             </p>
             <p class="form-status" role="status" aria-live="polite" data-form-status></p>
             <button class="form-fallback" type="button" data-native-submit hidden>Open secure confirmation</button>
@@ -1278,7 +1285,7 @@
           <p data-coupon-result-instruction>Show staff this coupon on your phone before you pay.</p>
           <p class="coupon-code">Claim: <span data-coupon-code>FIRST-VISIT</span></p>
           <p class="fine-print">Screenshots and copied codes may be declined. <a href="offer-terms.html">Offer terms</a></p>
-          <p class="coupon-result-message" data-coupon-result-message hidden></p>
+          <p class="coupon-result-message" data-coupon-result-message role="status" hidden></p>
           <section class="square-offer" data-square-offer hidden aria-labelledby="square-offer-title">
             <p class="eyebrow">Faster checkout</p>
             <h3 id="square-offer-title">Prepare your checkout scan code</h3>
@@ -1322,7 +1329,10 @@
             <a class="button button-secondary" href="/menu/" data-track="menu_click" data-track-location="coupon_result" data-close-dialog>View the menu</a>
             <a class="button button-ghost" href="https://www.google.com/maps/dir/?api=1&amp;destination=Spartan+Nutrition%2C+15020+S+Memorial+Dr+Suite+C%2C+Bixby%2C+OK+74008" target="_blank" rel="noopener noreferrer" data-track="directions_click" data-track-location="coupon_result" data-close-dialog>Get directions</a>
           </div>
-          <p class="coupon-updates-link"><a href="#updates" data-close-dialog>Get Spartan Updates by email</a></p>
+          <p class="coupon-updates-link">
+            <a href="#updates" data-coupon-signup data-close-dialog>Get Spartan Updates by email</a>
+            <a href="mailto:bixbynutrition@gmail.com" data-coupon-email-help hidden>Need help with your email signup?</a>
+          </p>
         </div>
       </div>
     </dialog>
@@ -1333,6 +1343,6 @@
       <button class="primary" type="button" data-open-coupon>50% off</button>
     </nav>
 
-    <script src="assets/site.js?v=20261228a" defer></script>
+    <script src="assets/site.js?v=20261228b" defer></script>
   </body>
 </html>

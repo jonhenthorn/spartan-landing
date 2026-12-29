@@ -12,6 +12,8 @@
   const couponStateNotice = document.querySelector("[data-coupon-state-notice]");
   const couponResultInstruction = document.querySelector("[data-coupon-result-instruction]");
   const couponResultMessage = document.querySelector("[data-coupon-result-message]");
+  const couponSignup = document.querySelector("[data-coupon-signup]");
+  const couponEmailHelp = document.querySelector("[data-coupon-email-help]");
   const couponDiscoveryForm = document.querySelector("[data-coupon-discovery]");
   const couponDiscoveryStatus = document.querySelector("[data-discovery-status]");
   const couponDiscoverySkip = document.querySelector("[data-discovery-skip]");
@@ -25,6 +27,9 @@
   const couponForm = document.getElementById("coupon-form");
   const updatesForm = document.getElementById("updates-form");
   const updatesStatus = document.getElementById("updates-status");
+  const updatesFields = document.querySelector("[data-updates-fields]");
+  const updatesHelp = document.querySelector("[data-updates-help]");
+  const updatesRestart = document.querySelector("[data-updates-restart]");
   const updatesConfirmation = document.querySelector("[data-updates-confirmation]");
   const updatesConfirmationTitle = document.querySelector("[data-updates-confirmation-title]");
   const updatesGrid = updatesConfirmation?.closest(".updates-grid");
@@ -405,6 +410,8 @@
       couponResultMessage.textContent = message;
       couponResultMessage.hidden = !message;
     }
+    if (couponSignup) couponSignup.hidden = Boolean(message);
+    if (couponEmailHelp) couponEmailHelp.hidden = !message;
   };
 
   const showCouponForm = () => {
@@ -630,7 +637,7 @@
   };
 
   const nativeFallback = (form, kind) => {
-    if (!form) return;
+    if (!form || !form.reportValidity()) return;
     prepareSubmission(form, kind);
     setReturnUrl(form, kind);
     setAttributionFields(form);
@@ -683,18 +690,20 @@
     && result.filtered !== true
   );
 
-  const couponConfirmationMessage = (couponStatus, updatesResult) => {
-    const messages = [];
+  const updatesMessage = (updatesResult) => {
     if (updatesResult === "requested") {
-      messages.push("Check your inbox and confirm your email to finish joining Spartan Updates.");
-    } else if (updatesResult === "pending") {
-      messages.push("Your email permission was saved, but we could not send the confirmation email yet. Please try the Updates form again later.");
-    } else if (updatesResult === "blocked") {
-      messages.push("A newer email opt-out is on file, so no confirmation was sent. Use the Updates form again if you intentionally want to rejoin.");
-    } else if (updatesResult === "duplicate") {
-      messages.push("A Spartan Updates confirmation was previously requested for this email. Check your inbox or spam folder.");
+      return "Check your inbox for Spartan Nutrition. Open the email and tap the confirmation link to join Spartan Updates. If it’s missing, check Spam or Promotions.";
     }
-    return messages.join(" ");
+    if (updatesResult === "pending") {
+      return "We saved your request but can’t verify that a confirmation email went out. Check your inbox and spam folder for Spartan Nutrition. If it’s missing, contact us.";
+    }
+    if (updatesResult === "blocked") {
+      return "No confirmation was sent. We’ve kept your email opt-out in place. Ask the Spartan team for help if you want to rejoin.";
+    }
+    if (updatesResult === "duplicate") {
+      return "We already have a request for this address. No new email was sent. If you haven’t confirmed yet, look for the earlier Spartan Nutrition email in your inbox or spam folder.";
+    }
+    return "";
   };
 
   const acceptCouponConfirmation = ({ couponStatus, code, updatesResult = "", submissionId }) => {
@@ -705,9 +714,10 @@
     } catch (error) {
       // A confirmed coupon must remain visible even when storage is blocked.
     }
+    const nextStep = updatesMessage(updatesResult);
     showCouponResult(
       safeCode,
-      couponConfirmationMessage(couponStatus, updatesResult),
+      nextStep ? `Email signup is separate from your coupon. ${nextStep}` : "",
       couponStatus === "duplicate" ? "duplicate" : "success"
     );
     if (!couponDialog?.open) couponDialog?.showModal();
@@ -734,31 +744,34 @@
   };
 
   const acceptUpdatesConfirmation = (updatesResult, submissionId) => {
+    // A matched result ends this attempt, even if email delivery is uncertain.
+    // Never reuse consent for a different address or replay a pending request.
+    clearPendingSubmission("updates");
+    setFormBusy(updatesForm, false, "");
+    if (updatesFields) {
+      updatesFields.hidden = true;
+      updatesFields.disabled = true;
+    }
+    if (updatesHelp) updatesHelp.hidden = false;
     if (updatesStatus) {
-      if (updatesResult === "requested") {
-        updatesStatus.textContent = "Thanks—your email permission was saved. Check your inbox and confirm your email to finish joining Spartan Updates.";
-      } else if (updatesResult === "pending") {
-        updatesStatus.textContent = "Your email permission was saved, but we could not send the confirmation email yet. Please try again later.";
-      } else if (updatesResult === "blocked") {
-        updatesStatus.textContent = "A newer email opt-out is on file, so no confirmation was sent. Submit the form once more if you intentionally want to rejoin.";
-      } else {
-        updatesStatus.textContent = "A Spartan Updates confirmation was previously requested for this email. Check your inbox or spam folder; if it is missing, contact us and we’ll help.";
-      }
-    }
-    if (updatesResult === "pending") {
-      setFormBusy(updatesForm, false, "");
-    } else {
-      clearPendingSubmission("updates");
-    }
-    if (updatesResult === "blocked") {
-      const submissionField = ensureHiddenField(updatesForm, "submission_id");
-      if (submissionField) submissionField.value = "";
-      setFormBusy(updatesForm, false, "");
+      updatesStatus.textContent = updatesMessage(updatesResult);
+      updatesStatus.focus?.();
     }
     if (updatesResult === "requested") {
       trackConfirmedOnce("email", submissionId, () => track("email_doi_requested"));
     }
   };
+
+  updatesRestart?.addEventListener("click", () => {
+    if (!updatesForm || !updatesFields || !updatesHelp || !updatesStatus) return;
+    updatesForm.reset();
+    ensureHiddenField(updatesForm, "submission_id").value = "";
+    updatesHelp.hidden = true;
+    updatesStatus.textContent = "";
+    updatesFields.disabled = false;
+    updatesFields.hidden = false;
+    document.getElementById("updates-name")?.focus();
+  });
 
   const discoveryResponseMatches = (result, submissionId) => {
     if (!result || typeof result !== "object" || Array.isArray(result)) return false;
@@ -953,7 +966,7 @@
     if (status) {
       status.textContent = kind === "coupon"
         ? "We couldn’t confirm the result yet. Try again, or use secure confirmation below; your claim will not be duplicated."
-        : "We couldn’t confirm the result yet. Try again, or use secure confirmation below; your request will not be duplicated.";
+        : "We couldn’t verify your request. Check your inbox and spam folder before trying again or using secure confirmation below.";
     }
     setFormBusy(form, false, "");
     setFallbackAvailable(form, true);
@@ -990,6 +1003,7 @@
 
   updatesForm?.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (updatesFields?.disabled) return;
     if (isPreviewMode) {
       if (updatesStatus) updatesStatus.textContent = "Preview mode: no email permission was submitted.";
       return;
@@ -1117,10 +1131,7 @@
     acceptUpdatesConfirmation(updatesResult, returnedSubmissionId);
   }
 
-  const keepPendingUpdatesRetry = returnKind === "updates"
-    && returnMatches
-    && updatesResult === "pending";
-  if (returnKind && (returnMatches || isFilteredReturn) && !keepPendingUpdatesRetry) {
+  if (returnKind && isFilteredReturn) {
     clearPendingSubmission(returnKind);
   }
 

@@ -1523,7 +1523,7 @@ button,
   line-height: 0.98;
 }
 
-.updates-grid p {
+.updates-grid > div:first-child > p:not(.eyebrow) {
   color: #c7d7d1;
 }
 
@@ -1549,6 +1549,54 @@ button,
   border-radius: var(--radius);
   background: #fff;
   color: var(--ink);
+}
+
+.signup-card fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.signup-card legend {
+  margin-bottom: 1rem;
+  padding: 0;
+  font-size: 1.12rem;
+  font-weight: 850;
+}
+
+.signup-card .fine-print {
+  margin-bottom: 0;
+}
+
+.signup-card .form-status:empty {
+  min-height: 0;
+  margin: 0;
+}
+
+.signup-card fieldset[hidden] + .form-status,
+.coupon-result-message {
+  background: var(--sea);
+  padding: 1rem;
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  text-align: left;
+  font-weight: 500;
+}
+
+.signup-card fieldset[hidden] + .form-status {
+  margin-top: 0;
+  font-size: 1rem;
+  scroll-margin-block: 7rem;
+}
+
+.signup-card [data-updates-help] {
+  font-size: 0.9rem;
+}
+
+.signup-card [data-updates-help] a {
+  font-weight: 750;
+  color: var(--teal-dark);
 }
 
 .updates-confirmation-card {
@@ -1599,6 +1647,10 @@ button,
 .updates-confirmation-card p {
   max-width: 42rem;
   color: var(--muted);
+}
+
+.updates-confirmation-card .eyebrow {
+  color: var(--teal-dark);
 }
 
 .updates-confirmation-card .updates-confirmation-lead {
@@ -2002,7 +2054,6 @@ dialog::backdrop {
 
 .coupon-result-message {
   margin: 0.65rem auto 1rem;
-  color: var(--muted);
   font-size: 0.9rem;
 }
 
