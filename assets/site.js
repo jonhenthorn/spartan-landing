@@ -223,17 +223,17 @@
       eyebrow: "Claim confirmed",
       title: "Your coupon is ready.",
       notice: "",
-      instruction: "Show staff this coupon on your phone before you pay."
+      instruction: "Show staff this coupon before you pay. Valid for 30 days from signup. Staff will verify your claim."
     },
     duplicate: {
       eyebrow: "Existing claim found",
       title: "You already claimed this offer.",
       notice: "No new coupon was created.",
-      instruction: "If you haven’t used this offer, show staff this coupon on your phone before you pay."
+      instruction: "Show staff your original claim before you pay. They’ll check its date and whether it’s been used. Reopening it doesn’t extend the offer."
     },
     remembered: {
       eyebrow: "Saved claim found",
-      title: "Your saved first-visit offer.",
+      title: "Your saved 50% offer.",
       notice: "This is your original saved claim—not a new coupon.",
       instruction: "This is the same one-per-person offer saved on this device—not a new coupon. If you haven’t used it, show it to staff before you pay."
     }
@@ -1045,7 +1045,7 @@
         squareOfferStatus?.focus({ preventScroll: true });
       } else if (result.offer_result === "already_redeemed") {
         squareOfferForm.setAttribute("hidden", "");
-        if (squareOfferStatus) squareOfferStatus.textContent = "This first-visit offer is already recorded as redeemed. No new scan code was created.";
+        if (squareOfferStatus) squareOfferStatus.textContent = "This 50% offer is already recorded as redeemed. No new scan code was created.";
         squareOfferStatus?.focus({ preventScroll: true });
       } else {
         squareOfferForm.setAttribute("hidden", "");

@@ -12,6 +12,7 @@ const read = (file) => readFile(path.join(root, file), "utf8");
 const pages = [
   "index.html",
   "menu/index.html",
+  "rewards/index.html",
   "products-at-home/index.html",
   "privacy.html",
   "offer-terms.html",
@@ -50,7 +51,7 @@ assert.match(privacyPolicy, /use it for aggregate marketing attribution and plan
 assert.match(privacyPolicy, /Answering or skipping does not change the coupon/);
 assert.match(privacyPolicy, /We do not send the selected answer to Google Analytics or Meta\./);
 
-for (const page of ["index.html", "menu/index.html", "products-at-home/index.html", "privacy.html", "offer-terms.html"]) {
+for (const page of ["index.html", "menu/index.html", "rewards/index.html", "products-at-home/index.html", "privacy.html", "offer-terms.html"]) {
   const source = pageSources.get(page);
   const ids = [...source.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
   assert.equal(new Set(ids).size, ids.length, `${page} contains duplicate IDs`);
@@ -58,6 +59,38 @@ for (const page of ["index.html", "menu/index.html", "products-at-home/index.htm
     assert.ok(ids.includes(match[1]), `${page} links to missing anchor #${match[1]}`);
   }
 }
+
+const rewardsPage = pageSources.get("rewards/index.html");
+assert.match(homepage, /href="\/rewards\/"/);
+assert.match(await read("sitemap.xml"), /<loc>https:\/\/spartandrink\.com\/rewards\/<\/loc>/);
+assert.match(rewardsPage, /<meta name="referrer" content="no-referrer" \/>/);
+assert.match(rewardsPage, /id="vip-signup"[^>]+href="\/\?claim=first-drink#first-visit"/);
+assert.match(rewardsPage, /id="vip-updates" href="\/#updates"/);
+assert.match(rewardsPage, /src="\/rewards\/source\.js/);
+assert.doesNotMatch(rewardsPage, /<form\b|<input\b|TEA2OFF/i);
+const rewardsSource = await read("rewards/source.js");
+function rewardsLinks(search) {
+  const links = { "vip-signup": {}, "vip-updates": {} };
+  vm.runInNewContext(rewardsSource, {
+    URLSearchParams,
+    window: { location: { search } },
+    document: { getElementById: (id) => links[id] }
+  });
+  return Object.values(links).map(({ href }) => href);
+}
+for (const campaign of [
+  "utm_source=manychat&utm_medium=instagram_dm&utm_campaign=tea",
+  "utm_source=manychat&utm_medium=facebook_dm&utm_campaign=tea",
+  "utm_source=store&utm_medium=qr&utm_campaign=counter",
+  "utm_source=meta&utm_medium=paid_social&utm_campaign=vip"
+]) {
+  assert.deepEqual(rewardsLinks("?" + campaign + "&code=ignore&ref=ignore&email=ignore"), [
+    "/?claim=first-drink&" + campaign + "#first-visit",
+    "/?" + campaign + "#updates"
+  ]);
+  assert.deepEqual(rewardsLinks("?" + campaign + "&utm_source=duplicate"), [undefined, undefined]);
+}
+assert.deepEqual(rewardsLinks("?utm_source=manychat&utm_medium=instagram_dm&utm_campaign=other"), [undefined, undefined]);
 
 const schemaSource = homepage.match(
   /<script type="application\/ld\+json">([\s\S]*?)<\/script>/
@@ -311,10 +344,16 @@ const siteScript = await read("assets/site.js");
 new Function(siteScript);
 const siteStyles = await read("assets/site.css");
 assert.match(siteStyles, /\.release-frame img\s*\{[\s\S]*?height: auto;/);
-assert.match(siteStyles, /\.coupon-result img\s*\{[\s\S]*?height: auto;/);
+assert.match(siteStyles, /\.vip-ticket\s*\{\s*width: min\(100%, 25rem\);/);
+assert.doesNotMatch(homepage, /assets\/coupon\.webp|first-time guests|first-time customers only/i);
+assert.match(homepage, /class="vip-ticket"/);
+assert.match(homepage, /30 days from signup/);
+assert.match(rewardsPage, /30 days from signup/);
+assert.match(rewardsPage, /10 days from the message/);
+assert.match(rewardsPage, /previous 50% first-drink redemption counts/);
 assert.match(siteStyles, /\.coupon-result \[data-coupon-result-title\]:focus\s*\{[\s\S]*?outline: none;/);
 assert.match(siteStyles, /\.coupon-state-notice\s*\{[\s\S]*?font-weight: 900;/);
-assert.match(siteStyles, /\.coupon-result\[data-coupon-state="duplicate"\] img/);
+assert.match(siteStyles, /\.coupon-result\[data-coupon-state="duplicate"\] \.vip-ticket/);
 assert.match(siteScript, /isPreviewMode/);
 assert.match(siteScript, /window\.gtag\("event", eventName, details\)/);
 assert.match(siteScript, /utm_campaign/);
@@ -1014,7 +1053,9 @@ const p1Parameters = {
 };
 const p1Response = submit(p1Parameters);
 assert.match(p1Response.html, /coupon=success/);
-assert.match(p1Response.html, /Your 50% off first-drink coupon/);
+assert.match(p1Response.html, /Spartan VIP · 50% off one prepared drink/);
+assert.match(p1Response.html, /30 days from signup/);
+assert.doesNotMatch(p1Response.html, /New customers only/);
 assert.match(p1Response.html, /target="_top"/);
 assert.doesNotMatch(p1Response.html, /<script/i);
 assert.doesNotMatch(p1Response.html, /http-equiv/i);
