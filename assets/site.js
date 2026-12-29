@@ -654,8 +654,11 @@
     if (fallback) fallback.hidden = !available;
   };
 
+  const vipConsentMissing = (form) => form === couponForm && singleOptIn(form)
+    && (!couponOptIn?.checked || couponOptIn.value !== "yes" || couponOptIn.disabled);
+
   const nativeFallback = (form, kind) => {
-    if (!form || !form.reportValidity()) return;
+    if (!form || !form.reportValidity() || vipConsentMissing(form)) return;
     prepareSubmission(form, kind);
     setReturnUrl(form, kind);
     setAttributionFields(form);
@@ -1004,6 +1007,11 @@
       return;
     }
 
+    if (vipConsentMissing(couponForm)) {
+      if (status) status.textContent = "Check the Spartan VIP email box to claim this welcome offer.";
+      couponForm.reportValidity();
+      return;
+    }
     const submissionId = prepareSubmission(couponForm, "coupon");
     const oneStep = singleOptIn(couponForm);
     setFormBusy(couponForm, true, "Saving your claim…");

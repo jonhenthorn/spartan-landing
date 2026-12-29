@@ -10,8 +10,9 @@ const optIn = homepage.match(/<input id="email-consent"[^>]+>/)?.[0];
 const couponOptIn = homepage.match(/<input id="coupon-email-consent"[^>]+>/)?.[0];
 assert.match(optIn, /type="checkbox".*required/);
 assert.doesNotMatch(optIn, /checked/);
-assert.match(couponOptIn, /type="checkbox"/);
-assert.doesNotMatch(couponOptIn, /checked|required/);
+assert.match(couponOptIn, /type="checkbox".*required/);
+assert.doesNotMatch(couponOptIn, /checked/);
+assert.equal(homepage.split('id="coupon-form"')[1].split("</form>")[0].match(/name="email_consent"/g)?.length, 1);
 assert.match(homepage, /<fieldset data-updates-fields>[\s\S]*id="email-consent"[\s\S]*?<\/fieldset>\s*<p class="form-status" id="updates-status"[^>]+tabindex="-1"/);
 assert.match(homepage, /data-updates-help hidden>[\s\S]*type="button" data-updates-restart/);
 assert.match(homepage, /Visiting this page alone doesn’t sign you up\./);
@@ -131,7 +132,7 @@ function page({ query = "", preview = false, session = storage(), broken = "", l
   script.runInNewContext(env);
   return {
     open() { dialog.open = false; button.click(); },
-    coupon(result = {}, checked = Boolean(result?.updates_result)) {
+    coupon(result = {}, checked = !legacy || Boolean(result?.updates_result)) {
       vip.checked = checked;
       responses.push(result && { record_type: "coupon_claim", coupon_code: testCode, ...result });
       return coupon.onsubmit({ preventDefault() {} });
@@ -142,7 +143,7 @@ function page({ query = "", preview = false, session = storage(), broken = "", l
     },
     ids, payloads, session, meta, layer, result, updatesStatus, fallback,
     updatesFields, updatesHelp, updatesRestart, updatesForm: updates,
-    couponMessage, couponSignup, couponEmailHelp, vip, email,
+    couponMessage, couponSignup, couponEmailHelp, vip, email, couponForm: coupon,
     expect(...expected) {
       assert.deepEqual(events, expected);
       const payload = JSON.stringify(sentTags);
@@ -180,10 +181,24 @@ couponOnly.vip.checked = true;
 couponOnly.open();
 assert.equal(couponOnly.vip.checked, false, "Reopening the claim never preselects VIP");
 await couponOnly.coupon({ coupon_result: "success" }, false);
-assert.equal("email_consent" in couponOnly.payloads[0], false);
-assert.equal(couponOnly.couponMessage.hidden, true);
-assert.equal(couponOnly.couponSignup.hidden, false);
-couponOnly.expect("coupon_open", "coupon_submit", "coupon_confirmed");
+assert.equal(couponOnly.payloads.length, 0, "No claim or enrollment without affirmative VIP consent");
+couponOnly.expect("coupon_open");
+const backupClaim = page();
+await backupClaim.coupon(null, true);
+backupClaim.fallback.closest = () => backupClaim.couponForm;
+backupClaim.couponForm.valid = true;
+backupClaim.email.input();
+backupClaim.fallback.click();
+assert.equal(backupClaim.couponForm.nativePosts, undefined, "Changing email blocks the backup submission too");
+backupClaim.vip.checked = true;
+backupClaim.fallback.click();
+assert.equal(backupClaim.couponForm.nativePosts, 1);
+const legacyClaim = page({ legacy: true });
+await legacyClaim.coupon({ coupon_result: "success" }, false);
+assert.equal("email_consent" in legacyClaim.payloads[0], false);
+assert.equal(legacyClaim.couponMessage.hidden, true);
+assert.equal(legacyClaim.couponSignup.hidden, false);
+legacyClaim.expect("coupon_submit", "coupon_confirmed");
 
 const retry = page();
 retry.open();
