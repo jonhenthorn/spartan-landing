@@ -5,6 +5,16 @@ import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 
 const script = new vm.Script(await readFile(new URL("../assets/site.js", import.meta.url), "utf8"));
+const homepage = await readFile(new URL("../index.html", import.meta.url), "utf8");
+const optIn = homepage.match(/<input id="email-consent"[^>]+>/)?.[0];
+const couponOptIn = homepage.match(/<input id="coupon-email-consent"[^>]+>/)?.[0];
+assert.match(optIn, /type="checkbox".*required/);
+assert.doesNotMatch(optIn, /checked/);
+assert.match(couponOptIn, /type="checkbox"/);
+assert.doesNotMatch(couponOptIn, /checked|required/);
+assert.match(homepage, /<fieldset data-updates-fields>[\s\S]*id="email-consent"[\s\S]*?<\/fieldset>\s*<p class="form-status" id="updates-status"[^>]+tabindex="-1"/);
+assert.match(homepage, /data-updates-help hidden>[\s\S]*type="button" data-updates-restart/);
+assert.match(homepage, /Visiting this page alone doesn’t sign you up\./);
 const tracked = new Set(["coupon_open", "coupon_submit", "coupon_confirmed",
   "email_signup_submit", "email_doi_requested", "email_confirmation_return"]);
 const version = "spartan-forms-v3.2-2026-08-15";
@@ -21,7 +31,12 @@ function storage() {
 
 function page({ query = "", preview = false, session = storage(), broken = "" } = {}) {
   const events = [], ids = [], sentTags = [], responses = [];
-  const meta = [], layer = [], result = {}, updatesStatus = {}, fallback = { hidden: true };
+  const meta = [], layer = [], result = {};
+  const fallback = { hidden: true, addEventListener(key, handler) { this[key] = handler; } };
+  const updatesStatus = { focus() { this.focused = true; } };
+  const updatesFields = { hidden: false, disabled: false }, updatesHelp = { hidden: true };
+  const updatesRestart = { addEventListener(key, handler) { this[key] = handler; } };
+  const couponMessage = {}, couponSignup = {}, couponEmailHelp = {};
   let generatedIds = 0;
   function record(sink, args) {
     if (broken === sink || broken === "all") throw new Error("Synthetic tag failure: " + sink);
@@ -31,8 +46,13 @@ function page({ query = "", preview = false, session = storage(), broken = "" } 
   function form() {
     const fields = new Map();
     return {
-      fields, setAttribute() {}, addEventListener(key, handler) { this[key] = handler; },
+      submitButton: { textContent: "Start", dataset: {} },
+      reset() { this.resets = (this.resets || 0) + 1; },
+      fields, setAttribute() {}, addEventListener(key, handler) { this['on' + key] = handler; },
+      reportValidity() { return this.valid; },
+      submit() { this.nativePosts = (this.nativePosts || 0) + 1; },
       querySelector(key) {
+        if (key === 'button[type="submit"]') return this.submitButton;
         if (key === "[data-native-submit]") return fallback;
         const name = key.match(/^input\[name="([^"]+)"\]$/)?.[1];
         if (!name) return null;
@@ -42,16 +62,23 @@ function page({ query = "", preview = false, session = storage(), broken = "" } 
     };
   }
   const coupon = form(), updates = form();
+  fallback.closest = () => updates;
   const dialog = { open: false, addEventListener() {}, setAttribute() {}, showModal() { this.open = true; } };
   const document = {
     title: "Offline test",
     getElementById: id => ({ "coupon-form": coupon, "coupon-dialog": dialog, "updates-form": updates, "updates-status": updatesStatus })[id] ?? null,
     querySelector: key => {
       if (key === "[data-coupon-code]") return result;
+      if (key === "[data-coupon-result-message]") return couponMessage;
+      if (key === "[data-coupon-signup]") return couponSignup;
+      if (key === "[data-coupon-email-help]") return couponEmailHelp;
+      if (key === "[data-updates-fields]") return updatesFields;
+      if (key === "[data-updates-help]") return updatesHelp;
+      if (key === "[data-updates-restart]") return updatesRestart;
       if (key === "[data-updates-confirmation]") return { closest() {}, removeAttribute() {} };
       return null;
     },
-    querySelectorAll: key => key === "[data-open-coupon]" ? [button] : [],
+    querySelectorAll: key => key === "[data-open-coupon]" ? [button] : key === "[data-native-submit]" ? [fallback] : [],
     addEventListener() {},
     body: { classList: { add() {}, remove() {} } }
   };
@@ -96,13 +123,15 @@ function page({ query = "", preview = false, session = storage(), broken = "" } 
     open() { dialog.open = false; button.click(); },
     coupon(result = {}) {
       responses.push(result && { record_type: "coupon_claim", coupon_code: testCode, ...result });
-      return coupon.submit({ preventDefault() {} });
+      return coupon.onsubmit({ preventDefault() {} });
     },
     updates(status) {
       responses.push({ record_type: "email_signup", updates_result: status });
-      return updates.submit({ preventDefault() {} });
+      return updates.onsubmit({ preventDefault() {} });
     },
     ids, session, meta, layer, result, updatesStatus, fallback,
+    updatesFields, updatesHelp, updatesRestart, updatesForm: updates,
+    couponMessage, couponSignup, couponEmailHelp,
     expect(...expected) {
       assert.deepEqual(events, expected);
       const payload = JSON.stringify(sentTags);
@@ -114,7 +143,13 @@ function page({ query = "", preview = false, session = storage(), broken = "" } 
 
 const fresh = page({ query: "?claim=first-drink" });
 await fresh.coupon({ coupon_result: "success", updates_result: "requested" });
+assert.match(fresh.couponMessage.textContent, /Email signup is separate from your coupon\. Check your inbox/);
+assert.equal(fresh.couponSignup.hidden, true);
+assert.equal(fresh.couponEmailHelp.hidden, false);
 fresh.open(); // Saved coupon is shown on reopen, not another claim.
+assert.equal(fresh.couponMessage.hidden, true);
+assert.equal(fresh.couponSignup.hidden, false);
+assert.equal(fresh.couponEmailHelp.hidden, true);
 fresh.expect("coupon_open", "coupon_submit", "coupon_confirmed", "email_doi_requested", "coupon_open");
 assert.deepEqual(fresh.ids, [testId]);
 
@@ -127,6 +162,8 @@ const retry = page();
 retry.open();
 await retry.coupon(null); // Unknown whether the server saved the row.
 await retry.coupon({ coupon_result: "duplicate" });
+assert.equal(retry.couponMessage.hidden, true);
+assert.equal(retry.couponEmailHelp.hidden, true);
 assert.deepEqual(retry.ids, [testId, testId]);
 retry.expect("coupon_open", "coupon_submit", "coupon_submit");
 
@@ -143,11 +180,57 @@ const query = "?coupon=success&handler_version=" + version + "&submission_id=" +
 page({ query, session: fallback.session }).expect("coupon_confirmed");
 page({ query, session: fallback.session }).expect(); // replay after pending match consumed
 page({ query }).expect(); // no pending submission
-for (const status of ["pending", "blocked", "duplicate", "requested"]) {
+for (const [status, guidance] of [
+  ["pending", /can’t verify.*confirmation email/],
+  ["blocked", /kept your email opt-out.*Ask the Spartan team/],
+  ["duplicate", /No new email was sent/],
+  ["requested", /Check your inbox.*confirmation link.*Spam or Promotions/]
+]) {
   const u = page();
   await u.updates(status);
+  assert.match(u.updatesStatus.textContent, guidance);
+  assert.equal(u.updatesStatus.focused, true);
+  assert.equal(u.updatesFields.disabled, true);
+  assert.equal(u.updatesFields.hidden, true);
+  assert.equal(u.updatesHelp.hidden, false);
+  assert.equal(u.updatesForm.submitButton.textContent, "Start");
+  assert.equal(u.fallback.hidden, true);
+  assert.equal(u.session.getItem("spartanPendingUpdatesSubmission"), null);
   u.expect("email_signup_submit", ...(status === "requested" ? ["email_doi_requested"] : []));
+  u.updatesRestart.click();
+  assert.equal(u.updatesForm.resets, 1);
+  assert.equal(u.updatesForm.fields.get("submission_id").value, "");
+  assert.equal(u.updatesFields.disabled, false);
+  assert.equal(u.updatesFields.hidden, false);
+  assert.equal(u.updatesHelp.hidden, true);
+  assert.equal(u.updatesStatus.textContent, "");
+  assert.deepEqual(u.ids, [testId], "Restart must not send another request");
+  await u.updates("requested");
+  assert.equal(u.ids.length, 2);
+  assert.notEqual(u.ids[1], testId);
+
+  const claim = page();
+  await claim.coupon({ coupon_result: "success", updates_result: status });
+  assert.equal(claim.result.textContent, testCode);
+  assert.match(claim.couponMessage.textContent, guidance);
+  assert.equal(claim.couponSignup.hidden, true);
 }
+const unknown = page();
+await unknown.updates("unrecognized");
+assert.equal(unknown.updatesFields.hidden, false);
+assert.equal(unknown.fallback.hidden, false);
+assert.match(unknown.updatesStatus.textContent, /couldn’t verify/);
+unknown.updatesForm.valid = false;
+unknown.fallback.click();
+assert.equal(unknown.updatesForm.nativePosts, undefined, "Native fallback must recheck the required fields and consent");
+unknown.updatesForm.valid = true;
+unknown.fallback.click();
+assert.equal(unknown.updatesForm.nativePosts, 1);
+assert.equal(unknown.updatesForm.fields.get("submission_id").value, testId);
+const nativePending = page({ query: "?updates=pending&handler_version=" + version + "&submission_id=" + testId, session: unknown.session });
+assert.match(nativePending.updatesStatus.textContent, /can’t verify/);
+assert.equal(nativePending.session.getItem("spartanPendingUpdatesSubmission"), null);
+assert.equal(nativePending.ids.length, 0);
 page({ query: "?updates=confirmed" }).expect("email_confirmation_return");
 const preview = page({ preview: true });
 await preview.coupon({ coupon_result: "success" });
