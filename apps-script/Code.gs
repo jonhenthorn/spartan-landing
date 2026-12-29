@@ -3805,15 +3805,15 @@ function successResponse_(returnUrl, result) {
     confirmation = 'Your form was received.';
   } else if (hasCoupon && updatesRequested) {
     heading = 'Your coupon is ready.';
-    confirmation = 'Your first-drink offer and Spartan Updates request were saved.';
+    confirmation = 'Your VIP offer and Spartan Updates request were saved.';
   } else if (hasCoupon) {
     heading = 'Your coupon is ready.';
     confirmation = updatesPending
-      ? 'Your first-drink offer is below. Your email permission was saved, but the confirmation email was not sent yet.'
+      ? 'Your VIP offer is below. Your email permission was saved, but the confirmation email was not sent yet.'
       : updatesBlocked
-        ? 'Your first-drink offer is below. A newer email opt-out is on file, so no confirmation was sent.'
+        ? 'Your VIP offer is below. A newer email opt-out is on file, so no confirmation was sent.'
       : updatesDuplicate
-        ? 'Your first-drink offer is below. A Spartan Updates confirmation was previously requested for this email.'
+        ? 'Your VIP offer is below. A Spartan Updates confirmation was previously requested for this email.'
         : 'Show the code below to the Spartan team when you order.';
   } else if (updatesRequested) {
     heading = 'Request saved.';
@@ -3829,7 +3829,7 @@ function successResponse_(returnUrl, result) {
     confirmation = 'Check your inbox or spam folder for the Spartan Updates confirmation email; no duplicate request was added.';
   }
   const couponPanel = !isFiltered && result.couponResult && result.couponCode
-    ? `<div class="coupon"><span>Your 50% off first-drink coupon</span><strong>${escapeHtml_(result.couponCode)}</strong><small>New customers only. One prepared drink per person. Show this code to the Spartan team.</small></div>`
+    ? `<div class="coupon"><span>Spartan VIP · 50% off one prepared drink</span><strong>${escapeHtml_(result.couponCode)}</strong><small>New VIP coupons: 30 days from signup. Earlier offers keep their original terms. One per person, including previous redemptions. Show staff before paying for verification. No stacking.</small></div>`
     : '';
   const updatesFollowUp = updatesRequested
     ? '<p><strong>Next step:</strong> Check your inbox and confirm your email to finish joining Spartan Updates.</p>'

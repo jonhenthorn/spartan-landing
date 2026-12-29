@@ -2140,13 +2140,24 @@ dialog::backdrop {
   text-align: center;
 }
 
-.coupon-result img {
+.vip-ticket {
   width: min(100%, 25rem);
-  height: auto;
   margin: 1rem auto;
-  border: 1px solid var(--line);
+  padding: 1rem;
+  border: 2px dashed var(--teal);
   border-radius: 1rem;
-  object-fit: contain;
+  background: var(--sea);
+}
+
+.vip-ticket strong {
+  display: block;
+  font: bold 1.8rem/1.05 Georgia, "Times New Roman", serif;
+  text-wrap: balance;
+}
+
+.vip-ticket p:last-child {
+  margin: 0;
+  font-size: 0.9rem;
 }
 
 .coupon-result [data-coupon-result-title] {
@@ -2174,9 +2185,9 @@ dialog::backdrop {
   line-height: 1.25;
 }
 
-.coupon-result[data-coupon-state="duplicate"] img,
-.coupon-result[data-coupon-state="remembered"] img {
-  opacity: 0.82;
+.coupon-result[data-coupon-state="duplicate"] .vip-ticket,
+.coupon-result[data-coupon-state="remembered"] .vip-ticket {
+  background: var(--cream);
 }
 
 .coupon-code {
@@ -2185,6 +2196,7 @@ dialog::backdrop {
   font-size: 1.05rem;
   font-weight: 900;
   letter-spacing: 0.08em;
+  overflow-wrap: anywhere;
 }
 
 .coupon-result-message {

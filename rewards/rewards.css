@@ -1,0 +1,95 @@
+/* This page has no fixed mobile action bar. */
+body {
+  padding-bottom: 0;
+}
+
+.rewards-intro,
+.rewards-offers {
+  display: grid;
+  gap: 1rem;
+}
+
+.rewards-intro {
+  align-items: center;
+  margin-block: clamp(1.4rem, 4vw, 3.5rem);
+}
+
+.rewards-intro img {
+  width: 100%;
+  height: clamp(7rem, 29vw, 17rem);
+  border-radius: var(--radius);
+  object-fit: cover;
+}
+
+h1,
+h2 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.9rem, 3.5vw, 2.7rem);
+  letter-spacing: -0.04em;
+  line-height: 1.04;
+}
+
+h1 {
+  font-size: clamp(2.8rem, 7vw, 5.8rem);
+}
+
+h1 em {
+  color: var(--coral);
+}
+
+.rewards-intro p {
+  margin: 0.9rem 0 0;
+  max-width: 42ch;
+  font-size: clamp(1rem, 1.7vw, 1.2rem);
+}
+
+.rewards-offers section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(1.2rem, 3.3vw, 2.35rem);
+  border-radius: var(--radius);
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+
+.rewards-offers section + section {
+  background: var(--sea);
+}
+
+.rewards-offers .validity {
+  margin: 0.6rem 0 0;
+  color: var(--teal-dark);
+  font-weight: 850;
+}
+
+.rewards-offers .button {
+  margin-top: auto;
+}
+
+.rewards-offers small {
+  margin-top: 0.85rem;
+}
+
+.faq-list {
+  margin-block: clamp(2.4rem, 6vw, 5rem);
+}
+
+.site-footer {
+  padding-block: 2rem;
+}
+
+.site-footer nav {
+  display: flex;
+  gap: 0.7rem 1.5rem;
+  flex-wrap: wrap;
+}
+
+@media (min-width: 46rem) {
+  .rewards-intro,
+  .rewards-offers {
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+  }
+}
