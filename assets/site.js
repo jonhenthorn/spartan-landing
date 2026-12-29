@@ -714,7 +714,7 @@
   const updatesMessage = (updatesResult, oneStep) => {
     if (updatesResult === "requested") {
       return oneStep
-        ? "Thanks for signing up for Spartan Updates."
+        ? "Thanks for signing up for Spartan VIP updates."
         : "Check your inbox for Spartan Nutrition and tap the confirmation link to join Spartan Updates.";
     }
     if (updatesResult === "pending") {
@@ -744,7 +744,7 @@
       // A confirmed coupon must remain visible even when storage is blocked.
     }
     const nextStep = oneStep && updatesResult === "requested"
-      ? "You’re signed up for Spartan VIP emails."
+      ? "You’re signed up for Spartan VIP updates."
       : updatesMessage(updatesResult, oneStep);
     showCouponResult(
       safeCode,
@@ -1008,7 +1008,7 @@
     }
 
     if (vipConsentMissing(couponForm)) {
-      if (status) status.textContent = "Check the Spartan VIP email box to claim this welcome offer.";
+      if (status) status.textContent = "Check the Spartan VIP updates box to claim this welcome offer.";
       couponForm.reportValidity();
       return;
     }

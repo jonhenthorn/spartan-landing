@@ -155,7 +155,7 @@ function page({ query = "", preview = false, session = storage(), broken = "", l
 
 const fresh = page({ query: "?claim=first-drink" });
 await fresh.coupon({ coupon_result: "success", updates_result: "requested" });
-assert.equal(fresh.couponMessage.textContent, "You’re signed up for Spartan VIP emails.");
+assert.equal(fresh.couponMessage.textContent, "You’re signed up for Spartan VIP updates.");
 assert.equal(fresh.payloads[0].form_id, "first-visit-modal-v2");
 assert.equal(fresh.payloads[0].email_consent, "yes");
 assert.equal("consent_language_version" in fresh.payloads[0], false);
@@ -226,7 +226,7 @@ for (const [status, guidance] of [
   ["pending", /signup is still pending/],
   ["blocked", /preferences haven’t changed.*Ask the Spartan team/],
   ["duplicate", /already have a request/],
-  ["requested", /Thanks for signing up for Spartan Updates/]
+  ["requested", /Thanks for signing up for Spartan VIP updates/]
 ]) {
   const u = page();
   await u.updates(status);
@@ -257,7 +257,7 @@ for (const [status, guidance] of [
   const claim = page();
   await claim.coupon({ coupon_result: "success", updates_result: status });
   assert.equal(claim.result.textContent, testCode);
-  assert.match(claim.couponMessage.textContent, status === "requested" ? /signed up for Spartan VIP emails/ : guidance);
+  assert.match(claim.couponMessage.textContent, status === "requested" ? /signed up for Spartan VIP updates/ : guidance);
   assert.equal(claim.couponSignup.hidden, true);
 }
 const unknown = page();
@@ -306,7 +306,7 @@ page({ query: nativeReturn, session: newPage.session }).expect();
 const nativeClaim = page();
 await nativeClaim.coupon(null, true);
 const nativeCoupon = page({ query: query + "&updates=requested", session: nativeClaim.session });
-assert.equal(nativeCoupon.couponMessage.textContent, "You’re signed up for Spartan VIP emails.");
+assert.equal(nativeCoupon.couponMessage.textContent, "You’re signed up for Spartan VIP updates.");
 nativeCoupon.expect("coupon_confirmed", "email_signup_accepted");
 const preview = page({ preview: true });
 await preview.coupon({ coupon_result: "success" });
