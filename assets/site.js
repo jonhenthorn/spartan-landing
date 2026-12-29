@@ -29,7 +29,6 @@
   const clearCouponOptIn = () => {
     if (couponOptIn) couponOptIn.checked = false;
   };
-  document.getElementById("coupon-email")?.addEventListener("input", clearCouponOptIn);
   const updatesForm = document.getElementById("updates-form");
   const updatesStatus = document.getElementById("updates-status");
   const updatesFields = document.querySelector("[data-updates-fields]");
@@ -644,6 +643,9 @@
   const setFormBusy = (form, busy, busyLabel) => {
     const button = form?.querySelector('button[type="submit"]');
     if (!button) return;
+    // Read-only keeps the address in FormData while the request is in flight.
+    const address = form.querySelector('input[name="email"]');
+    if (address) address.readOnly = busy;
     if (!button.dataset.defaultLabel) button.dataset.defaultLabel = button.textContent;
     button.disabled = busy;
     button.textContent = busy ? busyLabel : button.dataset.defaultLabel;
@@ -657,8 +659,87 @@
   const vipConsentMissing = (form) => form === couponForm && singleOptIn(form)
     && (!couponOptIn?.checked || couponOptIn.value !== "yes" || couponOptIn.disabled);
 
+  // Reject malformed addresses before either route allocates a submission ID.
+  // A plausible misspelling is a choice, not proof that a mailbox is invalid.
+  const validSignupEmail = (email) => {
+    if (!email || email.length > 254 || /[\x00-\x1f\x7f]/.test(email)) return false;
+    const [local, domain, extra] = email.trim().split("@");
+    if (!domain || extra !== undefined || local.length > 64 ||
+        !/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+$/i.test(local) ||
+        local.startsWith(".") || local.endsWith(".") || local.includes("..")) return false;
+    const labels = domain.split(".");
+    return labels.length >= 2 && !/^\d+$/.test(labels[labels.length - 1]) &&
+      labels.every(label => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label));
+  };
+  const commonTypos = new Map([
+    ["gmial.com", "gmail.com"], ["gmai.com", "gmail.com"], ["gmal.com", "gmail.com"],
+    ["gamil.com", "gmail.com"], ["gmail.con", "gmail.com"], ["gmail.co", "gmail.com"],
+    ["gmail.cmo", "gmail.com"], ["gmail.cm", "gmail.com"], ["gmail.om", "gmail.com"],
+    ["yaho.com", "yahoo.com"], ["yahoo.con", "yahoo.com"], ["yahoo.co", "yahoo.com"],
+    ["hotmal.com", "hotmail.com"], ["hotmial.com", "hotmail.com"], ["hotmail.con", "hotmail.com"],
+    ["outlok.com", "outlook.com"], ["outlook.con", "outlook.com"], ["icloud.con", "icloud.com"]
+  ]);
+  const emailChecks = new Map();
+  function setupEmailCheck(form, inputId, consent) {
+    const input = document.getElementById(inputId);
+    if (!input || !form) return;
+    const panel = form.querySelector("[data-email-check]");
+    const fix = panel?.querySelector("[data-email-fix]");
+    const keep = panel?.querySelector("[data-email-keep]");
+    let accepted = "";
+    const suggestion = () => validSignupEmail(input.value) && input.value !== accepted
+      ? commonTypos.get(input.value.split("@")[1].toLowerCase()) : null;
+    const refresh = () => {
+      if (!panel || !fix || !keep) return;
+      const domain = suggestion();
+      panel.hidden = !domain;
+      fix.textContent = domain ? "Use @" + domain : "";
+    };
+    const edited = () => {
+      accepted = "";
+      if (consent) consent.checked = false;
+      refresh();
+    };
+    input.addEventListener("input", edited);
+    form.addEventListener("reset", () => {
+      accepted = "";
+      if (panel) panel.hidden = true;
+    });
+    fix?.addEventListener("click", () => {
+      if (input.readOnly) return;
+      const domain = suggestion();
+      if (!domain) return refresh();
+      input.value = input.value.split("@")[0] + "@" + domain;
+      edited();
+      (consent || input).focus();
+    });
+    keep?.addEventListener("click", () => {
+      if (input.readOnly) return;
+      accepted = input.value;
+      refresh();
+      (consent || input).focus();
+    });
+    emailChecks.set(form, () => {
+      if (input.readOnly) return false;
+      if (!validSignupEmail(input.value)) {
+        input.setCustomValidity("Check your email address. Use a format like name@example.com.");
+        input.reportValidity();
+        input.setCustomValidity("");
+        return false;
+      }
+      refresh();
+      if (panel && !panel.hidden) {
+        fix.focus();
+        return false;
+      }
+      return true;
+    });
+  }
+  setupEmailCheck(couponForm, "coupon-email", couponOptIn);
+  setupEmailCheck(updatesForm, "updates-email", document.getElementById("email-consent"));
+
   const nativeFallback = (form, kind) => {
-    if (!form || !form.reportValidity() || vipConsentMissing(form)) return;
+    if (!form || !form.reportValidity() || vipConsentMissing(form) || !emailChecks.get(form)?.()) return;
     prepareSubmission(form, kind);
     setReturnUrl(form, kind);
     setAttributionFields(form);
@@ -1002,6 +1083,7 @@
   couponForm?.addEventListener("submit", async (event) => {
     const status = couponForm.querySelector("[data-form-status]");
     event.preventDefault();
+    if (!emailChecks.get(couponForm)?.()) return;
     if (isPreviewMode) {
       if (status) status.textContent = "Preview mode: no coupon data was submitted.";
       return;
@@ -1038,6 +1120,7 @@
   updatesForm?.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (updatesFields?.disabled) return;
+    if (!emailChecks.get(updatesForm)?.()) return;
     if (isPreviewMode) {
       if (updatesStatus) updatesStatus.textContent = "Preview mode: no email permission was submitted.";
       return;

@@ -45,17 +45,33 @@ function page({ query = "", preview = false, session = storage(), broken = "", l
   }
   const button = { addEventListener(key, handler) { this[key] = handler; } };
   function form(id) {
+    const control = () => ({
+      addEventListener(key, handler) { this[key] = handler; },
+      focus() { this.focused = true; }
+    });
+    const fix = control(), keep = control();
+    const panel = { hidden: true, querySelector(key) {
+      return ({ "[data-email-fix]": fix, "[data-email-keep]": keep })[key];
+    } };
+    const address = {
+      ...control(), value: "guest+vip@example.org",
+      setCustomValidity(text) { this.error = text; },
+      reportValidity() { this.reported = this.error; }
+    };
     const fields = new Map([
+      ["email", address],
       ["form_id", { value: id + (legacy ? "v1" : "v2") }],
       ["consent_language_version", { value: legacy ? "email-updates-v1-2026-07-31" : "email-updates-v2-2026-12-29" }]
     ]);
     return {
+      address, panel, fix, keep,
       submitButton: { textContent: "Start", dataset: {} },
       reset() { this.resets = (this.resets || 0) + 1; },
       fields, setAttribute() {}, addEventListener(key, handler) { this['on' + key] = handler; },
       reportValidity() { return this.valid; },
       submit() { this.nativePosts = (this.nativePosts || 0) + 1; },
       querySelector(key) {
+        if (key === "[data-email-check]") return panel;
         if (key === 'button[type="submit"]') return this.submitButton;
         if (key === "[data-native-submit]") return fallback;
         const name = key.match(/^input\[name="([^"]+)"\]$/)?.[1];
@@ -66,16 +82,17 @@ function page({ query = "", preview = false, session = storage(), broken = "", l
     };
   }
   const coupon = form("first-visit-modal-"), updates = form("homepage-updates-");
-  const vip = { checked: false, value: "yes" };
-  const email = { addEventListener(key, handler) { this[key] = handler; } };
+  const vip = { checked: false, value: "yes", focus() {} };
+  const email = coupon.address;
   coupon.fields.set("email_consent", vip);
-  updates.fields.set("email_consent", { value: "yes" });
+  updates.fields.set("email_consent", { checked: true, value: "yes", focus() {} });
   fallback.closest = () => updates;
   const dialog = { open: false, addEventListener() {}, setAttribute() {}, showModal() { this.open = true; } };
   const document = {
     title: "Offline test",
     getElementById: id => ({ "coupon-form": coupon, "coupon-dialog": dialog, "coupon-email-consent": vip,
-      "coupon-email": email, "updates-form": updates, "updates-status": updatesStatus })[id] ?? null,
+      "coupon-email": email, "updates-email": updates.address, "email-consent": updates.fields.get("email_consent"),
+      "updates-form": updates, "updates-status": updatesStatus })[id] ?? null,
     querySelector: key => {
       if (key === "[data-coupon-code]") return result;
       if (key === "[data-coupon-result-message]") return couponMessage;
@@ -147,10 +164,68 @@ function page({ query = "", preview = false, session = storage(), broken = "", l
     expect(...expected) {
       assert.deepEqual(events, expected);
       const payload = JSON.stringify(sentTags);
-      assert(!payload.includes(testCode) && !payload.includes("fixture-only-synthetic-"),
+      assert(!payload.includes(testCode) && !payload.includes("fixture-only-synthetic-") && !payload.includes("@"),
         "Analytics must not receive the synthetic coupon or submission identifier");
     }
   };
+}
+
+for (const type of ["coupon", "updates"]) {
+  const html = homepage.split('id="' + type + '-form"')[1].split("</form>")[0];
+  assert.match(html, /data-email-check hidden>[\s\S]*type="button" data-email-fix[\s\S]*type="button" data-email-keep/);
+  for (const bad of ["bad@localhost", "guest@a..com", "guest@.com", "guest@mail.123",
+    "a..b@example.com", "a@b@c.com", ".a@b.com", "a.@b.com", "a@b-.org", "a@-b.org",
+    "a@b_1.org", "a\nb@c.org", "a".repeat(65) + "@b.org", "a@" + "b".repeat(64) + ".org",
+    "ab@" + ("d".repeat(62) + ".").repeat(3) + "e".repeat(63)]) {
+    const p = page(), f = p[type + "Form"];
+    f.valid = true;
+    f.address.value = bad;
+    f.fields.get("email_consent").checked = true;
+    await f.onsubmit({ preventDefault() {} });
+    p.fallback.closest = () => f;
+    p.fallback.click();
+    assert.match(f.address.reported, /Check your email/);
+    assert.equal(f.address.error, "");
+    assert.equal(f.nativePosts, undefined);
+    assert.equal(p.payloads.length, 0);
+    p.expect();
+  }
+  for (const choice of ["keep", "fix"]) {
+    const p = page(), f = p[type + "Form"], consent = f.fields.get("email_consent");
+    f.address.value = "O'Neil+VIP@Gmial.com";
+    f.address.input();
+    assert.equal(consent.checked, false);
+    consent.checked = true;
+    assert.equal(f.panel.hidden, false);
+    assert.equal(f.fix.textContent, "Use @gmail.com");
+    await f.onsubmit({ preventDefault() {} });
+    assert.equal(f.fix.focused, true);
+    f.valid = true;
+    p.fallback.closest = () => f;
+    p.fallback.click();
+    assert.equal(f.nativePosts, undefined);
+    p.expect();
+    f[choice].click();
+    assert.equal(consent.checked, choice === "keep");
+    assert.equal(f.panel.hidden, true);
+    assert.equal(p.payloads.length, 0);
+    consent.checked = true;
+    await f.onsubmit({ preventDefault() {} });
+    assert.equal(p.payloads.length, 1);
+    assert.equal(p.payloads[0].email, choice === "keep" ? "O'Neil+VIP@Gmial.com" : "O'Neil+VIP@gmail.com");
+    f.address.input();
+    assert.equal(consent.checked, false);
+    assert.equal(f.panel.hidden, choice === "fix");
+    p.expect(type === "coupon" ? "coupon_submit" : "email_signup_submit");
+  }
+  const busy = page(), target = busy[type + "Form"];
+  target.fields.get("email_consent").checked = true;
+  const inFlight = target.onsubmit({ preventDefault() {} });
+  assert.equal(target.address.readOnly, true);
+  await target.onsubmit({ preventDefault() {} });
+  await inFlight;
+  assert.equal(target.address.readOnly, false, "Unlock the address after a failed request");
+  assert.equal(busy.payloads.length, 1);
 }
 
 const fresh = page({ query: "?claim=first-drink" });

@@ -1680,6 +1680,7 @@ button,
 
 .field-grid {
   display: grid;
+  align-items: start;
   grid-template-columns: 0.75fr 1.25fr;
   gap: 0.85rem;
 }
@@ -1714,6 +1715,30 @@ button,
 .field input:focus {
   border-color: var(--teal);
   outline: 3px solid rgba(8, 120, 107, 0.15);
+}
+
+.email-check:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.email-check span {
+  flex-basis: 100%;
+}
+
+.email-check button {
+  min-height: 2.75rem;
+  background: #fff;
+  border: 1px solid var(--teal);
+  border-radius: 0.6rem;
+  color: var(--teal-dark);
+  padding: 0.4rem 0.6rem;
+  cursor: pointer;
+  font: inherit;
+  overflow-wrap: anywhere;
 }
 
 .consent-row {

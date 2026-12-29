@@ -13,7 +13,7 @@
     <meta name="theme-color" content="#18302a" />
     <link rel="canonical" href="https://spartandrink.com/" />
     <link rel="icon" href="assets/favicon.ico" sizes="any" />
-    <link rel="stylesheet" href="assets/site.css?v=20261229b" />
+    <link rel="stylesheet" href="assets/site.css?v=20261229e" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Spartan Nutrition" />
@@ -990,6 +990,11 @@
                 <div class="field">
                   <label for="updates-email">Email address</label>
                   <input id="updates-email" name="email" type="email" autocomplete="email" required />
+                  <div class="email-check" data-email-check hidden>
+                    <span role="status">Check your email ending.</span>
+                    <button type="button" data-email-fix></button>
+                    <button type="button" data-email-keep>Keep as typed</button>
+                  </div>
                 </div>
               </div>
 
@@ -1260,6 +1265,11 @@
               <div class="field">
                 <label for="coupon-email">Email address</label>
                 <input id="coupon-email" name="email" type="email" autocomplete="email" required />
+                <div class="email-check" data-email-check hidden>
+                  <span role="status">Check your email ending.</span>
+                  <button type="button" data-email-fix></button>
+                  <button type="button" data-email-keep>Keep as typed</button>
+                </div>
               </div>
             </div>
             <label class="coupon-vip" for="coupon-email-consent">
@@ -1344,6 +1354,6 @@
       <button class="primary" type="button" data-open-coupon>VIP · 50% off</button>
     </nav>
 
-    <script src="assets/site.js?v=20261229d" defer></script>
+    <script src="assets/site.js?v=20261229e" defer></script>
   </body>
 </html>
