@@ -61,6 +61,13 @@ for (const page of ["index.html", "menu/index.html", "rewards/index.html", "prod
 }
 
 const rewardsPage = pageSources.get("rewards/index.html");
+assert.ok(productsPage.includes('id="member-savings"'));
+for (const source of [homepage.split('data-coupon-result data-coupon-state=')[1], rewardsPage]) {
+  const memberLinks = [...source.matchAll(/<a [^>]*href="([^"]*#member-savings[^"]*)"[^>]*>/g)];
+  assert.deepEqual(memberLinks.map(link => link[1]), ["/products-at-home/#member-savings"]);
+  assert.ok(memberLinks[0][0].includes("noreferrer"));
+  assert.ok(source.includes("optional paid VIP membership") || source.includes("optional paid membership"));
+}
 assert.match(homepage, /href="\/rewards\/"/);
 assert.match(await read("sitemap.xml"), /<loc>https:\/\/spartandrink\.com\/rewards\/<\/loc>/);
 assert.match(rewardsPage, /<meta name="referrer" content="no-referrer" \/>/);
