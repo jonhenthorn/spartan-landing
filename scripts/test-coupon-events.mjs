@@ -20,7 +20,7 @@ const tracked = new Set(["coupon_open", "coupon_submit", "coupon_confirmed",
   "email_signup_submit", "email_signup_accepted", "email_doi_requested", "email_confirmation_return"]);
 const version = "spartan-forms-v3.2-2026-08-15";
 const testId = "fixture-only-synthetic-1";
-const testCode = "NO-VALUE-TEST";
+const testCode = "SN-00000000"; // Local fixture; never sent to a service.
 function storage() {
   const values = new Map();
   return {
@@ -32,7 +32,7 @@ function storage() {
 
 function page({ query = "", preview = false, session = storage(), broken = "", legacy = false } = {}) {
   const events = [], ids = [], payloads = [], sentTags = [], responses = [];
-  const meta = [], layer = [], result = {};
+  const meta = [], layer = [], result = {}, ticket = {}, instruction = {};
   const fallback = { hidden: true, addEventListener(key, handler) { this[key] = handler; } };
   const updatesStatus = { focus() { this.focused = true; } };
   const updatesFields = { hidden: false, disabled: false }, updatesHelp = { hidden: true };
@@ -94,6 +94,8 @@ function page({ query = "", preview = false, session = storage(), broken = "", l
       "coupon-email": email, "updates-email": updates.address, "email-consent": updates.fields.get("email_consent"),
       "updates-form": updates, "updates-status": updatesStatus })[id] ?? null,
     querySelector: key => {
+      if (key === ".vip-ticket") return ticket;
+      if (key === "[data-coupon-result-instruction]") return instruction;
       if (key === "[data-coupon-code]") return result;
       if (key === "[data-coupon-result-message]") return couponMessage;
       if (key === "[data-coupon-signup]") return couponSignup;
@@ -158,7 +160,7 @@ function page({ query = "", preview = false, session = storage(), broken = "", l
       responses.push({ record_type: "email_signup", updates_result: status });
       return updates.onsubmit({ preventDefault() {} });
     },
-    ids, payloads, session, meta, layer, result, updatesStatus, fallback,
+    ids, payloads, session, meta, layer, result, updatesStatus, fallback, ticket, instruction,
     updatesFields, updatesHelp, updatesRestart, updatesForm: updates,
     couponMessage, couponSignup, couponEmailHelp, vip, email, couponForm: coupon,
     expect(...expected) {
@@ -230,6 +232,8 @@ for (const type of ["coupon", "updates"]) {
 
 const fresh = page({ query: "?claim=first-drink" });
 await fresh.coupon({ coupon_result: "success", updates_result: "requested" });
+assert.equal(fresh.ticket.hidden, false);
+assert.match(fresh.instruction.textContent, /30 days from signup/);
 assert.equal(fresh.couponMessage.textContent, "You’re signed up for Spartan VIP updates.");
 assert.equal(fresh.payloads[0].form_id, "first-visit-modal-v2");
 assert.equal(fresh.payloads[0].email_consent, "yes");
@@ -247,6 +251,19 @@ const existing = page();
 existing.open();
 await existing.coupon({ coupon_result: "duplicate", updates_result: "requested" });
 existing.expect("coupon_open", "coupon_submit", "email_signup_accepted");
+assert.equal(existing.ticket.hidden, false);
+assert.match(existing.instruction.textContent, /original claim/);
+for (const coupon_code of ["FIRST-VISIT", "", null, "SN-0000000Z", "SN-0000!0000", testCode + "x"]) {
+  const old = page();
+  await old.coupon({ coupon_result: "duplicate", coupon_code, updates_result: "requested" });
+  old.expect("coupon_submit", "email_signup_accepted");
+  for (const reopen of [false, true]) {
+    if (reopen) old.open();
+    assert.equal(old.ticket.hidden, true);
+    assert.equal(old.result.textContent, "");
+    assert.match(old.instruction.textContent, /original terms and prior use/);
+  }
+}
 
 const couponOnly = page();
 couponOnly.vip.checked = true;
@@ -297,6 +314,14 @@ const query = "?coupon=success&handler_version=" + version + "&submission_id=" +
 page({ query, session: fallback.session }).expect("coupon_confirmed");
 page({ query, session: fallback.session }).expect(); // replay after pending match consumed
 page({ query }).expect(); // no pending submission
+for (const suffix of ["FIRST-VISIT", testCode + "&code=" + testCode, "SN-0000%200000"]) {
+  const pending = page();
+  await pending.coupon(null);
+  const review = page({ query: query.replace(testCode, suffix), session: pending.session });
+  review.expect();
+  assert.equal(review.ticket.hidden, true);
+  assert.equal(review.result.textContent, "");
+}
 for (const [status, guidance] of [
   ["pending", /signup is still pending/],
   ["blocked", /preferences haven’t changed.*Ask the Spartan team/],
