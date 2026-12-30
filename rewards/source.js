@@ -16,20 +16,38 @@
   // A fragment is never sent to the web server. Carry the invitation across
   // one same-tab signup click, never in a tracking URL or email-only signup.
   const readInvite = () => /^#invite=(I[0-9a-f]{32})$/.exec(window.location.hash || "")?.[1];
-  if (!campaign && window.addEventListener) {
+  if (window.addEventListener) {
     const join = document.getElementById("vip-signup");
     const note = document.getElementById("friend-note");
+    const help = document.getElementById("join-note");
+    const defaultLabel = join.textContent;
+    const defaultHelp = help?.textContent;
+    // Browser storage changes the label, not the offer. Never put the claim
+    // itself in the page, URL, or invitation. Staff still verify prior use.
     const refresh = () => {
-      const ref = readInvite();
+      let saved = false;
+      let individual = false;
+      try {
+        saved = localStorage.getItem("spartanCouponClaimed") === "true";
+        individual = saved && /^SN-[0-9A-F]{8}$/.test(localStorage.getItem("spartanCouponCode") || "");
+      } catch { saved = false; }
+      join.textContent = !saved ? defaultLabel : individual ? "Show saved coupon" : "Check previous claim";
+      if (help) help.textContent = !saved ? defaultHelp : individual
+        ? "This browser has a saved coupon. Show it to our team to check the original date and prior use. Opening it won’t extend the offer."
+        : "It looks like you’ve claimed an offer here before. Ask our team to check it before you pay.";
+      const ref = saved || campaign ? "" : readInvite();
       if (note) note.hidden = !ref;
-      join.href = ref ? "/?claim=first-drink&utm_source=spartan&utm_medium=friend&utm_campaign=vip#first-visit" :
-        "/?claim=first-drink#first-visit";
+      const source = campaign || (ref ? "utm_source=spartan&utm_medium=friend&utm_campaign=vip" : "");
+      join.href = "/?claim=first-drink" + (source ? "&" + source : "") + "#first-visit";
       try { sessionStorage.removeItem("spartanFriendClick"); } catch { /* Storage is optional. */ }
       return ref;
     };
     refresh();
     window.addEventListener("hashchange", refresh);
     window.addEventListener("pageshow", refresh);
+    window.addEventListener("storage", (event) => {
+      if (!event.key || ["spartanCouponClaimed", "spartanCouponCode"].includes(event.key)) refresh();
+    });
     join.addEventListener("click", (event) => {
       const ref = refresh();
       if (!ref) return;
