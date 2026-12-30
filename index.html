@@ -13,7 +13,7 @@
     <meta name="theme-color" content="#18302a" />
     <link rel="canonical" href="https://spartandrink.com/" />
     <link rel="icon" href="assets/favicon.ico" sizes="any" />
-    <link rel="stylesheet" href="assets/site.css?v=20261229f" />
+    <link rel="stylesheet" href="assets/site.css?v=20261229h" />
     <link rel="stylesheet" href="assets/gifts.css?v=1" />
 
     <meta property="og:type" content="website" />
@@ -113,6 +113,19 @@
       }
     </script>
 
+    <!-- Personal invitations belong only on the tag-free rewards page. -->
+    <script>
+      (() => {
+        const url = new URL(window.location.href);
+        const reserved = /spartanInvite|I[0-9a-f]{32}/i;
+        for (const [key, value] of [...url.searchParams]) {
+          if (/^(invite|ref)$/i.test(key) || reserved.test(key) || reserved.test(value)) url.searchParams.delete(key);
+        }
+        const fragment = new URLSearchParams(url.hash.slice(1));
+        if ([...fragment].some(([k,v]) => /^(invite|ref)$/i.test(k) || reserved.test(k) || reserved.test(v))) url.hash = "";
+        if (url.href !== window.location.href) window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+      })();
+    </script>
     <!-- Google Analytics: production only. PageView is sent from site.js after
          form-result parameters are removed from the browser address. -->
     <script>
@@ -1329,6 +1342,13 @@
           <p data-coupon-result-instruction>Show staff this coupon on your phone before you pay.</p>
           <p class="fine-print">Staff verification required. Prior 50% redemptions count. No stacking. Screenshots and copied codes may be declined. <a href="offer-terms.html">Offer terms</a></p>
           <p class="coupon-result-message" data-coupon-result-message role="status" hidden></p>
+          <section class="vip-invite" data-vip-invite hidden aria-labelledby="vip-invite-title">
+            <h3 id="vip-invite-title">Bring a friend next time</h3>
+            <p>They can join VIP for their own 50% offer. Your coupon stays private. No extra discount for sharing.</p>
+            <button type="button" class="button button-secondary" data-invite-share>Invite a friend</button>
+            <p class="fine-print" role="status" aria-live="polite" data-invite-status hidden></p>
+            <input type="text" readonly hidden data-invite-manual aria-label="Copy your invitation link" />
+          </section>
           <section class="square-offer" data-square-offer hidden aria-labelledby="square-offer-title">
             <p class="eyebrow">Faster checkout</p>
             <h3 id="square-offer-title">Prepare your checkout scan code</h3>
@@ -1390,6 +1410,6 @@
       <button class="primary" type="button" data-open-coupon>VIP · 50% off</button>
     </nav>
 
-    <script src="assets/site.js?v=20261229g" defer></script>
+    <script src="assets/site.js?v=20261229h" defer></script>
   </body>
 </html>

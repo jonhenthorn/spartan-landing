@@ -32,6 +32,8 @@ function storage() {
 
 function page({ query = "", preview = false, session = storage(), broken = "", legacy = false } = {}) {
   const events = [], ids = [], payloads = [], sentTags = [], responses = [];
+  const invites = { panel:{hidden:true}, status:{}, manual:{select(){}},
+    share:{addEventListener(type, handler) { this[type] = handler; }}, sent:[] };
   const meta = [], layer = [], result = {}, ticket = {}, instruction = {};
   const fallback = { hidden: true, addEventListener(key, handler) { this[key] = handler; } };
   const updatesStatus = { focus() { this.focused = true; } };
@@ -94,6 +96,10 @@ function page({ query = "", preview = false, session = storage(), broken = "", l
       "coupon-email": email, "updates-email": updates.address, "email-consent": updates.fields.get("email_consent"),
       "updates-form": updates, "updates-status": updatesStatus })[id] ?? null,
     querySelector: key => {
+      if (key === "[data-vip-invite]") return invites.panel;
+      if (key === "[data-invite-status]") return invites.status;
+      if (key === "[data-invite-manual]") return invites.manual;
+      if (key === "[data-invite-share]") return invites.share;
       if (key === ".vip-ticket") return ticket;
       if (key === "[data-coupon-result-instruction]") return instruction;
       if (key === "[data-coupon-code]") return result;
@@ -112,7 +118,8 @@ function page({ query = "", preview = false, session = storage(), broken = "", l
   };
   const window = {
     location: new URL(query, preview ? "https://offline.invalid/" : "https://spartandrink.com/"),
-    addEventListener() {}, crypto: { randomUUID: () => "fixture-only-synthetic-" + (++generatedIds) },
+    addEventListener() {}, crypto: { randomUUID: () => "fixture-only-synthetic-" + (++generatedIds),
+      getRandomValues: arr => arr.fill(0xaa) },
     history: { replaceState(_, __, path) { window.location = new URL(path, window.location); } },
     setTimeout() {}, clearTimeout() {},
     dataLayer: { push(entry) {
@@ -129,6 +136,7 @@ function page({ query = "", preview = false, session = storage(), broken = "", l
     }
   };
   const env = { document, window, localStorage: storage(), sessionStorage: session,
+    navigator: {share: async args => invites.sent.push(args)},
     URL, URLSearchParams, AbortController,
     FormData: class extends Map {
       constructor(form) { super([...form.fields].filter(([, field]) => field.checked !== false).map(([key, field]) => [key, field.value])); }
@@ -160,7 +168,7 @@ function page({ query = "", preview = false, session = storage(), broken = "", l
       responses.push({ record_type: "email_signup", updates_result: status });
       return updates.onsubmit({ preventDefault() {} });
     },
-    ids, payloads, session, meta, layer, result, updatesStatus, fallback, ticket, instruction,
+    ids, payloads, session, meta, layer, result, updatesStatus, fallback, ticket, instruction, invites, sentTags,
     updatesFields, updatesHelp, updatesRestart, updatesForm: updates,
     couponMessage, couponSignup, couponEmailHelp, vip, email, couponForm: coupon,
     expect(...expected) {
@@ -232,6 +240,55 @@ for (const type of ["coupon", "updates"]) {
 
 const fresh = page({ query: "?claim=first-drink" });
 await fresh.coupon({ coupon_result: "success", updates_result: "requested" });
+const own = "I" + "aa".repeat(16);
+const friend = "I" + "bb".repeat(16);
+const friendQuery = "?claim=first-drink&utm_source=spartan&utm_medium=friend&utm_campaign=vip";
+assert.equal(fresh.payloads[0].utm_term, "spartanInvite." + own);
+assert.equal(fresh.invites.panel.hidden, false);
+await fresh.invites.share.click();
+assert.equal(fresh.invites.sent[0].url, "https://spartandrink.com/rewards/#invite=" + own);
+assert.ok(!JSON.stringify(fresh.invites.sent).includes(testCode));
+for (const [ref, age, query, accepted] of [
+  [friend, 0, friendQuery, true], [friend, 61000, friendQuery, false],
+  [own, 0, friendQuery, false], [testCode, 0, friendQuery, false],
+  [friend, 0, friendQuery + "&utm_medium=friend", false], [friend, 0, "", false]
+]) {
+  const session = storage();
+  session.setItem("spartanFriendClick", JSON.stringify({ref, at:Date.now()-age}));
+  const p = page({query,session});
+  assert.equal(session.getItem("spartanFriendClick"),null);
+  await p.coupon(null);
+  assert.equal(p.invites.panel.hidden,true);
+  const again = page({query,session});
+  await again.coupon({coupon_result:"success"});
+  const expected = "spartanInvite." + own + (accepted ? "." + friend : "");
+  assert.equal(p.payloads[0].utm_term,expected);
+  assert.equal(again.payloads[0].utm_term,expected);
+  assert.equal(again.payloads[0].submission_id,p.payloads[0].submission_id);
+  assert.doesNotMatch(JSON.stringify(again.sentTags), /spartanInvite|I[ab]{32}/);
+  await again.updates("requested");
+  assert.equal(again.payloads[1].utm_term,"");
+}
+const tagged = page({ query:"?utm_term=store-special" });
+await tagged.coupon({coupon_result:"success"});
+assert.equal(tagged.payloads[0].utm_term,"store-special");
+assert.equal(tagged.invites.panel.hidden,true);
+for (const first of ["", "?utm_term=store-special"]) {
+  const initial=page({query:first});
+  await initial.coupon(null);
+  const resumed=page({query:first ? "" : "?utm_term=other",session:initial.session});
+  await resumed.coupon({coupon_result:"success"});
+  assert.equal(initial.payloads[0].utm_term,resumed.payloads[0].utm_term);
+  assert.equal(resumed.invites.panel.hidden,Boolean(first));
+}
+const altered=page({query:"?utm_term=spartanInvite."+friend+"&utm_source="+own+"#invite="+friend});
+await altered.updates("requested");
+assert.equal(altered.payloads[0].utm_term,"");
+assert.equal(altered.payloads[0].utm_source,"");
+assert.doesNotMatch(JSON.stringify(altered.sentTags),/spartanInvite|I[ab]{32}/);
+const reused = page();
+await reused.coupon({coupon_result:"duplicate"});
+assert.equal(reused.invites.panel.hidden,true);
 assert.equal(fresh.ticket.hidden, false);
 assert.match(fresh.instruction.textContent, /30 days from signup/);
 assert.equal(fresh.couponMessage.textContent, "You’re signed up for Spartan VIP updates.");
