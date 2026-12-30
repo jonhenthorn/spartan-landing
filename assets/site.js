@@ -7,6 +7,7 @@
   const couponFormStep = document.querySelector("[data-coupon-form-step]");
   const couponResult = document.querySelector("[data-coupon-result]");
   const couponCode = document.querySelector("[data-coupon-code]");
+  const couponTicket = document.querySelector(".vip-ticket");
   const couponResultEyebrow = document.querySelector("[data-coupon-result-eyebrow]");
   const couponResultTitle = document.querySelector("[data-coupon-result-title]");
   const couponStateNotice = document.querySelector("[data-coupon-state-notice]");
@@ -219,6 +220,12 @@
   });
 
   const couponResultContent = {
+    review: {
+      eyebrow: "Original offer",
+      title: "Ask us to check your claim.",
+      notice: "No new coupon was created.",
+      instruction: "We couldn’t find an individual code. Bring your original offer to the counter before you pay. We’ll check its original terms and prior use."
+    },
     success: {
       eyebrow: "Claim confirmed",
       title: "Your coupon is ready.",
@@ -394,15 +401,20 @@
     activeDiscoverySubmissionId = submissionId;
   };
 
-  const showCouponResult = (code = "FIRST-VISIT", message = "", state = "success") => {
+  // Format only, never proof of redemption or eligibility. The historic
+  // FIRST-VISIT label is shared, and must never look like a new ticket.
+  const individualCode = value => typeof value === "string" && /^SN-[0-9A-F]{8}$/.test(value);
+  const showCouponResult = (code = "", message = "", state = "success") => {
     resetDiscoveryPrompt();
     resetSquareOffer();
+    if (!individualCode(code)) state = "review";
+    if (couponTicket) couponTicket.hidden = state === "review";
     const content = couponResultContent[state] || couponResultContent.success;
     couponFormStep?.setAttribute("hidden", "");
     couponResult?.removeAttribute("hidden");
     couponResult?.setAttribute("data-coupon-state", state);
     couponDialog?.setAttribute("aria-labelledby", "coupon-result-title");
-    if (couponCode) couponCode.textContent = code;
+    if (couponCode) couponCode.textContent = state === "review" ? "" : code;
     if (couponResultEyebrow) couponResultEyebrow.textContent = content.eyebrow;
     if (couponResultTitle) couponResultTitle.textContent = content.title;
     if (couponStateNotice) {
@@ -817,7 +829,8 @@
   };
 
   const acceptCouponConfirmation = ({ couponStatus, code, updatesResult = "", submissionId, oneStep }) => {
-    const safeCode = String(code || "FIRST-VISIT").replace(/[^A-Z0-9-]/gi, "").slice(0, 24) || "FIRST-VISIT";
+    const safeCode = individualCode(code) ? code : "FIRST-VISIT";
+    if (!individualCode(safeCode)) couponStatus = "review";
     try {
       localStorage.setItem("spartanCouponClaimed", "true");
       localStorage.setItem("spartanCouponCode", safeCode);
@@ -1073,7 +1086,7 @@
   const showUnconfirmedState = (form, status, kind) => {
     if (status) {
       status.textContent = kind === "coupon"
-        ? "We couldn’t verify your claim. Use the secure backup form below to check your claim without creating a second coupon."
+        ? "We couldn’t verify your claim. Use the secure backup form below, then tap Continue to Spartan Nutrition. If Google shows older first-visit wording, the current VIP offer is open to regulars too. Staff will check prior use."
         : "We couldn’t verify your signup. Use the secure backup form below or contact the store for help.";
     }
     setFormBusy(form, false, "");
@@ -1239,7 +1252,7 @@
   }
 
   if (returnMatches && hasCouponResult) {
-    const code = (params.get("code") || "FIRST-VISIT").replace(/[^A-Z0-9-]/gi, "").slice(0, 24);
+    const code = params.getAll("code").length === 1 ? params.get("code") : "";
     acceptCouponConfirmation({
       couponStatus,
       code,
