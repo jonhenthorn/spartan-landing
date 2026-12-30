@@ -27,12 +27,24 @@
     const refresh = () => {
       let saved = false;
       let individual = false;
+      let expired = false;
       try {
         saved = localStorage.getItem("spartanCouponClaimed") === "true";
-        individual = saved && /^SN-[0-9A-F]{8}$/.test(localStorage.getItem("spartanCouponCode") || "");
+        const code = saved && localStorage.getItem("spartanCouponCode");
+        individual = saved && /^SN-[0-9A-F]{8}$/.test(code || "");
+        if (individual) {
+          try {
+            const stamp = JSON.parse(localStorage.getItem("spartanWelcomeTime") || "null");
+            expired = stamp?.code === code && Number.isSafeInteger(stamp.issued)
+              && stamp.issued >= Date.parse("2026-12-29T23:44:01Z")
+              && Date.now() - stamp.issued >= 30 * 86400000;
+          } catch { /* Missing dates require staff review. */ }
+        }
       } catch { saved = false; }
-      join.textContent = !saved ? defaultLabel : individual ? "Show saved coupon" : "Check previous claim";
-      if (help) help.textContent = !saved ? defaultHelp : individual
+      join.textContent = !saved ? defaultLabel : expired ? "View expired offer" : individual ? "Show saved coupon" : "Check previous claim";
+      if (help) help.textContent = !saved ? defaultHelp : expired
+        ? "Your 30-day welcome offer has ended. You’re still a VIP. Ask us if the date looks wrong."
+        : individual
         ? "This browser has a saved coupon. Show it to our team to check the original date and prior use. Opening it won’t extend the offer."
         : "It looks like you’ve claimed an offer here before. Ask our team to check it before you pay.";
       const ref = saved || campaign ? "" : readInvite();
@@ -46,7 +58,7 @@
     window.addEventListener("hashchange", refresh);
     window.addEventListener("pageshow", refresh);
     window.addEventListener("storage", (event) => {
-      if (!event.key || ["spartanCouponClaimed", "spartanCouponCode"].includes(event.key)) refresh();
+      if (!event.key || ["spartanCouponClaimed", "spartanCouponCode", "spartanWelcomeTime"].includes(event.key)) refresh();
     });
     join.addEventListener("click", (event) => {
       const ref = refresh();

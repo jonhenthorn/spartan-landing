@@ -8,6 +8,7 @@
   const couponResult = document.querySelector("[data-coupon-result]");
   const couponCode = document.querySelector("[data-coupon-code]");
   const couponTicket = document.querySelector(".vip-ticket");
+  const deadlineLabel = document.querySelector("[data-vip-deadline]");
   const invitePanel = document.querySelector("[data-vip-invite]");
   const inviteButton = document.querySelector("[data-invite-share]");
   const inviteStatus = document.querySelector("[data-invite-status]");
@@ -242,6 +243,12 @@
       notice: "No new coupon was created.",
       instruction: "Show staff your original claim before you pay. They’ll check its date and whether it’s been used. Reopening it doesn’t extend the offer."
     },
+    expired: {
+      eyebrow: "Spartan VIP · 50% off",
+      title: "Your welcome coupon has expired.",
+      notice: "The 30-day window has ended.",
+      instruction: "You’re still a VIP. Reopening the coupon or signing up again won’t renew it. If the date looks wrong, ask us to check the original signup."
+    },
     remembered: {
       eyebrow: "Saved claim found",
       title: "Your saved 50% offer.",
@@ -463,7 +470,63 @@
     }
     inviteStatus.hidden = false;
   });
-  const showCouponResult = (code = "", message = "", state = "success") => {
+  // Display hint only. Neither a browser clock nor a stored claim authorizes
+  // a discount. Count from the first direct confirmation, never a retry,
+  // redirect, duplicate or reopen. Earlier offers keep their original terms.
+  const welcomeDuration = 30 * 86400000;
+  const directDates = new WeakMap();
+  let activeDeadline = 0;
+  let deadlineTimer;
+  const readDeadline = (code, firstConfirmation = 0) => {
+    if (!individualCode(code)) return 0;
+    let issued = firstConfirmation;
+    try {
+      const saved = JSON.parse(localStorage.getItem("spartanWelcomeTime") || "null");
+      if (saved?.code === code) issued = saved.issued;
+    } catch { /* Still show the confirmation if storage is unavailable. */ }
+    if (!Number.isSafeInteger(issued) || issued < Date.parse("2026-12-29T23:44:01Z") ||
+        issued > Date.now() + 300000) return 0;
+    if (firstConfirmation && issued === firstConfirmation) {
+      try {
+        localStorage.setItem("spartanWelcomeTime", JSON.stringify({code, issued}));
+      } catch { /* Display only for this visit. */ }
+    }
+    return issued + welcomeDuration;
+  };
+  const deadlineText = (timestamp) => {
+    try {
+      return new Date(timestamp).toLocaleString("en-US", {
+        timeZone: "America/Chicago", month: "short", day: "numeric", year: "numeric",
+        hour: "numeric", minute: "2-digit", timeZoneName: "short"
+      });
+    } catch { return new Date(timestamp).toUTCString(); }
+  };
+  const refreshDeadline = () => {
+    window.clearTimeout(deadlineTimer);
+    if (!activeDeadline) return;
+    const remaining = activeDeadline - Date.now();
+    if (remaining > 0) {
+      deadlineTimer = window.setTimeout(refreshDeadline, Math.min(remaining, 3600000));
+      return;
+    }
+    resetSquareOffer();
+    if (couponTicket) couponTicket.hidden = true;
+    if (couponCode) couponCode.textContent = "";
+    couponResult?.setAttribute("data-coupon-state", "expired");
+    const expired = couponResultContent.expired;
+    if (couponResultEyebrow) couponResultEyebrow.textContent = expired.eyebrow;
+    if (couponResultTitle) couponResultTitle.textContent = expired.title;
+    if (couponStateNotice) {
+      couponStateNotice.textContent = expired.notice + " Estimated cutoff: " + deadlineText(activeDeadline) + ".";
+      couponStateNotice.hidden = false;
+    }
+    if (couponResultInstruction) couponResultInstruction.textContent = expired.instruction;
+    activeDeadline = 0;
+  };
+  document.addEventListener("visibilitychange", refreshDeadline);
+  window.addEventListener?.("pageshow", refreshDeadline);
+
+  const showCouponResult = (code = "", message = "", state = "success", confirmed = 0) => {
     resetDiscoveryPrompt();
     resetSquareOffer();
     if (!individualCode(code)) state = "review";
@@ -488,9 +551,19 @@
     }
     if (couponSignup) couponSignup.hidden = Boolean(message);
     if (couponEmailHelp) couponEmailHelp.hidden = !message;
+    activeDeadline = readDeadline(code, confirmed);
+    if (deadlineLabel) {
+      deadlineLabel.textContent = activeDeadline
+        ? "Estimated expiration: " + deadlineText(activeDeadline) + ". Staff verify date and prior use."
+        : "Ask us to check your original date and prior use before you pay.";
+      deadlineLabel.hidden = state === "review";
+    }
+    refreshDeadline();
   };
 
   const showCouponForm = () => {
+    activeDeadline = 0;
+    window.clearTimeout(deadlineTimer);
     clearCouponOptIn();
     couponResult?.setAttribute("hidden", "");
     couponFormStep?.removeAttribute("hidden");
@@ -571,6 +644,8 @@
   });
 
   couponDialog?.addEventListener("close", () => {
+    window.clearTimeout(deadlineTimer);
+    activeDeadline = 0;
     document.body.classList.remove("dialog-open");
   });
 
@@ -865,6 +940,7 @@
     try {
       const response = await fetch(confirmationEndpoint, {
         method: "POST",
+        cache: "no-store",
         credentials: "omit",
         headers: {
           "Accept": "application/json",
@@ -875,6 +951,10 @@
       });
       const result = await response.json();
       if (!response.ok || !result || result.ok !== true) throw new Error("Unconfirmed form response");
+      if (form === couponForm && !response.redirected && response.headers?.get) {
+        const issued = Date.parse(response.headers.get("date") || "");
+        if (Math.abs(issued - Date.now()) <= 300000) directDates.set(result, issued);
+      }
       return result;
     } finally {
       window.clearTimeout(timeout);
@@ -914,7 +994,7 @@
     }
   };
 
-  const acceptCouponConfirmation = ({ couponStatus, code, updatesResult = "", submissionId, oneStep }) => {
+  const acceptCouponConfirmation = ({ couponStatus, code, updatesResult = "", submissionId, oneStep, confirmed }) => {
     const invite = pendingInvite || readPendingSubmission("coupon")?.invite;
     pendingInvite = null;
     const safeCode = individualCode(code) ? code : "FIRST-VISIT";
@@ -931,7 +1011,8 @@
     showCouponResult(
       safeCode,
       nextStep,
-      couponStatus === "duplicate" ? "duplicate" : "success"
+      couponStatus === "duplicate" ? "duplicate" : "success",
+      couponStatus === "success" && oneStep ? confirmed : 0
     );
     if (!couponDialog?.open) couponDialog?.showModal();
     focusCouponResult();
@@ -1201,6 +1282,7 @@
       couponForm.reportValidity();
       return;
     }
+    const fresh = !readPendingSubmission("coupon") && !couponForm.querySelector('input[name="submission_id"]')?.value;
     const submissionId = prepareSubmission(couponForm, "coupon");
     const oneStep = singleOptIn(couponForm);
     setFormBusy(couponForm, true, "Saving your claim…");
@@ -1214,6 +1296,7 @@
       if (!["success", "duplicate"].includes(result.coupon_result)) throw new Error("Missing coupon result");
       acceptCouponConfirmation({
         couponStatus: result.coupon_result,
+        confirmed: fresh ? directDates.get(result) : 0,
         code: result.coupon_code,
         updatesResult: result.updates_result || "",
         oneStep,
