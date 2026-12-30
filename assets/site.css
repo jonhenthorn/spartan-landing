@@ -2375,6 +2375,31 @@ dialog::backdrop {
   display: none;
 }
 
+.vip-invite:not([hidden]) {
+  margin-block: 1rem;
+  padding: 1rem;
+  border-radius: var(--radius);
+  background: var(--sea);
+  border: 1px solid var(--line);
+}
+
+.vip-invite h3 {
+  font-size: 1.12rem;
+  margin: 0;
+}
+
+.vip-invite p {
+  margin: 0.5rem 0 0.75rem;
+  font-size: 0.94rem;
+}
+
+.vip-invite input:not([hidden]) {
+  width: 100%;
+  min-width: 0;
+  padding: 0.7rem;
+  font-size: 1rem;
+}
+
 .coupon-next-actions {
   justify-content: center;
   margin-top: 1rem;

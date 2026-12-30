@@ -8,6 +8,10 @@
   const couponResult = document.querySelector("[data-coupon-result]");
   const couponCode = document.querySelector("[data-coupon-code]");
   const couponTicket = document.querySelector(".vip-ticket");
+  const invitePanel = document.querySelector("[data-vip-invite]");
+  const inviteButton = document.querySelector("[data-invite-share]");
+  const inviteStatus = document.querySelector("[data-invite-status]");
+  const inviteManual = document.querySelector("[data-invite-manual]");
   const couponResultEyebrow = document.querySelector("[data-coupon-result-eyebrow]");
   const couponResultTitle = document.querySelector("[data-coupon-result-title]");
   const couponStateNotice = document.querySelector("[data-coupon-state-notice]");
@@ -146,7 +150,7 @@
 
   const sanitizeCampaignValue = (name, value) => {
     const candidate = String(value || "").trim().slice(0, 180);
-    if (!candidate || candidate.includes("@")) return "";
+    if (!candidate || candidate.includes("@") || /spartanInvite|I[0-9a-f]{32}/i.test(candidate)) return "";
     if (!clickIdentifierParameterNames.has(name) && (candidate.match(/\d/g) || []).length >= 10) return "";
     return /^[a-zA-Z0-9._~-]+$/.test(candidate) ? candidate : "";
   };
@@ -158,7 +162,7 @@
       const value = sanitizeCampaignValue(name, current.searchParams.get(name));
       if (value) safe.searchParams.set(name, value);
     });
-    safe.hash = current.hash;
+    if (/^#[a-z][a-z0-9-]{0,39}$/i.test(current.hash) && !/I[0-9a-f]{32}/i.test(current.hash)) safe.hash = current.hash;
     return safe.toString();
   };
 
@@ -404,10 +408,66 @@
   // Format only, never proof of redemption or eligibility. The historic
   // FIRST-VISIT label is shared, and must never look like a new ticket.
   const individualCode = value => typeof value === "string" && /^SN-[0-9A-F]{8}$/.test(value);
+  // This is attribution only. Never share a redeemable code or convert a
+  // browser-supplied invitation, click, or signup into a benefit.
+  const isInvite = value => typeof value === "string" && /^I[0-9a-f]{32}$/.test(value);
+  const newInvite = () => {
+    try {
+      const bytes = window.crypto.getRandomValues(new Uint8Array(16));
+      return "I" + Array.from(bytes, n => n.toString(16).padStart(2, "0")).join("");
+    } catch { return ""; }
+  };
+  const incomingInvite = (() => {
+    try {
+      const item = JSON.parse(sessionStorage.getItem("spartanFriendClick") || "null");
+      sessionStorage.removeItem("spartanFriendClick");
+      if (!item || !isInvite(item.ref) || !Number.isSafeInteger(item.at)) return "";
+      const age = Date.now() - item.at;
+      const params = new URLSearchParams(window.location.search);
+      const expected = {claim:"first-drink", utm_source:"spartan", utm_medium:"friend", utm_campaign:"vip"};
+      const match = Object.entries(expected).every(([key,value]) =>
+        params.getAll(key).length === 1 && params.get(key) === value);
+      return match && age >= 0 && age <= 60000 ? item.ref : "";
+    } catch { return ""; }
+  })();
+  let activeInvite = "";
+  const presentInvite = ref => {
+    activeInvite = isInvite(ref) ? ref : "";
+    if (!invitePanel || !inviteManual || !inviteStatus) return;
+    invitePanel.hidden = !activeInvite;
+    inviteManual.hidden = inviteStatus.hidden = true;
+    inviteManual.value = inviteStatus.textContent = "";
+  };
+  inviteButton?.addEventListener("click", async () => {
+    const ref = activeInvite;
+    if (!ref || invitePanel.hidden) return;
+    const url = "https://spartandrink.com/rewards/#invite=" + ref;
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({title:"Spartan VIP", text:"Join Spartan VIP for 50% off one prepared drink in Bixby. One per person. Offer terms apply.", url});
+        return;
+      } catch (error) {
+        if (error?.name === "AbortError" || ref !== activeInvite) return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      if (ref !== activeInvite) return;
+      inviteStatus.textContent = "Invitation link copied. Send it to a friend.";
+    } catch {
+      if (ref !== activeInvite) return;
+      inviteStatus.textContent = "Select and copy your invitation link below.";
+      inviteManual.value = url;
+      inviteManual.hidden = false;
+      inviteManual.select();
+    }
+    inviteStatus.hidden = false;
+  });
   const showCouponResult = (code = "", message = "", state = "success") => {
     resetDiscoveryPrompt();
     resetSquareOffer();
     if (!individualCode(code)) state = "review";
+    presentInvite("");
     if (couponTicket) couponTicket.hidden = state === "review";
     const content = couponResultContent[state] || couponResultContent.success;
     couponFormStep?.setAttribute("hidden", "");
@@ -471,6 +531,12 @@
 
     if (rememberedCode) {
       showCouponResult(rememberedCode, "", "remembered");
+      if (individualCode(rememberedCode)) {
+        try {
+          const saved = JSON.parse(localStorage.getItem("spartanInvitation") || "null");
+          if (saved?.code === rememberedCode) presentInvite(saved.ref);
+        } catch { /* A broken invite must never hide a valid saved claim. */ }
+      }
     } else {
       showCouponForm();
     }
@@ -575,11 +641,13 @@
       && version === "email-updates-v2-2026-12-29";
   };
 
+  let pendingInvite = null;
   const storePendingSubmission = (kind, submissionId, oneStep) => {
     try {
       sessionStorage.setItem(pendingKeys[kind], JSON.stringify({
         id: submissionId,
         oneStep,
+        ...(kind === "coupon" && pendingInvite?.id === submissionId ? { invite: pendingInvite } : {}),
         createdAt: Date.now()
       }));
     } catch (error) {
@@ -607,7 +675,7 @@
     }
   };
 
-  const prepareSubmission = (form, kind) => {
+  const prepareId = (form, kind) => {
     const field = ensureHiddenField(form, "submission_id");
     const existingId = String(field?.value || "").replace(/[^a-zA-Z0-9-]/g, "").slice(0, 80);
     const oneStep = singleOptIn(form);
@@ -626,6 +694,24 @@
     if (field) field.value = submissionId;
     storePendingSubmission(kind, submissionId, oneStep);
     return submissionId;
+  };
+
+  const prepareSubmission = (form, kind) => {
+    const previous = readPendingSubmission(kind);
+    const id = prepareId(form, kind);
+    if (kind !== "coupon" || !singleOptIn(form)) return id;
+    const saved = pendingInvite?.id === id ? pendingInvite : previous?.invite;
+    const term = ensureHiddenField(form, "utm_term");
+    // A retry of an ambiguous submission must keep its original attribution,
+    // including the absence of an invitation, across page and campaign changes.
+    const resumed = saved?.id === id || previous?.id === id;
+    const original = sanitizeCampaignValue("utm_term", resumed ? saved?.original : term.value);
+    const ref = original ? "" : resumed ? saved?.ref : newInvite();
+    const via = resumed ? saved?.via : incomingInvite;
+    pendingInvite = {id,original,ref:isInvite(ref) ? ref : "",via:isInvite(via) && via !== ref ? via : ""};
+    term.value = pendingInvite.ref ? ["spartanInvite",ref,pendingInvite.via].filter(Boolean).join(".") : original;
+    storePendingSubmission(kind, id, true);
+    return id;
   };
 
   const trackConfirmedOnce = (kind, submissionId, callback) => {
@@ -752,9 +838,9 @@
 
   const nativeFallback = (form, kind) => {
     if (!form || !form.reportValidity() || vipConsentMissing(form) || !emailChecks.get(form)?.()) return;
-    prepareSubmission(form, kind);
     setReturnUrl(form, kind);
     setAttributionFields(form);
+    prepareSubmission(form, kind);
     form.submit();
   };
 
@@ -829,6 +915,8 @@
   };
 
   const acceptCouponConfirmation = ({ couponStatus, code, updatesResult = "", submissionId, oneStep }) => {
+    const invite = pendingInvite || readPendingSubmission("coupon")?.invite;
+    pendingInvite = null;
     const safeCode = individualCode(code) ? code : "FIRST-VISIT";
     if (!individualCode(safeCode)) couponStatus = "review";
     try {
@@ -851,6 +939,12 @@
     clearPendingSubmission("coupon");
 
     if (couponStatus === "success") {
+      if (oneStep && invite?.id === submissionId && isInvite(invite.ref)) {
+        presentInvite(invite.ref);
+        try {
+          localStorage.setItem("spartanInvitation", JSON.stringify({code:safeCode, ref:invite.ref}));
+        } catch { /* The current screen can still share the invitation. */ }
+      }
       trackConfirmedOnce("coupon", submissionId, () => {
         tryAnalytics(() => {
           if (typeof window.fbq === "function") {
