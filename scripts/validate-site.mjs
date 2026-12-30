@@ -98,6 +98,41 @@ for (const campaign of [
   assert.deepEqual(rewardsLinks("?" + campaign + "&utm_source=duplicate"), [undefined, undefined]);
 }
 assert.deepEqual(rewardsLinks("?utm_source=manychat&utm_medium=instagram_dm&utm_campaign=other"), [undefined, undefined]);
+assert.match(rewardsPage, /id="join-note"/);
+for (const search of ["", "?utm_source=store&utm_medium=qr&utm_campaign=counter"]) {
+  const handlers = {}, session = new Map(), claim = {};
+  const join = { textContent:"Join", addEventListener(type, fn) { handlers[type] = fn; } };
+  const help = { textContent:"New guest" }, friend = {};
+  const tags = { "vip-signup":join, "vip-updates":{}, "friend-note":friend, "join-note":help };
+  const ref = "I" + "b".repeat(32);
+  let denied = false;
+  vm.runInNewContext(rewardsSource, {
+    URLSearchParams,
+    window: { location:{search,hash:"#invite=" + ref}, addEventListener(type, fn) { handlers[type] = fn; } },
+    document: { getElementById:id => tags[id] },
+    sessionStorage: { removeItem:k => session.delete(k), setItem:(k,v) => session.set(k,v) },
+    localStorage: { getItem(k) { if (denied) throw Error("blocked"); return claim[k]; } }
+  });
+  assert.equal(friend.hidden, !!search);
+  handlers.click({});
+  assert.equal(session.has("spartanFriendClick"), !search);
+  claim.spartanCouponClaimed = "true";
+  claim.spartanCouponCode = "SN-1234ABCD";
+  handlers.pageshow();
+  handlers.click({});
+  assert.equal(join.textContent, "Show saved coupon");
+  assert.equal(join.href, "/?claim=first-drink" + search.replace("?", "&") + "#first-visit");
+  assert.equal(friend.hidden, true);
+  assert.equal(session.size, 0);
+  assert.ok(!JSON.stringify(tags).includes(claim.spartanCouponCode));
+  claim.spartanCouponCode = "FIRST-VISIT";
+  handlers.storage({key:"spartanCouponCode"});
+  assert.equal(join.textContent, "Check previous claim");
+  denied = true;
+  handlers.pageshow();
+  assert.equal(join.textContent, "Join");
+  assert.equal(help.textContent, "New guest");
+}
 
 const schemaSource = homepage.match(
   /<script type="application\/ld\+json">([\s\S]*?)<\/script>/
