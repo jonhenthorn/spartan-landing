@@ -30,7 +30,9 @@ function storage() {
   };
 }
 
-function page({ query = "", preview = false, session = storage(), broken = "", legacy = false } = {}) {
+function page({ query = "", preview = false, session = storage(), broken = "", legacy = false,
+  clock = Date, serverDate = "", local = storage() } = {}) {
+  const deadline = {};
   const events = [], ids = [], payloads = [], sentTags = [], responses = [];
   const invites = { panel:{hidden:true}, status:{}, manual:{select(){}},
     share:{addEventListener(type, handler) { this[type] = handler; }}, sent:[] };
@@ -101,6 +103,7 @@ function page({ query = "", preview = false, session = storage(), broken = "", l
       if (key === "[data-invite-manual]") return invites.manual;
       if (key === "[data-invite-share]") return invites.share;
       if (key === ".vip-ticket") return ticket;
+      if (key === "[data-vip-deadline]") return deadline;
       if (key === "[data-coupon-result-instruction]") return instruction;
       if (key === "[data-coupon-code]") return result;
       if (key === "[data-coupon-result-message]") return couponMessage;
@@ -135,7 +138,7 @@ function page({ query = "", preview = false, session = storage(), broken = "", l
       meta.push(args[1]);
     }
   };
-  const env = { document, window, localStorage: storage(), sessionStorage: session,
+  const env = { document, window, localStorage: local, sessionStorage: session, Date: clock,
     navigator: {share: async args => invites.sent.push(args)},
     URL, URLSearchParams, AbortController,
     FormData: class extends Map {
@@ -149,7 +152,7 @@ function page({ query = "", preview = false, session = storage(), broken = "", l
       ids.push(submission_id);
       const result = responses.shift();
       if (!result) throw new Error("Simulated missing response");
-      return { ok: true, json: async () => ({
+      return { ok: true, headers: {get: key => key === "date" ? serverDate : null}, json: async () => ({
         ok: true, submission_id, handler_version: version,
         worker_form_contract_version: "spartan-worker-form-v1-2026-08-15",
         ...result
@@ -159,6 +162,7 @@ function page({ query = "", preview = false, session = storage(), broken = "", l
   script.runInNewContext(env);
   return {
     open() { dialog.open = false; button.click(); },
+    deadline,
     coupon(result = {}, checked = !legacy || Boolean(result?.updates_result)) {
       vip.checked = checked;
       responses.push(result && { record_type: "coupon_claim", coupon_code: testCode, ...result });
@@ -304,6 +308,38 @@ assert.equal(fresh.couponEmailHelp.hidden, true);
 fresh.expect("coupon_open", "coupon_submit", "coupon_confirmed", "email_signup_accepted", "coupon_open");
 assert.deepEqual(fresh.ids, [testId]);
 
+// First confirmation only: the UI deadline never authorizes a sale or extends
+// an earlier coupon. Use exact elapsed time even when Central time changes.
+{
+  const original = Date.parse("2027-03-01T16:00:00Z");
+  let now = original;
+  class Clock extends Date { static now() { return now; } }
+  const local = storage(), options = {clock: Clock, serverDate: new Date(original).toUTCString()};
+  const first = page({...options, local});
+  await first.coupon({coupon_result:"success",updates_result:"requested"});
+  assert.match(first.deadline.textContent,/Mar 31, 2027.*11:00/);
+  now += 30 * 86400000 - 1;
+  first.open();
+  assert.equal(first.ticket.hidden,false);
+  now++;
+  for (const days of [30,60]) {
+    now = original + days * 86400000;
+    const reopened = page({clock: Clock, local});
+    reopened.open();
+    assert.equal(reopened.ticket.hidden,true);
+    assert.equal(reopened.result.textContent,"");
+    assert.match(reopened.instruction.textContent,/won’t renew/);
+    assert.equal(reopened.ids.length,0);
+  }
+  now = original;
+  const prior = page(options);
+  await prior.coupon({coupon_result:"duplicate"});
+  assert.match(prior.deadline.textContent,/original date/);
+  const retrying = page(options);
+  await retrying.coupon(null);
+  await retrying.coupon({coupon_result:"success"});
+  assert.match(retrying.deadline.textContent,/original date/);
+}
 const existing = page();
 existing.open();
 await existing.coupon({ coupon_result: "duplicate", updates_result: "requested" });
