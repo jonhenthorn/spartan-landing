@@ -47,7 +47,11 @@ function page({ query = "", preview = false, session = storage(), broken = "", l
     if (broken === sink || broken === "all") throw new Error("Synthetic tag failure: " + sink);
     sentTags.push(args);
   }
-  const button = { addEventListener(key, handler) { this[key] = handler; } };
+  const button = { textContent: "Join VIP", getAttribute: () => null, closest: () => null,
+    addEventListener(key, handler) { this[key] = handler; } };
+  const quick = { textContent: "VIP · 50% off", label: "Sign up for VIP", closest: () => true,
+    getAttribute() { return this.label; }, setAttribute(_, text) { this.label = text; } };
+  const listeners = {};
   function form(id) {
     const control = () => ({
       addEventListener(key, handler) { this[key] = handler; },
@@ -115,13 +119,14 @@ function page({ query = "", preview = false, session = storage(), broken = "", l
       if (key === "[data-updates-confirmation]") return { closest() {}, removeAttribute() {} };
       return null;
     },
-    querySelectorAll: key => key === "[data-open-coupon]" ? [button] : key === "[data-native-submit]" ? [fallback] : [],
+    querySelectorAll: key => key === '[data-open-coupon], [data-track="first_visit_page_click"]' ? [button, quick]
+      : key === "[data-open-coupon]" ? [button] : key === "[data-native-submit]" ? [fallback] : [],
     addEventListener() {},
     body: { classList: { add() {}, remove() {} } }
   };
   const window = {
     location: new URL(query, preview ? "https://offline.invalid/" : "https://spartandrink.com/"),
-    addEventListener() {}, crypto: { randomUUID: () => "fixture-only-synthetic-" + (++generatedIds),
+    addEventListener(key, fn) { listeners[key] = fn; }, crypto: { randomUUID: () => "fixture-only-synthetic-" + (++generatedIds),
       getRandomValues: arr => arr.fill(0xaa) },
     history: { replaceState(_, __, path) { window.location = new URL(path, window.location); } },
     setTimeout() {}, clearTimeout() {},
@@ -162,6 +167,7 @@ function page({ query = "", preview = false, session = storage(), broken = "", l
   script.runInNewContext(env);
   return {
     open() { dialog.open = false; button.click(); },
+    quick, button, listeners, dialog,
     deadline,
     coupon(result = {}, checked = !legacy || Boolean(result?.updates_result)) {
       vip.checked = checked;
@@ -182,6 +188,31 @@ function page({ query = "", preview = false, session = storage(), broken = "", l
         "Analytics must not receive the synthetic coupon or submission identifier");
     }
   };
+}
+
+{
+  const local = storage();
+  const p = page({local});
+  assert.equal(p.button.textContent, "Join VIP");
+  local.setItem("spartanCouponClaimed", "true");
+  local.setItem("spartanCouponCode", testCode);
+  p.listeners.storage({key:"spartanCouponCode"});
+  assert.equal(p.button.textContent, "Show saved coupon");
+  assert.equal(p.quick.label, "My coupon");
+  p.dialog.scrollTop = 550;
+  p.open();
+  assert.equal(p.dialog.scrollTop, 0);
+  assert.equal(p.result.textContent, testCode);
+  local.setItem("spartanCouponCode", "not a code");
+  p.listeners.pageshow();
+  assert.equal(p.button.textContent, "Check previous claim");
+  p.open();
+  assert.equal(p.ticket.hidden, true);
+  local.removeItem("spartanCouponClaimed");
+  p.listeners.storage({key:null});
+  assert.equal(p.quick.textContent, "VIP · 50% off");
+  assert.equal(p.quick.label, "Sign up for VIP");
+  assert.equal(p.ids.length, 0);
 }
 
 for (const type of ["coupon", "updates"]) {
@@ -317,6 +348,7 @@ assert.deepEqual(fresh.ids, [testId]);
   const local = storage(), options = {clock: Clock, serverDate: new Date(original).toUTCString()};
   const first = page({...options, local});
   await first.coupon({coupon_result:"success",updates_result:"requested"});
+  assert.equal(first.quick.textContent, "My coupon");
   assert.match(first.deadline.textContent,/Mar 31, 2027.*11:00/);
   now += 30 * 86400000 - 1;
   first.open();
@@ -325,6 +357,7 @@ assert.deepEqual(fresh.ids, [testId]);
   for (const days of [30,60]) {
     now = original + days * 86400000;
     const reopened = page({clock: Clock, local});
+    assert.equal(reopened.button.textContent, "View expired offer");
     reopened.open();
     assert.equal(reopened.ticket.hidden,true);
     assert.equal(reopened.result.textContent,"");
