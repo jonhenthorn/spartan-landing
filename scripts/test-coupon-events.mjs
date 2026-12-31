@@ -36,7 +36,7 @@ function page({ query = "", preview = false, session = storage(), broken = "", l
   const events = [], ids = [], payloads = [], sentTags = [], responses = [];
   const invites = { panel:{hidden:true}, status:{}, manual:{select(){}},
     share:{addEventListener(type, handler) { this[type] = handler; }}, sent:[] };
-  const meta = [], layer = [], result = {}, ticket = {}, instruction = {};
+  const meta = [], layer = [], result = {}, ticket = {}, offerLabel = {}, instruction = {};
   const fallback = { hidden: true, addEventListener(key, handler) { this[key] = handler; } };
   const updatesStatus = { focus() { this.focused = true; } };
   const updatesFields = { hidden: false, disabled: false }, updatesHelp = { hidden: true };
@@ -107,6 +107,7 @@ function page({ query = "", preview = false, session = storage(), broken = "", l
       if (key === "[data-invite-manual]") return invites.manual;
       if (key === "[data-invite-share]") return invites.share;
       if (key === ".vip-ticket") return ticket;
+      if (key === "[data-offer-label]") return offerLabel;
       if (key === "[data-vip-deadline]") return deadline;
       if (key === "[data-vip-terms]") return terms;
       if (key === "[data-coupon-result-instruction]") return instruction;
@@ -179,7 +180,7 @@ function page({ query = "", preview = false, session = storage(), broken = "", l
       responses.push({ record_type: "email_signup", updates_result: status });
       return updates.onsubmit({ preventDefault() {} });
     },
-    ids, payloads, session, meta, layer, result, updatesStatus, fallback, ticket, instruction, invites, sentTags,
+    ids, payloads, session, meta, layer, result, updatesStatus, fallback, ticket, offerLabel, instruction, invites, sentTags,
     updatesFields, updatesHelp, updatesRestart, updatesForm: updates,
     couponMessage, couponSignup, couponEmailHelp, vip, email, couponForm: coupon,
     expect(...expected) {
@@ -350,6 +351,8 @@ for (const code of [testCode, "100000", "999999"]) {
   const first = page({...options, local});
   await first.coupon({coupon_result:"success",coupon_code:code,updates_result:"requested"});
   assert.equal(first.result.textContent, code);
+  const label = code === testCode ? "Original VIP offer" : "New VIP Join";
+  assert.equal(first.offerLabel.textContent, label);
   assert.ok(!JSON.stringify(first.sentTags).includes(code));
   assert.equal(first.quick.textContent, "My coupon");
   assert.match(first.deadline.textContent,/Mar 31, 2027.*11:00/);
@@ -362,10 +365,12 @@ for (const code of [testCode, "100000", "999999"]) {
   const saved = page({clock: Clock, local});
   saved.open();
   assert.equal(saved.result.textContent, code);
+  assert.equal(saved.offerLabel.textContent, label);
   assert.equal(saved.deadline.textContent, cutoff);
   now++;
   saved.listeners.pageshow();
   assert.equal(saved.ticket.hidden, true);
+  assert.equal(saved.offerLabel.textContent, "");
   assert.equal(saved.deadline.textContent, "");
   for (const days of [30,60]) {
     now = original + days * 86400000;
@@ -392,6 +397,7 @@ for (const code of [testCode, "100000", "999999"]) {
   const prior = page(options);
   await prior.coupon({coupon_result:"duplicate",coupon_code:code});
   assert.equal(prior.result.textContent, code);
+  assert.equal(prior.offerLabel.textContent, label);
   assert.match(prior.deadline.textContent,/original date/);
   const retrying = page(options);
   await retrying.coupon(null);
