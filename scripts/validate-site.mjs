@@ -25,6 +25,12 @@ const pageSources = new Map(await Promise.all(
 ));
 
 for (const [page, source] of pageSources) {
+  // Include metadata, structured data, hidden markup, link labels and query strings.
+  // The $2 menu add-ins are prices, not a social coupon.
+  const publicCopy = source.replace(/%25|&#37;/gi, "%").replace(/%24|&#36;|&dollar;/gi, "$");
+  assert.doesNotMatch(publicCopy,
+    /\b50\s*(?:%|percent\b)|\bhalf[- ](?:off|price)\b|(?<!\+)\$\s*2(?:\.00)?(?![\d.])|TEA2OFF|\b(?:BOGO|free (?:drink|tea|shake))\b/i,
+    page + " must invite a request without advertising a local discount");
   if (["index.html", "menu/index.html", "products-at-home/index.html", "privacy.html", "offer-terms.html"].includes(page)) {
     assert.match(source, /<meta name="referrer" content="strict-origin-when-cross-origin" \/>/);
   }
@@ -253,7 +259,7 @@ assert.match(productsPage, /name="description"\s+content="[^"]*home delivery[^"]
 for (const page of [menuPage, productsPage]) {
   assert.match(page, /href="\/#mega-tea-kits" data-track="mega_tea_kits_view_click"/);
 }
-assert.match(menuPage, /data-track="first_visit_page_click" [^>]*>VIP updates · 50% off<\/a>/);
+assert.match(menuPage, /data-track="first_visit_page_click" data-track-location="menu_header">VIP invite<\/a>/);
 assert.match(productsPage, /data-track="first_visit_page_click" [^>]*>Spartan VIP · In store<\/a>/);
 assert.doesNotMatch(productsPage, /50% off/);
 assert.match(productsPage, /data-track="home_delivery_click" data-track-location="member_savings"/);
@@ -397,6 +403,7 @@ assert.match(siteStyles, /\.vip-ticket\s*\{\s*width: min\(100%, 25rem\);/);
 assert.doesNotMatch(homepage, /assets\/coupon\.webp|first-time guests|first-time customers only/i);
 assert.match(homepage, /class="vip-ticket"/);
 assert.match(homepage, /class="vip-ticket">\s*<p [^>]*>[^<]*<span data-offer-label>/);
+assert.match(homepage, /class="vip-ticket">\s*<p [^>]*>.*?<\/p>\s*<strong data-offer-value><\/strong>/);
 assert.match(rewardsPage, /New VIP Join · Email signup/);
 assert.match(rewardsPage, /Comment TEA · Social offer/);
 assert.match(rewardsPage, /original offer in your Instagram or Facebook chat/);
@@ -405,7 +412,7 @@ assert.match(homepage, /<p data-vip-terms>/);
 assert.match(homepage, /30 days from signup/);
 assert.match(rewardsPage, /30 days from signup/);
 assert.match(rewardsPage, /10 days from the message/);
-assert.match(rewardsPage, /previous 50% first-drink redemption counts/);
+assert.match(rewardsPage, /A previous first-drink redemption counts\./);
 assert.match(siteStyles, /\.coupon-result \[data-coupon-result-title\]:focus\s*\{[\s\S]*?outline: none;/);
 assert.match(siteStyles, /\.coupon-state-notice\s*\{[\s\S]*?font-weight: 900;/);
 assert.match(siteStyles, /\.coupon-result\[data-coupon-state="duplicate"\] \.vip-ticket/);
@@ -543,7 +550,7 @@ assert.match(homepage, /<label class="coupon-vip" for="coupon-email-consent">\s*
 assert.match(homepage, /Spartan VIP updates<\/strong> <small>Required<\/small>/);
 assert.doesNotMatch(homepage, /No texts\.|Spartan VIP emails/i);
 assert.match(homepage, /One coupon per guest\. <a href="offer-terms\.html">Offer Terms<\/a>/);
-assert.match(homepage, /Sign up &amp; get 50% off<\/button>/);
+assert.match(homepage, /type="submit">Sign up &amp; get my coupon<\/button>/);
 assert.match(privacyPolicy, /Both forms use the same email list/);
 assert.match(privacyPolicy, /you must check the marketing email box/);
 assert.match(pageSources.get("offer-terms.html"), /check the email signup box and submit/);

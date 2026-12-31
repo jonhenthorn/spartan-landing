@@ -12,7 +12,7 @@ const offerBlock = homepage.match(
 )?.[0];
 assert.ok(offerBlock, "The optional Square checkout-code section is missing or visible by default");
 assert.match(offerBlock, /Prepare your checkout scan code/);
-assert.match(offerBlock, /Your coupon is already ready\./);
+assert.match(offerBlock, /Your coupon is ready\. This optional step lets staff find your VIP offer in Square/);
 assert.match(offerBlock, /This is not permission for marketing emails or texts\./);
 assert.match(offerBlock, /name="square_profile_consent" value="yes"/);
 assert.doesNotMatch(offerBlock, /\brequired\b/, "Square profile consent must remain optional");
