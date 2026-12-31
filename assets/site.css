@@ -2193,10 +2193,21 @@ dialog::backdrop {
 .coupon-code {
   margin: 0.5rem 0;
   color: var(--teal-dark);
-  font-size: 1.05rem;
+  font-size: 0.85rem;
   font-weight: 900;
   letter-spacing: 0.08em;
   overflow-wrap: anywhere;
+}
+
+.coupon-code [data-coupon-code] {
+  display: block;
+  font: 800 clamp(1.35rem, 7vw, 1.85rem)/1.35 ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-variant-numeric: slashed-zero;
+  letter-spacing: 0.025em;
+}
+
+.coupon-result[data-coupon-state="remembered"] .vip-ticket strong {
+  font-size: clamp(1.3rem, 6vw, 1.65rem);
 }
 
 .coupon-result-message {

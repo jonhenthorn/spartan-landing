@@ -250,10 +250,10 @@
       instruction: "You’re still a VIP. Reopening the coupon or signing up again won’t renew it. If the date looks wrong, ask us to check the original signup."
     },
     remembered: {
-      eyebrow: "Saved claim found",
-      title: "Your saved 50% offer.",
+      eyebrow: "Saved VIP coupon",
+      title: "Show before paying.",
       notice: "This is your original saved claim—not a new coupon.",
-      instruction: "This is the same one-per-person offer saved on this device—not a new coupon. If you haven’t used it, show it to staff before you pay."
+      instruction: "One per person. Valid only if you haven’t used it."
     }
   };
 
@@ -501,8 +501,42 @@
       });
     } catch { return new Date(timestamp).toUTCString(); }
   };
+  const savedCoupon = () => {
+    try {
+      if (localStorage.getItem("spartanCouponClaimed") === "true") {
+        return localStorage.getItem("spartanCouponCode") || "FIRST-VISIT";
+      }
+    } catch { /* Storage is optional; the signup form still works without it. */ }
+    return "";
+  };
+  // Like /rewards/, remember the way back to the offer, not proof of eligibility.
+  // Never copy a code into the navigation, a referral link or an analytics event.
+  const couponLinks = Array.from(document.querySelectorAll('[data-open-coupon], [data-track="first_visit_page_click"]'),
+    element => ({
+      element, original: element.textContent, label: element.getAttribute("aria-label"),
+      compact: Boolean(element.closest("header, .mobile-actions"))
+    }));
+  const refreshCouponLinks = () => {
+    const code = savedCoupon();
+    const cutoff = readDeadline(code);
+    const expired = cutoff > 0 && cutoff <= Date.now();
+    for (const {element, original, label, compact} of couponLinks) {
+      const text = !code ? original : expired ? (compact ? "View offer" : "View expired offer")
+        : individualCode(code) ? (compact ? "My coupon" : "Show saved coupon")
+        : (compact ? "My VIP offer" : "Check previous claim");
+      if (element.textContent !== text) element.textContent = text;
+      if (label !== null) element.setAttribute("aria-label", code ? text : label);
+    }
+  };
+  refreshCouponLinks();
+  window.addEventListener?.("storage", event => {
+    if (!event.key || ["spartanCouponClaimed", "spartanCouponCode", "spartanWelcomeTime"].includes(event.key)) {
+      refreshCouponLinks();
+    }
+  });
   const refreshDeadline = () => {
     window.clearTimeout(deadlineTimer);
+    refreshCouponLinks();
     if (!activeDeadline) return;
     const remaining = activeDeadline - Date.now();
     if (remaining > 0) {
@@ -510,6 +544,7 @@
       return;
     }
     resetSquareOffer();
+    presentInvite("");
     if (couponTicket) couponTicket.hidden = true;
     if (couponCode) couponCode.textContent = "";
     couponResult?.setAttribute("data-coupon-state", "expired");
@@ -572,6 +607,7 @@
 
   const focusCouponResult = () => {
     couponResult?.querySelector("[data-coupon-result-title]")?.focus({ preventScroll: true });
+    if (couponDialog) couponDialog.scrollTop = 0;
   };
 
   const showUpdatesConfirmation = () => {
@@ -592,19 +628,11 @@
   const openCoupon = () => {
     if (!couponDialog) return;
 
-    let rememberedCode = "";
-    try {
-      if (localStorage.getItem("spartanCouponClaimed") === "true") {
-        rememberedCode = localStorage.getItem("spartanCouponCode") || "FIRST-VISIT";
-      }
-    } catch (error) {
-      // Storage is only a convenience. A browser that blocks it must still be
-      // able to claim and display a server-confirmed coupon.
-    }
+    const rememberedCode = savedCoupon();
 
     if (rememberedCode) {
       showCouponResult(rememberedCode, "", "remembered");
-      if (individualCode(rememberedCode)) {
+      if (individualCode(rememberedCode) && !couponTicket?.hidden) {
         try {
           const saved = JSON.parse(localStorage.getItem("spartanInvitation") || "null");
           if (saved?.code === rememberedCode) presentInvite(saved.ref);
