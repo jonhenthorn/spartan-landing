@@ -252,8 +252,11 @@ assert.match(productsPage, /<h1>Full-size products for home delivery\.<\/h1>/);
 assert.match(productsPage, /name="description"\s+content="[^"]*home delivery[^"]*Herbalife[^"]*Bixby/);
 for (const page of [menuPage, productsPage]) {
   assert.match(page, /href="\/#mega-tea-kits" data-track="mega_tea_kits_view_click"/);
-  assert.match(page, /data-track="first_visit_page_click" [^>]*>VIP updates · 50% off<\/a>/);
 }
+assert.match(menuPage, /data-track="first_visit_page_click" [^>]*>VIP updates · 50% off<\/a>/);
+assert.match(productsPage, /data-track="first_visit_page_click" [^>]*>Spartan VIP · In store<\/a>/);
+assert.doesNotMatch(productsPage, /50% off/);
+assert.match(productsPage, /data-track="home_delivery_click" data-track-location="member_savings"/);
 assert.match(productsPage, /data-track="home_delivery_click"/);
 assert.match(productsPage, /data-track="member_savings_click"/);
 assert.equal(
@@ -393,6 +396,10 @@ assert.match(siteStyles, /\.release-frame img\s*\{[\s\S]*?height: auto;/);
 assert.match(siteStyles, /\.vip-ticket\s*\{\s*width: min\(100%, 25rem\);/);
 assert.doesNotMatch(homepage, /assets\/coupon\.webp|first-time guests|first-time customers only/i);
 assert.match(homepage, /class="vip-ticket"/);
+assert.match(homepage, /class="vip-ticket">\s*<p [^>]*>[^<]*<span data-offer-label>/);
+assert.match(rewardsPage, /New VIP Join · Email signup/);
+assert.match(rewardsPage, /Comment TEA · Social offer/);
+assert.match(rewardsPage, /original offer in your Instagram or Facebook chat/);
 assert.match(homepage, /Coupon code <span data-coupon-code><\/span><\/p>\s*<p class="coupon-validity">Valid until <span data-vip-deadline><\/span><\/p>/);
 assert.match(homepage, /<p data-vip-terms>/);
 assert.match(homepage, /30 days from signup/);

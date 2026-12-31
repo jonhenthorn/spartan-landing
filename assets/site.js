@@ -8,6 +8,7 @@
   const couponResult = document.querySelector("[data-coupon-result]");
   const couponCode = document.querySelector("[data-coupon-code]");
   const couponTicket = document.querySelector(".vip-ticket");
+  const offerLabel = document.querySelector("[data-offer-label]");
   const deadlineLabel = document.querySelector("[data-vip-deadline]");
   const couponTerms = document.querySelector("[data-vip-terms]");
   const invitePanel = document.querySelector("[data-vip-invite]");
@@ -547,6 +548,7 @@
     resetSquareOffer();
     presentInvite("");
     if (couponTicket) couponTicket.hidden = true;
+    if (offerLabel) offerLabel.textContent = "";
     if (couponCode) couponCode.textContent = "";
     if (deadlineLabel) deadlineLabel.textContent = "";
     couponResult?.setAttribute("data-coupon-state", "expired");
@@ -569,6 +571,9 @@
     if (!individualCode(code)) state = "review";
     presentInvite("");
     if (couponTicket) couponTicket.hidden = state === "review";
+    // Name the offer, not the traffic source. A TEA link can lead to a VIP claim.
+    if (offerLabel) offerLabel.textContent = state === "review" ? "" :
+      code.startsWith("SN-") ? "Original VIP offer" : "New VIP Join";
     const content = couponResultContent[state] || couponResultContent.success;
     couponFormStep?.setAttribute("hidden", "");
     couponResult?.removeAttribute("hidden");
