@@ -454,7 +454,7 @@
     const url = "https://spartandrink.com/rewards/#invite=" + ref;
     if (typeof navigator.share === "function") {
       try {
-        await navigator.share({title:"Spartan VIP", text:"I’m inviting you to Spartan VIP! Request your own offer for a prepared drink in Bixby. One per person. Offer terms apply.", url});
+        await navigator.share({title:"Spartan VIP", text:"I’m inviting you to Spartan VIP! Request your own offer for a prepared drink in Bixby. I may earn a reward if you use yours. One per person. Offer terms apply.", url});
         return;
       } catch (error) {
         if (error?.name === "AbortError" || ref !== activeInvite) return;
@@ -981,7 +981,7 @@
       const response = await fetch(confirmationEndpoint, {
         method: "POST",
         cache: "no-store",
-        credentials: "omit",
+        credentials: form === couponForm ? "same-origin" : "omit",
         headers: {
           "Accept": "application/json",
           "Content-Type": "application/json"

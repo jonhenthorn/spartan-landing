@@ -221,9 +221,50 @@ export default {
     for (const field of PUBLIC_RESULT_FIELDS) {
       publicResult[field] = upstreamResult[field];
     }
-    return jsonResponse(publicResult);
+    const wallet = await enrollNewVip(url, env, validation.value, upstreamResult);
+    return jsonResponse(publicResult, 200, wallet ? { "Set-Cookie": wallet } : {});
   },
 };
+
+// Only the signed form's confirmed first issue may open a new device wallet.
+// A replay or duplicate lookup is never proof of control of an existing wallet.
+// No enrollment or attribution data is added to the form's public JSON.
+async function enrollNewVip(url, env, form, result) {
+  if (url.origin !== "https://spartandrink.com" || form.record_type !== "coupon_claim" ||
+      form.form_id !== "first-visit-modal-v2" || form.company || form.email_consent !== "yes" ||
+      result.filtered || result.coupon_result !== "success" || result.updates_result === "blocked" ||
+      !/^[1-9][0-9]{5}$/.test(result.coupon_code) ||
+      !/^[+() .0-9-]+$/.test(form.phone) || !/^1?[0-9]{10}$/.test(form.phone.replace(/\D/g, ""))) {
+    return null;
+  }
+
+  let timeout;
+  try {
+    if (typeof env.VIP_ISSUER?.enroll !== "function") return null;
+    // The inviter is just a candidate. The private ledger must match an older
+    // enrollment, verify the later paid visit and reject self-referrals.
+    const match = /^spartanInvite\.(I[0-9a-f]{32})(?:\.(I[0-9a-f]{32}))?$/.exec(form.utm_term);
+    const invite = match?.[1] ?? null;
+    const via = match?.[2] && match[2] !== invite && form.utm_source === "spartan" &&
+      form.utm_medium === "friend" && form.utm_campaign === "vip" ? match[2] : null;
+    const access = Array.from(crypto.getRandomValues(new Uint8Array(32)),
+      (byte) => byte.toString(16).padStart(2, "0")).join("");
+    const enrolled = await Promise.race([
+      env.VIP_ISSUER.enroll({
+        access, code: result.coupon_code, phone: form.phone, email: form.email.toLowerCase(), invite, via,
+      }),
+      new Promise((resolve) => { timeout = setTimeout(() => resolve(false), 1500); }),
+    ]);
+    return enrolled === true
+      ? `__Host-spartanWallet=${access}; Secure; HttpOnly; Path=/; SameSite=Strict; Max-Age=31536000`
+      : null;
+  } catch {
+    // The welcome offer was already saved. Do not retry it or disclose errors.
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
 
 async function handleDiscoveryRequest(request, env, url) {
   if (url.search) {

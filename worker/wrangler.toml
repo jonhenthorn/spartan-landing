@@ -2,6 +2,7 @@ name = "spartan-form-proxy"
 main = "src/index.mjs"
 compatibility_date = "2026-08-15"
 workers_dev = false
+preview_urls = false
 
 routes = [
   { pattern = "spartandrink.com/api/forms*", zone_name = "spartandrink.com" },
@@ -11,3 +12,8 @@ routes = [
 [vars]
 ALLOWED_ORIGINS = "https://spartandrink.com,https://www.spartandrink.com"
 UPSTREAM_TIMEOUT_MS = "25000"
+
+[[services]]
+binding = "VIP_ISSUER"
+service = "spartan-social-rewards"
+entrypoint = "VipEnrollment"
