@@ -342,13 +342,15 @@ assert.deepEqual(fresh.ids, [testId]);
 
 // First confirmation only: the UI deadline never authorizes a sale or extends
 // an earlier coupon. Use exact elapsed time even when Central time changes.
-{
+for (const code of [testCode, "100000", "999999"]) {
   const original = Date.parse("2027-03-01T16:00:00Z");
   let now = original;
   class Clock extends Date { static now() { return now; } }
   const local = storage(), options = {clock: Clock, serverDate: new Date(original).toUTCString()};
   const first = page({...options, local});
-  await first.coupon({coupon_result:"success",updates_result:"requested"});
+  await first.coupon({coupon_result:"success",coupon_code:code,updates_result:"requested"});
+  assert.equal(first.result.textContent, code);
+  assert.ok(!JSON.stringify(first.sentTags).includes(code));
   assert.equal(first.quick.textContent, "My coupon");
   assert.match(first.deadline.textContent,/Mar 31, 2027.*11:00/);
   assert.match(first.terms.textContent, /Estimated from signup/);
@@ -359,7 +361,7 @@ assert.deepEqual(fresh.ids, [testId]);
   assert.equal(first.deadline.textContent, cutoff);
   const saved = page({clock: Clock, local});
   saved.open();
-  assert.equal(saved.result.textContent, testCode);
+  assert.equal(saved.result.textContent, code);
   assert.equal(saved.deadline.textContent, cutoff);
   now++;
   saved.listeners.pageshow();
@@ -376,11 +378,11 @@ assert.deepEqual(fresh.ids, [testId]);
     assert.equal(reopened.ids.length,0);
   }
   now = original;
-  for (const stamp of [null, "invalid", {code:testCode, issued:original + 3600000},
-    {code:"SN-11111111", issued:original}, {code:testCode, issued:Date.parse("2026-12-29T23:44:00Z")}]) {
+  for (const stamp of [null, "invalid", {code, issued:original + 3600000},
+    {code:"SN-11111111", issued:original}, {code, issued:Date.parse("2026-12-29T23:44:00Z")}]) {
     const history = storage();
     history.setItem("spartanCouponClaimed","true");
-    history.setItem("spartanCouponCode",testCode);
+    history.setItem("spartanCouponCode",code);
     if (stamp) history.setItem("spartanWelcomeTime",typeof stamp === "string" ? stamp : JSON.stringify(stamp));
     const historical = page({clock: Clock, local: history});
     historical.open();
@@ -388,11 +390,12 @@ assert.deepEqual(fresh.ids, [testId]);
     assert.match(historical.terms.textContent, /original terms/);
   }
   const prior = page(options);
-  await prior.coupon({coupon_result:"duplicate"});
+  await prior.coupon({coupon_result:"duplicate",coupon_code:code});
+  assert.equal(prior.result.textContent, code);
   assert.match(prior.deadline.textContent,/original date/);
   const retrying = page(options);
   await retrying.coupon(null);
-  await retrying.coupon({coupon_result:"success"});
+  await retrying.coupon({coupon_result:"success",coupon_code:code});
   assert.match(retrying.deadline.textContent,/original date/);
 }
 const existing = page();
@@ -401,7 +404,8 @@ await existing.coupon({ coupon_result: "duplicate", updates_result: "requested" 
 existing.expect("coupon_open", "coupon_submit", "email_signup_accepted");
 assert.equal(existing.ticket.hidden, false);
 assert.match(existing.instruction.textContent, /original claim/);
-for (const coupon_code of ["FIRST-VISIT", "", null, "SN-0000000Z", "SN-0000!0000", testCode + "x"]) {
+for (const coupon_code of ["FIRST-VISIT", "", null, "SN-0000000Z", "SN-0000!0000", testCode + "x",
+  123456, "012345", "99999", "1000000", "１２３４５６", "12345B", " 123456", "123456 ", "SN-123456"]) {
   const old = page();
   await old.coupon({ coupon_result: "duplicate", coupon_code, updates_result: "requested" });
   old.expect("coupon_submit", "email_signup_accepted");
@@ -463,6 +467,13 @@ const query = "?coupon=success&handler_version=" + version + "&submission_id=" +
 page({ query, session: fallback.session }).expect("coupon_confirmed");
 page({ query, session: fallback.session }).expect(); // replay after pending match consumed
 page({ query }).expect(); // no pending submission
+const numericFallback = page();
+await numericFallback.coupon(null);
+const returnedCoupon = page({query: query.replace(testCode, "482715"), session: numericFallback.session});
+returnedCoupon.expect("coupon_confirmed");
+assert.equal(returnedCoupon.result.textContent, "482715");
+assert.match(returnedCoupon.deadline.textContent, /original date/);
+assert.ok(!JSON.stringify(returnedCoupon.sentTags).includes("482715"));
 for (const suffix of ["FIRST-VISIT", testCode + "&code=" + testCode, "SN-0000%200000"]) {
   const pending = page();
   await pending.coupon(null);

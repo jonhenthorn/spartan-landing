@@ -415,7 +415,7 @@
 
   // Format only, never proof of redemption or eligibility. The historic
   // FIRST-VISIT label is shared, and must never look like a new ticket.
-  const individualCode = value => typeof value === "string" && /^SN-[0-9A-F]{8}$/.test(value);
+  const individualCode = value => typeof value === "string" && /^(?:[1-9][0-9]{5}|SN-[0-9A-F]{8})$/.test(value);
   // This is attribution only. Never share a redeemable code or convert a
   // browser-supplied invitation, click, or signup into a benefit.
   const isInvite = value => typeof value === "string" && /^I[0-9a-f]{32}$/.test(value);

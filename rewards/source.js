@@ -31,7 +31,7 @@
       try {
         saved = localStorage.getItem("spartanCouponClaimed") === "true";
         const code = saved && localStorage.getItem("spartanCouponCode");
-        individual = saved && /^SN-[0-9A-F]{8}$/.test(code || "");
+        individual = typeof code === "string" && /^(?:[1-9][0-9]{5}|SN-[0-9A-F]{8})$/.test(code);
         if (individual) {
           try {
             const stamp = JSON.parse(localStorage.getItem("spartanWelcomeTime") || "null");
