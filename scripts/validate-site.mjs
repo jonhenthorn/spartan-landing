@@ -31,6 +31,8 @@ for (const [page, source] of pageSources) {
   assert.doesNotMatch(publicCopy,
     /\b50\s*(?:%|percent\b)|\bhalf[- ](?:off|price)\b|(?<!\+)\$\s*2(?:\.00)?(?![\d.])|TEA2OFF|\b(?:BOGO|free (?:drink|tea|shake))\b/i,
     page + " must invite a request without advertising a local discount");
+  assert.doesNotMatch(publicCopy, /\/_rewards\/(?:tea|new-year)\b/i,
+    page + " must direct social claims through the original message");
   if (["index.html", "menu/index.html", "products-at-home/index.html", "privacy.html", "offer-terms.html"].includes(page)) {
     assert.match(source, /<meta name="referrer" content="strict-origin-when-cross-origin" \/>/);
   }
@@ -408,13 +410,24 @@ assert.match(homepage, /class="vip-ticket"/);
 assert.match(homepage, /class="vip-ticket">\s*<p [^>]*>[^<]*<span data-offer-label>/);
 assert.match(homepage, /class="vip-ticket">\s*<p [^>]*>.*?<\/p>\s*<strong data-offer-value><\/strong>/);
 assert.match(rewardsPage, /New VIP Join · Email signup/);
-assert.match(rewardsPage, /Comment TEA · Social offer/);
-assert.match(rewardsPage, /original offer in your Instagram or Facebook chat/);
+const teaCard = rewardsPage.match(/<section aria-labelledby="dm-title">([\s\S]*?)<\/section>/)?.[1] ?? "";
+const teaTerms = pageSources.get("offer-terms.html").match(/<h2>Comment TEA:[\s\S]*?<\/ul>/)?.[0] ?? "";
+assert.match(teaCard, /Comment TEA · Social offer/);
+assert.match(teaCard, /coupon link in our reply[\s\S]*Show my coupon/);
+for (const section of [teaCard, teaTerms]) {
+  assert.match(section, /ongoing/i);
+  assert.match(section, /10 days from your first claim/);
+  assert.match(section, /six-digit coupon/);
+  assert.match(section, /original message/);
+  assert.match(section, /One TEA coupon per person and per U\.S\. mobile number across/);
+  assert.match(section, /original terms/);
+}
+assert.match(rewardsPage, /Comment TEA or NEW YEAR:[\s\S]*Reopen the coupon link/);
+assert.match(rewardsPage, /original TEA coupon was the message itself/);
 assert.match(homepage, /Coupon code <span data-coupon-code><\/span><\/p>\s*<p class="coupon-validity">Valid until <span data-vip-deadline><\/span><\/p>/);
 assert.match(homepage, /<p data-vip-terms>/);
 assert.match(homepage, /30 days from signup/);
 assert.match(rewardsPage, /30 days from signup/);
-assert.match(rewardsPage, /10 days from the message/);
 assert.match(rewardsPage, /A previous first-drink redemption counts\./);
 assert.match(siteStyles, /\.coupon-result \[data-coupon-result-title\]:focus\s*\{[\s\S]*?outline: none;/);
 assert.match(siteStyles, /\.coupon-state-notice\s*\{[\s\S]*?font-weight: 900;/);
