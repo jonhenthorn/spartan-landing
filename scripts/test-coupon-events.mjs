@@ -21,6 +21,7 @@ const tracked = new Set(["coupon_open", "coupon_submit", "coupon_confirmed",
 const version = "spartan-forms-v3.2-2026-08-15";
 const testId = "fixture-only-synthetic-1";
 const testCode = "SN-00000000"; // Local fixture; never sent to a service.
+const issuedBenefit = "50% off one prepared drink";
 function storage() {
   const values = new Map();
   return {
@@ -32,7 +33,7 @@ function storage() {
 
 function page({ query = "", preview = false, session = storage(), broken = "", legacy = false,
   clock = Date, serverDate = "", local = storage() } = {}) {
-  const deadline = {}, terms = {};
+  const deadline = {}, terms = {}, offerValue = { textContent: "" };
   const events = [], ids = [], payloads = [], sentTags = [], responses = [];
   const invites = { panel:{hidden:true}, status:{}, manual:{select(){}},
     share:{addEventListener(type, handler) { this[type] = handler; }}, sent:[] };
@@ -49,7 +50,7 @@ function page({ query = "", preview = false, session = storage(), broken = "", l
   }
   const button = { textContent: "Join VIP", getAttribute: () => null, closest: () => null,
     addEventListener(key, handler) { this[key] = handler; } };
-  const quick = { textContent: "VIP · 50% off", label: "Sign up for VIP", closest: () => true,
+  const quick = { textContent: "VIP invite", label: "Sign up for VIP", closest: () => true,
     getAttribute() { return this.label; }, setAttribute(_, text) { this.label = text; } };
   const listeners = {};
   function form(id) {
@@ -95,7 +96,8 @@ function page({ query = "", preview = false, session = storage(), broken = "", l
   coupon.fields.set("email_consent", vip);
   updates.fields.set("email_consent", { checked: true, value: "yes", focus() {} });
   fallback.closest = () => updates;
-  const dialog = { open: false, addEventListener() {}, setAttribute() {}, showModal() { this.open = true; } };
+  const dialog = { open: false, addEventListener(type, handler) { this[type] = handler; },
+    setAttribute() {}, showModal() { this.open = true; } };
   const document = {
     title: "Offline test",
     getElementById: id => ({ "coupon-form": coupon, "coupon-dialog": dialog, "coupon-email-consent": vip,
@@ -108,6 +110,7 @@ function page({ query = "", preview = false, session = storage(), broken = "", l
       if (key === "[data-invite-share]") return invites.share;
       if (key === ".vip-ticket") return ticket;
       if (key === "[data-offer-label]") return offerLabel;
+      if (key === "[data-offer-value]") return offerValue;
       if (key === "[data-vip-deadline]") return deadline;
       if (key === "[data-vip-terms]") return terms;
       if (key === "[data-coupon-result-instruction]") return instruction;
@@ -170,7 +173,7 @@ function page({ query = "", preview = false, session = storage(), broken = "", l
   return {
     open() { dialog.open = false; button.click(); },
     quick, button, listeners, dialog,
-    deadline, terms,
+    deadline, terms, offerValue,
     coupon(result = {}, checked = !legacy || Boolean(result?.updates_result)) {
       vip.checked = checked;
       responses.push(result && { record_type: "coupon_claim", coupon_code: testCode, ...result });
@@ -196,6 +199,7 @@ function page({ query = "", preview = false, session = storage(), broken = "", l
   const local = storage();
   const p = page({local});
   assert.equal(p.button.textContent, "Join VIP");
+  assert.equal(p.offerValue.textContent, "");
   local.setItem("spartanCouponClaimed", "true");
   local.setItem("spartanCouponCode", testCode);
   p.listeners.storage({key:"spartanCouponCode"});
@@ -205,14 +209,20 @@ function page({ query = "", preview = false, session = storage(), broken = "", l
   p.open();
   assert.equal(p.dialog.scrollTop, 0);
   assert.equal(p.result.textContent, testCode);
+  assert.equal(p.offerValue.textContent, issuedBenefit);
+  p.dialog.close();
+  assert.equal(p.offerValue.textContent, "", "Closing a saved coupon must clear its offer");
+  p.open();
+  assert.equal(p.offerValue.textContent, issuedBenefit);
   local.setItem("spartanCouponCode", "not a code");
   p.listeners.pageshow();
   assert.equal(p.button.textContent, "Check previous claim");
   p.open();
   assert.equal(p.ticket.hidden, true);
+  assert.equal(p.offerValue.textContent, "");
   local.removeItem("spartanCouponClaimed");
   p.listeners.storage({key:null});
-  assert.equal(p.quick.textContent, "VIP · 50% off");
+  assert.equal(p.quick.textContent, "VIP invite");
   assert.equal(p.quick.label, "Sign up for VIP");
   assert.equal(p.ids.length, 0);
 }
@@ -276,6 +286,7 @@ for (const type of ["coupon", "updates"]) {
 }
 
 const fresh = page({ query: "?claim=first-drink" });
+assert.equal(fresh.offerValue.textContent, "", "An invitation link is not a confirmed coupon");
 await fresh.coupon({ coupon_result: "success", updates_result: "requested" });
 const own = "I" + "aa".repeat(16);
 const friend = "I" + "bb".repeat(16);
@@ -284,6 +295,8 @@ assert.equal(fresh.payloads[0].utm_term, "spartanInvite." + own);
 assert.equal(fresh.invites.panel.hidden, false);
 await fresh.invites.share.click();
 assert.equal(fresh.invites.sent[0].url, "https://spartandrink.com/rewards/#invite=" + own);
+assert.match(fresh.invites.sent[0].text, /Spartan VIP/);
+assert.doesNotMatch(JSON.stringify(fresh.invites.sent), /\$\s*\d|\d\s*%|half[- ]off|\b(?:free|TEA2OFF|BOGO)\b/i);
 assert.ok(!JSON.stringify(fresh.invites.sent).includes(testCode));
 for (const [ref, age, query, accepted] of [
   [friend, 0, friendQuery, true], [friend, 61000, friendQuery, false],
@@ -353,6 +366,7 @@ for (const code of [testCode, "100000", "999999"]) {
   assert.equal(first.result.textContent, code);
   const label = code === testCode ? "Original VIP offer" : "New VIP Join";
   assert.equal(first.offerLabel.textContent, label);
+  assert.equal(first.offerValue.textContent, issuedBenefit);
   assert.ok(!JSON.stringify(first.sentTags).includes(code));
   assert.equal(first.quick.textContent, "My coupon");
   assert.match(first.deadline.textContent,/Mar 31, 2027.*11:00/);
@@ -366,11 +380,13 @@ for (const code of [testCode, "100000", "999999"]) {
   saved.open();
   assert.equal(saved.result.textContent, code);
   assert.equal(saved.offerLabel.textContent, label);
+  assert.equal(saved.offerValue.textContent, issuedBenefit);
   assert.equal(saved.deadline.textContent, cutoff);
   now++;
   saved.listeners.pageshow();
   assert.equal(saved.ticket.hidden, true);
   assert.equal(saved.offerLabel.textContent, "");
+  assert.equal(saved.offerValue.textContent, "");
   assert.equal(saved.deadline.textContent, "");
   for (const days of [30,60]) {
     now = original + days * 86400000;
@@ -378,6 +394,7 @@ for (const code of [testCode, "100000", "999999"]) {
     assert.equal(reopened.button.textContent, "View expired offer");
     reopened.open();
     assert.equal(reopened.ticket.hidden,true);
+    assert.equal(reopened.offerValue.textContent, "");
     assert.equal(reopened.result.textContent,"");
     assert.match(reopened.instruction.textContent,/won’t renew/);
     assert.equal(reopened.ids.length,0);
@@ -398,6 +415,7 @@ for (const code of [testCode, "100000", "999999"]) {
   await prior.coupon({coupon_result:"duplicate",coupon_code:code});
   assert.equal(prior.result.textContent, code);
   assert.equal(prior.offerLabel.textContent, label);
+  assert.equal(prior.offerValue.textContent, issuedBenefit);
   assert.match(prior.deadline.textContent,/original date/);
   const retrying = page(options);
   await retrying.coupon(null);
@@ -418,6 +436,7 @@ for (const coupon_code of ["FIRST-VISIT", "", null, "SN-0000000Z", "SN-0000!0000
   for (const reopen of [false, true]) {
     if (reopen) old.open();
     assert.equal(old.ticket.hidden, true);
+    assert.equal(old.offerValue.textContent, "");
     assert.equal(old.result.textContent, "");
     assert.equal(old.deadline.textContent, "");
     assert.match(old.instruction.textContent, /original terms and prior use/);
@@ -464,6 +483,7 @@ for (const result of [null, { filtered: true }, { coupon_result: "success", subm
   const p = page();
   await p.coupon(result);
   p.expect("coupon_submit");
+  assert.equal(p.offerValue.textContent, "");
   assert.equal(p.ids.length, 1);
 }
 
@@ -478,6 +498,7 @@ await numericFallback.coupon(null);
 const returnedCoupon = page({query: query.replace(testCode, "482715"), session: numericFallback.session});
 returnedCoupon.expect("coupon_confirmed");
 assert.equal(returnedCoupon.result.textContent, "482715");
+assert.equal(returnedCoupon.offerValue.textContent, issuedBenefit);
 assert.match(returnedCoupon.deadline.textContent, /original date/);
 assert.ok(!JSON.stringify(returnedCoupon.sentTags).includes("482715"));
 for (const suffix of ["FIRST-VISIT", testCode + "&code=" + testCode, "SN-0000%200000"]) {
@@ -486,6 +507,7 @@ for (const suffix of ["FIRST-VISIT", testCode + "&code=" + testCode, "SN-0000%20
   const review = page({ query: query.replace(testCode, suffix), session: pending.session });
   review.expect();
   assert.equal(review.ticket.hidden, true);
+  assert.equal(review.offerValue.textContent, "");
   assert.equal(review.result.textContent, "");
 }
 for (const [status, guidance] of [

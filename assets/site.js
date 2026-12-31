@@ -9,6 +9,7 @@
   const couponCode = document.querySelector("[data-coupon-code]");
   const couponTicket = document.querySelector(".vip-ticket");
   const offerLabel = document.querySelector("[data-offer-label]");
+  const offerValue = document.querySelector("[data-offer-value]");
   const deadlineLabel = document.querySelector("[data-vip-deadline]");
   const couponTerms = document.querySelector("[data-vip-terms]");
   const invitePanel = document.querySelector("[data-vip-invite]");
@@ -246,7 +247,7 @@
       instruction: "Show staff your original claim before you pay. They’ll check its date and whether it’s been used. Reopening it doesn’t extend the offer."
     },
     expired: {
-      eyebrow: "Spartan VIP · 50% off",
+      eyebrow: "Spartan VIP",
       title: "Your welcome coupon has expired.",
       notice: "The 30-day window has ended.",
       instruction: "You’re still a VIP. Reopening the coupon or signing up again won’t renew it. If the date looks wrong, ask us to check the original signup."
@@ -453,7 +454,7 @@
     const url = "https://spartandrink.com/rewards/#invite=" + ref;
     if (typeof navigator.share === "function") {
       try {
-        await navigator.share({title:"Spartan VIP", text:"Join Spartan VIP for 50% off one prepared drink in Bixby. One per person. Offer terms apply.", url});
+        await navigator.share({title:"Spartan VIP", text:"I’m inviting you to Spartan VIP! Request your own offer for a prepared drink in Bixby. One per person. Offer terms apply.", url});
         return;
       } catch (error) {
         if (error?.name === "AbortError" || ref !== activeInvite) return;
@@ -549,6 +550,7 @@
     presentInvite("");
     if (couponTicket) couponTicket.hidden = true;
     if (offerLabel) offerLabel.textContent = "";
+    if (offerValue) offerValue.textContent = "";
     if (couponCode) couponCode.textContent = "";
     if (deadlineLabel) deadlineLabel.textContent = "";
     couponResult?.setAttribute("data-coupon-state", "expired");
@@ -574,6 +576,8 @@
     // Name the offer, not the traffic source. A TEA link can lead to a VIP claim.
     if (offerLabel) offerLabel.textContent = state === "review" ? "" :
       code.startsWith("SN-") ? "Original VIP offer" : "New VIP Join";
+    // Keep the value on the individual ticket, never in public page or share copy.
+    if (offerValue) offerValue.textContent = state === "review" ? "" : "50% off one prepared drink";
     const content = couponResultContent[state] || couponResultContent.success;
     couponFormStep?.setAttribute("hidden", "");
     couponResult?.removeAttribute("hidden");
@@ -605,6 +609,7 @@
   const showCouponForm = () => {
     activeDeadline = 0;
     window.clearTimeout(deadlineTimer);
+    if (offerValue) offerValue.textContent = "";
     clearCouponOptIn();
     couponResult?.setAttribute("hidden", "");
     couponFormStep?.removeAttribute("hidden");
@@ -680,6 +685,7 @@
   couponDialog?.addEventListener("close", () => {
     window.clearTimeout(deadlineTimer);
     activeDeadline = 0;
+    if (offerValue) offerValue.textContent = "";
     document.body.classList.remove("dialog-open");
   });
 
@@ -1267,7 +1273,7 @@
         squareOfferStatus?.focus({ preventScroll: true });
       } else if (result.offer_result === "already_redeemed") {
         squareOfferForm.setAttribute("hidden", "");
-        if (squareOfferStatus) squareOfferStatus.textContent = "This 50% offer is already recorded as redeemed. No new scan code was created.";
+        if (squareOfferStatus) squareOfferStatus.textContent = "This VIP offer is already recorded as redeemed. No new scan code was created.";
         squareOfferStatus?.focus({ preventScroll: true });
       } else {
         squareOfferForm.setAttribute("hidden", "");
