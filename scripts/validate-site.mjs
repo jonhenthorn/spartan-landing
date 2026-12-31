@@ -67,6 +67,9 @@ for (const page of ["index.html", "menu/index.html", "rewards/index.html", "prod
 }
 
 const rewardsPage = pageSources.get("rewards/index.html");
+for (const source of [homepage,rewardsPage]) {
+  assert.ok(source.includes('href="https://spartandrink.com/_rewards/saved" rel="noreferrer">Find my coupons'));
+}
 assert.ok(productsPage.includes('id="member-savings"'));
 for (const source of [homepage.split('data-coupon-result data-coupon-state=')[1], rewardsPage]) {
   const memberLinks = [...source.matchAll(/<a [^>]*href="([^"]*#member-savings[^"]*)"[^>]*>/g)];
