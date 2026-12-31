@@ -117,17 +117,21 @@ for (const search of ["", "?utm_source=store&utm_medium=qr&utm_campaign=counter"
   handlers.click({});
   assert.equal(session.has("spartanFriendClick"), !search);
   claim.spartanCouponClaimed = "true";
-  claim.spartanCouponCode = "SN-1234ABCD";
-  handlers.pageshow();
-  handlers.click({});
-  assert.equal(join.textContent, "Show saved coupon");
-  assert.equal(join.href, "/?claim=first-drink" + search.replace("?", "&") + "#first-visit");
-  assert.equal(friend.hidden, true);
-  assert.equal(session.size, 0);
-  assert.ok(!JSON.stringify(tags).includes(claim.spartanCouponCode));
-  claim.spartanCouponCode = "FIRST-VISIT";
-  handlers.storage({key:"spartanCouponCode"});
-  assert.equal(join.textContent, "Check previous claim");
+  for (const code of ["SN-1234ABCD", "100000", "999999"]) {
+    claim.spartanCouponCode = code;
+    handlers.pageshow();
+    handlers.click({});
+    assert.equal(join.textContent, "Show saved coupon");
+    assert.equal(join.href, "/?claim=first-drink" + search.replace("?", "&") + "#first-visit");
+    assert.equal(friend.hidden, true);
+    assert.equal(session.size, 0);
+    assert.ok(!JSON.stringify(tags).includes(code));
+  }
+  for (const code of ["FIRST-VISIT", 123456, "012345", "99999", "1000000", "１２３４５６", "SN-123456"]) {
+    claim.spartanCouponCode = code;
+    handlers.storage({key:"spartanCouponCode"});
+    assert.equal(join.textContent, "Check previous claim");
+  }
   denied = true;
   handlers.pageshow();
   assert.equal(join.textContent, "Join");
