@@ -2190,7 +2190,8 @@ dialog::backdrop {
   background: var(--cream);
 }
 
-.coupon-code {
+.coupon-code,
+.coupon-validity {
   margin: 0.5rem 0;
   color: var(--teal-dark);
   font-size: 0.85rem;
@@ -2204,6 +2205,19 @@ dialog::backdrop {
   font: 800 clamp(1.35rem, 7vw, 1.85rem)/1.35 ui-monospace, "SFMono-Regular", Consolas, monospace;
   font-variant-numeric: slashed-zero;
   letter-spacing: 0.025em;
+}
+
+.coupon-validity {
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.coupon-validity [data-vip-deadline] {
+  display: block;
+  font-size: clamp(1rem, 4vw, 1.15rem);
+  line-height: 1.35;
+  letter-spacing: normal;
+  text-wrap: balance;
 }
 
 .coupon-result[data-coupon-state="remembered"] .vip-ticket strong {

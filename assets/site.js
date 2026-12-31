@@ -9,6 +9,7 @@
   const couponCode = document.querySelector("[data-coupon-code]");
   const couponTicket = document.querySelector(".vip-ticket");
   const deadlineLabel = document.querySelector("[data-vip-deadline]");
+  const couponTerms = document.querySelector("[data-vip-terms]");
   const invitePanel = document.querySelector("[data-vip-invite]");
   const inviteButton = document.querySelector("[data-invite-share]");
   const inviteStatus = document.querySelector("[data-invite-status]");
@@ -547,6 +548,7 @@
     presentInvite("");
     if (couponTicket) couponTicket.hidden = true;
     if (couponCode) couponCode.textContent = "";
+    if (deadlineLabel) deadlineLabel.textContent = "";
     couponResult?.setAttribute("data-coupon-state", "expired");
     const expired = couponResultContent.expired;
     if (couponResultEyebrow) couponResultEyebrow.textContent = expired.eyebrow;
@@ -587,12 +589,11 @@
     if (couponSignup) couponSignup.hidden = Boolean(message);
     if (couponEmailHelp) couponEmailHelp.hidden = !message;
     activeDeadline = readDeadline(code, confirmed);
-    if (deadlineLabel) {
-      deadlineLabel.textContent = activeDeadline
-        ? "Estimated expiration: " + deadlineText(activeDeadline) + ". Staff verify date and prior use."
-        : "Ask us to check your original date and prior use before you pay.";
-      deadlineLabel.hidden = state === "review";
-    }
+    if (deadlineLabel) deadlineLabel.textContent = state === "review" ? "" :
+      activeDeadline ? deadlineText(activeDeadline) : "Check original date with staff";
+    if (couponTerms) couponTerms.textContent = activeDeadline
+      ? "Estimated from signup · 30 days"
+      : "Earlier unused offers keep their original terms.";
     refreshDeadline();
   };
 

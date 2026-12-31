@@ -389,6 +389,8 @@ assert.match(siteStyles, /\.release-frame img\s*\{[\s\S]*?height: auto;/);
 assert.match(siteStyles, /\.vip-ticket\s*\{\s*width: min\(100%, 25rem\);/);
 assert.doesNotMatch(homepage, /assets\/coupon\.webp|first-time guests|first-time customers only/i);
 assert.match(homepage, /class="vip-ticket"/);
+assert.match(homepage, /Coupon code <span data-coupon-code><\/span><\/p>\s*<p class="coupon-validity">Valid until <span data-vip-deadline><\/span><\/p>/);
+assert.match(homepage, /<p data-vip-terms>/);
 assert.match(homepage, /30 days from signup/);
 assert.match(rewardsPage, /30 days from signup/);
 assert.match(rewardsPage, /10 days from the message/);

@@ -32,7 +32,7 @@ function storage() {
 
 function page({ query = "", preview = false, session = storage(), broken = "", legacy = false,
   clock = Date, serverDate = "", local = storage() } = {}) {
-  const deadline = {};
+  const deadline = {}, terms = {};
   const events = [], ids = [], payloads = [], sentTags = [], responses = [];
   const invites = { panel:{hidden:true}, status:{}, manual:{select(){}},
     share:{addEventListener(type, handler) { this[type] = handler; }}, sent:[] };
@@ -108,6 +108,7 @@ function page({ query = "", preview = false, session = storage(), broken = "", l
       if (key === "[data-invite-share]") return invites.share;
       if (key === ".vip-ticket") return ticket;
       if (key === "[data-vip-deadline]") return deadline;
+      if (key === "[data-vip-terms]") return terms;
       if (key === "[data-coupon-result-instruction]") return instruction;
       if (key === "[data-coupon-code]") return result;
       if (key === "[data-coupon-result-message]") return couponMessage;
@@ -168,7 +169,7 @@ function page({ query = "", preview = false, session = storage(), broken = "", l
   return {
     open() { dialog.open = false; button.click(); },
     quick, button, listeners, dialog,
-    deadline,
+    deadline, terms,
     coupon(result = {}, checked = !legacy || Boolean(result?.updates_result)) {
       vip.checked = checked;
       responses.push(result && { record_type: "coupon_claim", coupon_code: testCode, ...result });
@@ -350,10 +351,20 @@ assert.deepEqual(fresh.ids, [testId]);
   await first.coupon({coupon_result:"success",updates_result:"requested"});
   assert.equal(first.quick.textContent, "My coupon");
   assert.match(first.deadline.textContent,/Mar 31, 2027.*11:00/);
+  assert.match(first.terms.textContent, /Estimated from signup/);
+  const cutoff = first.deadline.textContent;
   now += 30 * 86400000 - 1;
   first.open();
   assert.equal(first.ticket.hidden,false);
+  assert.equal(first.deadline.textContent, cutoff);
+  const saved = page({clock: Clock, local});
+  saved.open();
+  assert.equal(saved.result.textContent, testCode);
+  assert.equal(saved.deadline.textContent, cutoff);
   now++;
+  saved.listeners.pageshow();
+  assert.equal(saved.ticket.hidden, true);
+  assert.equal(saved.deadline.textContent, "");
   for (const days of [30,60]) {
     now = original + days * 86400000;
     const reopened = page({clock: Clock, local});
@@ -365,6 +376,17 @@ assert.deepEqual(fresh.ids, [testId]);
     assert.equal(reopened.ids.length,0);
   }
   now = original;
+  for (const stamp of [null, "invalid", {code:testCode, issued:original + 3600000},
+    {code:"SN-11111111", issued:original}, {code:testCode, issued:Date.parse("2026-12-29T23:44:00Z")}]) {
+    const history = storage();
+    history.setItem("spartanCouponClaimed","true");
+    history.setItem("spartanCouponCode",testCode);
+    if (stamp) history.setItem("spartanWelcomeTime",typeof stamp === "string" ? stamp : JSON.stringify(stamp));
+    const historical = page({clock: Clock, local: history});
+    historical.open();
+    assert.equal(historical.deadline.textContent, "Check original date with staff");
+    assert.match(historical.terms.textContent, /original terms/);
+  }
   const prior = page(options);
   await prior.coupon({coupon_result:"duplicate"});
   assert.match(prior.deadline.textContent,/original date/);
@@ -387,6 +409,7 @@ for (const coupon_code of ["FIRST-VISIT", "", null, "SN-0000000Z", "SN-0000!0000
     if (reopen) old.open();
     assert.equal(old.ticket.hidden, true);
     assert.equal(old.result.textContent, "");
+    assert.equal(old.deadline.textContent, "");
     assert.match(old.instruction.textContent, /original terms and prior use/);
   }
 }
