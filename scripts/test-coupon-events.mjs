@@ -340,7 +340,9 @@ const reused = page();
 await reused.coupon({coupon_result:"duplicate"});
 assert.equal(reused.invites.panel.hidden,true);
 assert.equal(fresh.ticket.hidden, false);
-assert.match(fresh.instruction.textContent, /30 days from signup/);
+assert.match(fresh.instruction.textContent, /original date/);
+assert.match(fresh.deadline.textContent, /Check original date with staff/);
+assert.doesNotMatch(fresh.terms.textContent, /\d+ days/);
 assert.equal(fresh.couponMessage.textContent, "You’re signed up for Spartan VIP updates.");
 assert.equal(fresh.payloads[0].form_id, "first-visit-modal-v2");
 assert.equal(fresh.payloads[0].email_consent, "yes");
@@ -356,8 +358,14 @@ assert.deepEqual(fresh.ids, [testId]);
 
 // First confirmation only: the UI deadline never authorizes a sale or extends
 // an earlier coupon. Use exact elapsed time even when Central time changes.
-for (const code of [testCode, "100000", "999999"]) {
-  const original = Date.parse("2027-03-01T16:00:00Z");
+for (const [code, issued, days, expected] of [
+  [testCode, "2026-12-29T23:44:01Z", 30, /Jan 28, 2027.*5:44/],
+  ["100000", "2027-01-01T05:59:59Z", 30, /Jan 30, 2027.*11:59/],
+  ["100000", "2027-01-01T06:00:00Z", 10, /Jan 11, 2027.*12:00/],
+  ["999999", "2027-03-10T16:00:00Z", 10, /Mar 20, 2027.*11:00/],
+  ["999999", "2027-11-01T15:00:00Z", 10, /Nov 11, 2027.*9:00/]
+]) {
+  const original = Date.parse(issued);
   let now = original;
   class Clock extends Date { static now() { return now; } }
   const local = storage(), options = {clock: Clock, serverDate: new Date(original).toUTCString()};
@@ -369,10 +377,10 @@ for (const code of [testCode, "100000", "999999"]) {
   assert.equal(first.offerValue.textContent, issuedBenefit);
   assert.ok(!JSON.stringify(first.sentTags).includes(code));
   assert.equal(first.quick.textContent, "My coupon");
-  assert.match(first.deadline.textContent,/Mar 31, 2027.*11:00/);
-  assert.match(first.terms.textContent, /Estimated from signup/);
+  assert.match(first.deadline.textContent, expected);
+  assert.equal(first.terms.textContent, "Estimated from signup · " + days + " days");
   const cutoff = first.deadline.textContent;
-  now += 30 * 86400000 - 1;
+  now += days * 86400000 - 1;
   first.open();
   assert.equal(first.ticket.hidden,false);
   assert.equal(first.deadline.textContent, cutoff);
@@ -382,14 +390,15 @@ for (const code of [testCode, "100000", "999999"]) {
   assert.equal(saved.offerLabel.textContent, label);
   assert.equal(saved.offerValue.textContent, issuedBenefit);
   assert.equal(saved.deadline.textContent, cutoff);
+  assert.equal(saved.terms.textContent, first.terms.textContent);
   now++;
   saved.listeners.pageshow();
   assert.equal(saved.ticket.hidden, true);
   assert.equal(saved.offerLabel.textContent, "");
   assert.equal(saved.offerValue.textContent, "");
   assert.equal(saved.deadline.textContent, "");
-  for (const days of [30,60]) {
-    now = original + days * 86400000;
+  for (const elapsed of [days,60]) {
+    now = original + elapsed * 86400000;
     const reopened = page({clock: Clock, local});
     assert.equal(reopened.button.textContent, "View expired offer");
     reopened.open();

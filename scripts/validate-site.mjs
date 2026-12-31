@@ -111,9 +111,10 @@ for (const search of ["", "?utm_source=store&utm_medium=qr&utm_campaign=counter"
   const help = { textContent:"New guest" }, friend = {};
   const tags = { "vip-signup":join, "vip-updates":{}, "friend-note":friend, "join-note":help };
   const ref = "I" + "b".repeat(32);
-  let denied = false;
+  let denied = false, now = Date.now();
   vm.runInNewContext(rewardsSource, {
     URLSearchParams,
+    Date: class extends Date { static now() { return now; } },
     window: { location:{search,hash:"#invite=" + ref}, addEventListener(type, fn) { handlers[type] = fn; } },
     document: { getElementById:id => tags[id] },
     sessionStorage: { removeItem:k => session.delete(k), setItem:(k,v) => session.set(k,v) },
@@ -132,6 +133,16 @@ for (const search of ["", "?utm_source=store&utm_medium=qr&utm_campaign=counter"
     assert.equal(friend.hidden, true);
     assert.equal(session.size, 0);
     assert.ok(!JSON.stringify(tags).includes(code));
+  }
+  const cutoff = Date.parse("2027-01-01T06:00:00Z");
+  for (const [issued, days] of [[cutoff - 1, 30], [cutoff, 10]]) {
+    claim.spartanWelcomeTime = JSON.stringify({ code: claim.spartanCouponCode, issued });
+    now = issued + days * 86400000 - 1;
+    handlers.pageshow();
+    assert.equal(join.textContent, "Show saved coupon");
+    now++;
+    handlers.pageshow();
+    assert.equal(join.textContent, "View expired offer");
   }
   for (const code of ["FIRST-VISIT", 123456, "012345", "99999", "1000000", "１２３４５６", "SN-123456"]) {
     claim.spartanCouponCode = code;
@@ -409,8 +420,10 @@ assert.match(rewardsPage, /Comment TEA · Social offer/);
 assert.match(rewardsPage, /original offer in your Instagram or Facebook chat/);
 assert.match(homepage, /Coupon code <span data-coupon-code><\/span><\/p>\s*<p class="coupon-validity">Valid until <span data-vip-deadline><\/span><\/p>/);
 assert.match(homepage, /<p data-vip-terms>/);
-assert.match(homepage, /30 days from signup/);
-assert.match(rewardsPage, /30 days from signup/);
+for (const source of [homepage, menuPage, rewardsPage, pageSources.get("offer-terms.html")]) {
+  assert.match(source, /Starting January 1, 2027[^.]*10 days from signup/);
+}
+assert.match(pageSources.get("offer-terms.html"), /Earlier coupons keep their original terms/);
 assert.match(rewardsPage, /10 days from the message/);
 assert.match(rewardsPage, /A previous first-drink redemption counts\./);
 assert.match(siteStyles, /\.coupon-result \[data-coupon-result-title\]:focus\s*\{[\s\S]*?outline: none;/);

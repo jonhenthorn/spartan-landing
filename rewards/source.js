@@ -16,6 +16,8 @@
   // A fragment is never sent to the web server. Carry the invitation across
   // one same-tab signup click, never in a tracking URL or email-only signup.
   const readInvite = () => /^#invite=(I[0-9a-f]{32})$/.exec(window.location.hash || "")?.[1];
+  // Same prospective change at midnight Central as assets/site.js.
+  const tenDayStart = Date.parse("2027-01-01T06:00:00Z");
   if (window.addEventListener) {
     const join = document.getElementById("vip-signup");
     const note = document.getElementById("friend-note");
@@ -37,13 +39,13 @@
             const stamp = JSON.parse(localStorage.getItem("spartanWelcomeTime") || "null");
             expired = stamp?.code === code && Number.isSafeInteger(stamp.issued)
               && stamp.issued >= Date.parse("2026-12-29T23:44:01Z")
-              && Date.now() - stamp.issued >= 30 * 86400000;
+              && Date.now() - stamp.issued >= (stamp.issued < tenDayStart ? 30 : 10) * 86400000;
           } catch { /* Missing dates require staff review. */ }
         }
       } catch { saved = false; }
       join.textContent = !saved ? defaultLabel : expired ? "View expired offer" : individual ? "Show saved coupon" : "Check previous claim";
       if (help) help.textContent = !saved ? defaultHelp : expired
-        ? "Your 30-day welcome offer has ended. You’re still a VIP. Ask us if the date looks wrong."
+        ? "Your welcome offer has ended. You’re still a VIP. Ask us if the date looks wrong."
         : individual
         ? "This browser has a saved coupon. Show it to our team to check the original date and prior use. Opening it won’t extend the offer."
         : "It looks like you’ve claimed an offer here before. Ask our team to check it before you pay.";

@@ -238,7 +238,7 @@
       eyebrow: "Claim confirmed",
       title: "Your coupon is ready.",
       notice: "",
-      instruction: "Show staff this coupon before you pay. Valid for 30 days from signup. Staff will verify your claim."
+      instruction: "Show this coupon before you pay. Our team will check your claim and its original date."
     },
     duplicate: {
       eyebrow: "Existing claim found",
@@ -249,7 +249,7 @@
     expired: {
       eyebrow: "Spartan VIP",
       title: "Your welcome coupon has expired.",
-      notice: "The 30-day window has ended.",
+      notice: "The deadline to use this coupon has passed.",
       instruction: "You’re still a VIP. Reopening the coupon or signing up again won’t renew it. If the date looks wrong, ask us to check the original signup."
     },
     remembered: {
@@ -476,25 +476,28 @@
   // Display hint only. Neither a browser clock nor a stored claim authorizes
   // a discount. Count from the first direct confirmation, never a retry,
   // redirect, duplicate or reopen. Earlier offers keep their original terms.
-  const welcomeDuration = 30 * 86400000;
+  // Jan 1, 2027 at midnight Central. Use the original signup stamp, not
+  // the current time or the code format. Keep in sync with rewards/source.js.
+  const tenDayStart = Date.parse("2027-01-01T06:00:00Z");
   const directDates = new WeakMap();
   let activeDeadline = 0;
   let deadlineTimer;
-  const readDeadline = (code, firstConfirmation = 0) => {
-    if (!individualCode(code)) return 0;
+  const readWindow = (code, firstConfirmation = 0) => {
+    if (!individualCode(code)) return null;
     let issued = firstConfirmation;
     try {
       const saved = JSON.parse(localStorage.getItem("spartanWelcomeTime") || "null");
       if (saved?.code === code) issued = saved.issued;
     } catch { /* Still show the confirmation if storage is unavailable. */ }
     if (!Number.isSafeInteger(issued) || issued < Date.parse("2026-12-29T23:44:01Z") ||
-        issued > Date.now() + 300000) return 0;
+        issued > Date.now() + 300000) return null;
     if (firstConfirmation && issued === firstConfirmation) {
       try {
         localStorage.setItem("spartanWelcomeTime", JSON.stringify({code, issued}));
       } catch { /* Display only for this visit. */ }
     }
-    return issued + welcomeDuration;
+    const days = issued < tenDayStart ? 30 : 10;
+    return { days, deadline: issued + days * 86400000 };
   };
   const deadlineText = (timestamp) => {
     try {
@@ -521,7 +524,7 @@
     }));
   const refreshCouponLinks = () => {
     const code = savedCoupon();
-    const cutoff = readDeadline(code);
+    const cutoff = readWindow(code)?.deadline || 0;
     const expired = cutoff > 0 && cutoff <= Date.now();
     for (const {element, original, label, compact} of couponLinks) {
       const text = !code ? original : expired ? (compact ? "View offer" : "View expired offer")
@@ -597,11 +600,12 @@
     }
     if (couponSignup) couponSignup.hidden = Boolean(message);
     if (couponEmailHelp) couponEmailHelp.hidden = !message;
-    activeDeadline = readDeadline(code, confirmed);
+    const validity = readWindow(code, confirmed);
+    activeDeadline = validity?.deadline || 0;
     if (deadlineLabel) deadlineLabel.textContent = state === "review" ? "" :
       activeDeadline ? deadlineText(activeDeadline) : "Check original date with staff";
-    if (couponTerms) couponTerms.textContent = activeDeadline
-      ? "Estimated from signup · 30 days"
+    if (couponTerms) couponTerms.textContent = validity
+      ? "Estimated from signup · " + validity.days + " days"
       : "Earlier unused offers keep their original terms.";
     refreshDeadline();
   };
