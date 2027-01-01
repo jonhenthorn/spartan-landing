@@ -14,7 +14,7 @@
     <link rel="canonical" href="https://spartandrink.com/products-at-home/" />
     <link rel="icon" href="../assets/favicon.ico" sizes="any" />
     <link rel="stylesheet" href="../assets/site.css?v=20261231shop" />
-    <link rel="stylesheet" href="../assets/recipes.css?v=20261231c" />
+    <link rel="stylesheet" href="../assets/recipes.css?v=26d92d1b31bd" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Spartan Nutrition" />
@@ -142,6 +142,12 @@
               <p id="recipe-version" hidden></p>
               <div id="recipe-action"></div>
               <p id="recipe-status" role="status" tabindex="-1"></p>
+              <div id="recipe-next" hidden>
+                <h3>Ready to make it?</h3>
+                <p>Open the attached PDF and tap just the products you’re missing. For a single order, choose <strong>One-time purchase</strong> on each item.</p>
+                <a class="button button-primary" href="#shop-ingredients" data-track="product_interest_click" data-track-location="recipe_ingredients">Browse ingredients</a>
+                <a class="button button-ghost" href="#member-savings" data-track="product_interest_click" data-track-location="recipe_vip">Compare Herbalife VIP</a>
+              </div>
               <div id="recipe-guide" hidden></div>
               <p id="recipe-help">Ask our team if there’s a home recipe for this drink. Include any changes you made to your order.</p>
               <a class="button button-secondary" id="recipe-ask" href="mailto:bixbynutrition@gmail.com">Ask Spartan by email</a>
@@ -164,6 +170,10 @@
                       <span>Send me Spartan VIP updates by email, including holiday hours, specials, events, drink recipes and new menu items. I can unsubscribe at any time.</span>
                     </label>
                   </div>
+                  <label class="consent-row" hidden>
+                    <input type="checkbox" id="recipe-follow" autocomplete="off" disabled />
+                    <span><strong>Optional:</strong> I’d like a follow-up email about ingredients and Herbalife VIP. Limit one per person.</span>
+                  </label>
                   <button class="button button-primary" id="recipe-submit" type="submit">Email me this PDF</button>
                 </fieldset>
                 <p class="fine-print">For active VIPs only. Request up to 4 recipes per hour. Wait 10 minutes before requesting the same one again. <a href="/privacy.html">Privacy policy</a></p>
@@ -210,7 +220,7 @@
             </details>
             <details name="favorite" id="blended-coffee">
               <summary>Blended coffee mixes</summary>
-              <p>Find your drink below. You’ll need one coffee mix and one Formula 1 shake mix.</p>
+              <p>Match the coffee and Formula 1 flavors in your PDF. Here are a few pairings. For other flavors, see the shake and iced coffee lists above.</p>
               <p><strong>Start with <a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/high-protein-iced-coffee-house-blend-12oz-012k" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_house_blended">House Blend</a> coffee:</strong></p>
               <ul>
                 <li><strong>Caramel Creme:</strong> <a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/formula-1-shake-dulce-de-leche-750g-2674" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_dulce_creme">Dulce de Leche</a></li>
@@ -334,10 +344,17 @@
       <section class="section section-sea" id="member-savings">
         <div class="container savings-grid">
           <div>
-            <p class="eyebrow">Herbalife Wellness Rewards</p>
-            <h2>Rewards are free. VIP savings are optional.</h2>
-            <p>Start with full-size teas or shakes for home delivery. You can order without a paid membership. A free Herbalife account enrolls you in Wellness Rewards, separate from Spartan VIP.</p>
-            <p>Order regularly? Compare the annual fee with what you’d save on the products you use. Wellness Rewards VIP is an optional paid upgrade that renews automatically. Check current terms before joining.</p>
+            <p class="eyebrow">Spartan &amp; Herbalife</p>
+            <h2>Do I need VIP?</h2>
+            <p>You can order full-size products without a paid membership.</p>
+            <dl class="rewards-choices">
+              <dt>Spartan VIP · Free</dt>
+              <dd>Request recipe PDFs and get offers and updates from our Bixby store. Your Herbalife account is separate.</dd>
+              <dt>Herbalife Wellness Rewards · Free</dt>
+              <dd>Your free Herbalife account includes rewards for eligible orders and lets you reorder online.</dd>
+              <dt>Wellness Rewards VIP · Optional paid upgrade</dt>
+              <dd>This annual Herbalife membership renews automatically. Review the current fee and terms before joining.</dd>
+            </dl>
             <div class="inline-actions">
               <a class="button button-primary" href="https://get-started.herbalife.com/en-us/u/category/all-products" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="member_savings">Shop full-size products</a>
               <a
@@ -351,13 +368,12 @@
             </div>
           </div>
           <div class="savings-note">
-            <h3>What Spartan does—and doesn’t do</h3>
-            <ul>
-              <li>Spartan can answer basic product questions.</li>
-              <li>Ongoing coaching is not required.</li>
-              <li>Spartan does not collect your enrollment or payment information.</li>
-              <li>Purchases are for personal or household use, subject to the external program’s terms.</li>
-            </ul>
+            <h3>Is the upgrade worth it?</h3>
+            <p><strong>Trying one recipe?</strong> Start with the products you need. Choose “One-time purchase” if you don’t want repeat deliveries.</p>
+            <p><strong>Ordering regularly?</strong> Multiply the VIP savings on a typical order by the number of orders you expect this year. Is that more than the annual fee?</p>
+            <p>Not sure which products to compare? Tell us your drink and what you already have.</p>
+            <a class="button button-secondary" href="tel:+19189289755" data-track="product_interest_click" data-track-location="member_help">Call Spartan for help</a>
+            <p class="fine-print">Herbalife handles enrollment and payment for household orders. Spartan doesn’t need your account or payment details. No coaching required.</p>
           </div>
         </div>
       </section>
@@ -454,6 +470,6 @@
     </nav>
 
     <script src="../assets/site.js?v=20261231b" defer></script>
-    <script src="../assets/recipes.js?v=88b019adc428" defer></script>
+    <script src="../assets/recipes.js?v=8705d889a95d" defer></script>
   </body>
 </html>

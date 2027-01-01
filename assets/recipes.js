@@ -8,6 +8,7 @@
   const filters = list.querySelectorAll("[data-filter]");
   let type = "all", drinks = [], available = new Set(), matches = [], offset = 0;
   let previous, busy = false;
+  let followEnabled = false;
   const hasPDF = d => !d.historical && available.has(d.id);
   const kitChoice = d => d.aliases.includes("Mega Tea Kit");
   const kitExtra = d => d.aliases.includes("Kit add-in");
@@ -112,16 +113,25 @@
     guide.hidden = !guide.childNodes.length;
   }
 
+  function teamHelp(d, shopping) {
+    const item = d.name + " (" + d.type + ")";
+    const body = shopping
+      ? "Hi Spartan! Which products do I still need for " + item + "?\nI already have: "
+      : "Hi Spartan! Can you help me make " + item + " at home?" +
+        (isExtra(d) ? "\nI’d like to use it with: " : "\nFlavor or changes to my order: ");
+    get("ask").href = "mailto:bixbynutrition@gmail.com?subject=" +
+      encodeURIComponent((shopping ? "Ingredient help: " : "Recipe inquiry: ") + item) +
+      "&body=" + encodeURIComponent(body);
+  }
+
   function openDrink(d,button) {
     previous = button;
     get("type").textContent = [category(d), d.historical ? "From a past menu" : "", hasPDF(d) ? "VIP PDF" : "Ask Spartan"].filter(Boolean).join(" · ");
     get("title").textContent = d.name;
     status.textContent = "";
     get("action").replaceChildren();
-    get("ask").href = "mailto:bixbynutrition@gmail.com?subject=" +
-      encodeURIComponent("Recipe inquiry: " + d.name + " (" + d.type + ")") +
-      "&body=" + encodeURIComponent("Hi Spartan! Can you help me make " + d.name + " (" + d.type + ") at home?" +
-        (isExtra(d) ? "\nI’d like to use it with: " : "\nFlavor or changes to my order: "));
+    get("next").hidden = true;
+    teamHelp(d, false);
     if (hasPDF(d)) setupPDF(d);
     else describe(d);
     list.hidden = true;
@@ -137,8 +147,14 @@
     const form = get("form"), fields = form.querySelector("fieldset");
     const email = get("email"), name = get("name"), consent = get("consent");
     const join = get("join"), signup = get("signup");
+    const follow = get("follow");
+    follow.closest("label").hidden = follow.disabled = !followEnabled;
+    function resetChoices() {
+      consent.checked = follow.checked = false;
+    }
+    resetChoices();
     function mode(newMember) {
-      consent.checked = false;
+      resetChoices();
       signup.hidden = name.disabled = consent.disabled = !newMember;
       get("mode").textContent = newMember ? "Join Spartan VIP for free" : "Already a Spartan VIP?";
       join.textContent = newMember ? "Already a VIP? Use my email" : "New here? Join free";
@@ -147,7 +163,7 @@
       status.textContent = "";
     }
     join.addEventListener("click", () => mode(signup.hidden));
-    email.addEventListener("input", () => { consent.checked = false; email.setCustomValidity(""); });
+    email.addEventListener("input", () => { resetChoices(); email.setCustomValidity(""); });
     name.addEventListener("input", () => name.setCustomValidity(""));
     form.addEventListener("submit", async event => {
       event.preventDefault();
@@ -161,6 +177,8 @@
         name.setCustomValidity("Enter your first name and check the email box to join.");
         return form.reportValidity();
       }
+      const request = {id:d.id, email:address};
+      if (followEnabled && !follow.disabled && follow.checked) request.follow = "home-v1";
       busy = fields.disabled = get("back").disabled = true;
       status.textContent = joining ? "Checking your signup…" : "Requesting your recipe…";
       try {
@@ -181,14 +199,17 @@
           mode(false);
           status.textContent = "Requesting your recipe…";
         }
-        const reply = await api("/_recipes/request", {id:d.id,email:address});
+        const reply = await api("/_recipes/request", request);
         if (reply?.ok !== true) throw new Error("Unconfirmed");
         form.remove();
         status.textContent = "Request received. If this address has an active Spartan VIP subscription, look for your recipe in your inbox or spam folder.";
+        get("next").hidden = false;
+        get("help").textContent = "Not sure what to buy? Tell us what you already have and we’ll help you fill in the gaps.";
+        teamHelp(d, true);
       } catch {
         status.textContent = "We couldn’t confirm your request. Check your inbox first, or ask us by email below.";
       } finally {
-        consent.checked = false;
+        resetChoices();
         busy = fields.disabled = get("back").disabled = false;
         status.focus();
       }
@@ -197,14 +218,14 @@
 
   get("back").addEventListener("click", () => {
     if (busy) return;
+    get("next").hidden = true;
     get("action").replaceChildren();
     detail.hidden = true;
     list.hidden = false;
     previous.focus();
   });
   window.addEventListener("pageshow", () => {
-    const consent = get("consent");
-    if (consent) consent.checked = false;
+    for (const input of [get("consent"), get("follow")]) if (input) input.checked = false;
   });
   search.addEventListener("input", filter);
   more.addEventListener("click", append);
@@ -225,6 +246,7 @@
     if (!production) return;
     const manifest = await api("/_recipes/available");
     if (!Array.isArray(manifest?.ids)) return;
+    followEnabled = manifest.follow === "home-v1";
     const ids = new Set(manifest.ids);
     available = new Set(drinks.filter(d => !d.historical && ids.has(d.id)).map(d => d.id));
     if (!available.size) return;

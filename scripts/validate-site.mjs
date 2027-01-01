@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
@@ -296,11 +297,30 @@ assert.ok(recipeTemplate);
 assert.doesNotMatch(productsPage.replace(recipeTemplate, ""), /<form\b/i);
 assert.deepEqual(recipeTemplate.match(/<form\b[^>]*>/gi), ['<form id="recipe-form" method="post" action="/_recipes/request">']);
 assert.match(recipeTemplate, /type="checkbox" id="recipe-consent"[^>]*required disabled/);
+assert.match(recipeTemplate, /<label class="consent-row" hidden>\s*<input type="checkbox" id="recipe-follow" autocomplete="off" disabled \/>/);
+assert.match(recipeTemplate, /Optional:<\/strong> I’d like a follow-up email about ingredients and Herbalife VIP\. Limit one per person\./);
 assert.doesNotMatch(recipeTemplate, /\bchecked\b|type="tel"|coupon_claim|action="https?:/i);
 assert.ok(recipeTemplate.includes(homepage.match(/<label for="email-consent">\s*([^<]+?)\s*<\/label>/)[1]));
 const finderScript = await read("assets/recipes.js");
 new Function(finderScript);
+for (const file of ["assets/recipes.css", "assets/recipes.js"]) {
+  const digest = createHash("sha256").update(await read(file)).digest("hex").slice(0, 12);
+  assert.ok(productsPage.includes(`"../${file}?v=${digest}"`), `Update ${file} cache key to ${digest}`);
+}
+const recipeNext = productsPage.match(/<div id="recipe-next" hidden>([\s\S]*?)<\/div>/)?.[1];
+assert.match(recipeNext, /One-time purchase/);
+assert.deepEqual([...recipeNext.matchAll(/href="([^"]+)" data-track="product_interest_click" data-track-location="([^"]+)"/g)].map(m=>m.slice(1)), [
+  ["#shop-ingredients", "recipe_ingredients"], ["#member-savings", "recipe_vip"]
+]);
+assert.doesNotMatch(recipeNext, /home_delivery_click|member_savings_click|mailto:/);
+assert.doesNotMatch(productsPage.match(/<a [^>]*id="recipe-ask"[^>]*>/)?.[0], /data-track/);
+const membership = productsPage.match(/<section [^>]*id="member-savings">([\s\S]*?)<\/section>/)?.[1];
+for (const text of ["Spartan VIP · Free", "Herbalife Wellness Rewards · Free", "Optional paid upgrade", "renews automatically", "annual fee", "member_savings_click"]) {
+  assert.ok(membership.includes(text), "Membership comparison needs " + text);
+}
 assert.match(finderScript, /if \(!production\) return;/);
+assert.ok(finderScript.includes('followEnabled = manifest.follow === "home-v1"'));
+assert.ok(finderScript.includes('if (followEnabled && !follow.disabled && follow.checked) request.follow = "home-v1"'));
 assert.doesNotMatch(finderScript, /localStorage|sessionStorage|coupon_claim|fbq\(|console\.|gtag\(/);
 const recipeNames = JSON.parse(await read("assets/recipe-names.json"));
 for (const type of ["food","add-in","workout"]) assert.ok(productsPage.includes('data-filter="'+type+'"'));

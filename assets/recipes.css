@@ -43,6 +43,14 @@
 #recipe-form button:disabled { cursor: wait; opacity: .7; }
 #recipe-status:not(:empty) { color: var(--ink); font-weight: 750; background: var(--sea); padding: .8rem; border-radius: .8rem; }
 #recipe-status:empty { display: none; }
+#recipe-next { margin-bottom: 1rem; border-bottom: 1px solid var(--line); }
+#recipe-next h3 { margin: 0 0 .5rem; font: bold 1.45rem/1.2 Georgia, serif; }
+#recipe-next .button-primary { margin-bottom: .65rem; }
+.rewards-choices { margin: 1.25rem 0; }
+.rewards-choices dt { font-weight: 800; color: var(--teal-dark); line-height: 1.35; }
+.rewards-choices dd { margin: .25rem 0 1rem; }
+.savings-note .fine-print { margin-bottom: 0; }
+#member-savings .button { line-height: 1.25; }
 #recipe-guide:not([hidden]) { padding: .85rem; margin: .75rem 0; background: var(--sea); border-radius: .8rem; line-height: 1.4; }
 #recipe-guide a { text-decoration: underline; font-weight: 750; color: var(--teal-dark); }
 #recipe-version { font-size: .96rem; }
