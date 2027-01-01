@@ -65,7 +65,32 @@
     </script>
 
     <script>
-      if (["spartandrink.com", "www.spartandrink.com"].includes(window.location.hostname)) {
+      // The DM button puts its reply after #. Keep only a published recipe
+      // code and a known channel, before any analytics script can see the URL.
+      function cleanRecipeReply(event) {
+        if (event?.type === "hashchange" && /#recipe(?:=|%3d)/i.test(event.newURL)) event.stopImmediatePropagation();
+        if (!location.hash || /^#(find-your-drink|member-savings|shop-ingredients|ask-spartan|main-content)$/.test(location.hash)) return true;
+        const query = new URLSearchParams(location.search);
+        const recipes = query.getAll("recipe");
+        if (!recipes.includes("choose") && !/^#recipe(?:=|%3d)/i.test(location.hash)) return true;
+        event?.stopImmediatePropagation();
+        const match = /^#recipe(?:=|%3d)r(1[0-9]{2})$/i.exec(location.hash);
+        const valid = recipes.length === 1 && recipes[0] === "choose" &&
+          match && Number(match[1]) >= 101 && Number(match[1]) <= 194;
+        const via = query.getAll("via");
+        const channel = via.length === 1 && ["ig", "fb"].includes(via[0]) ? "&via=" + via[0] : "";
+        try {
+          history.replaceState(null, "", "?recipe=" + (valid ? "R" + match[1] : "choose") + channel + "#find-your-drink");
+          // Another DM link may change only the fragment of an open finder.
+          if (event && valid) location.reload();
+          return true;
+        } catch {
+          return false;
+        }
+      }
+      window.addEventListener("popstate", cleanRecipeReply, true);
+      window.addEventListener("hashchange", cleanRecipeReply, true);
+      if (cleanRecipeReply() && ["spartandrink.com", "www.spartandrink.com"].includes(window.location.hostname)) {
         window.dataLayer = window.dataLayer || [];
         window.gtag = function () { window.dataLayer.push(arguments); };
         window.gtag("js", new Date());
