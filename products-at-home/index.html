@@ -7,13 +7,14 @@
     <title>Tea &amp; Shake Products for Home Delivery | Spartan Nutrition</title>
     <meta
       name="description"
-      content="Find the ingredients for your favorite Spartan shake, tea or coffee. Shop full-size products for home delivery through Herbalife or visit us in Bixby, OK."
+      content="Find a Spartan shake, tea or coffee by name and ask for the recipe. Shop full-size products for home delivery through Herbalife or visit us in Bixby, OK."
     />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="theme-color" content="#18302a" />
     <link rel="canonical" href="https://spartandrink.com/products-at-home/" />
     <link rel="icon" href="../assets/favicon.ico" sizes="any" />
     <link rel="stylesheet" href="../assets/site.css?v=20261231shop" />
+    <link rel="stylesheet" href="../assets/recipes.css?v=20261231a" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Spartan Nutrition" />
@@ -110,45 +111,123 @@
           <div class="page-hero-copy" data-track-view="home_products_view">
             <p class="eyebrow">Spartan at Home</p>
             <h1>Make your favorite drink at home.</h1>
-            <p>Tap a drink, then an ingredient to see it in our Herbalife shop.</p>
-            <p class="pickup-note"><strong>Just ordering once?</strong> Choose “One-time purchase” on each product page. “Subscribe &amp; Earn” may already be selected.</p>
+            <p id="recipe-intro">Find your drink by name and ask us for the recipe. You don’t need to know what went into it.</p>
+            <p class="pickup-note"><a href="#shop-ingredients">Already have a recipe? Shop ingredients</a></p>
           </div>
-          <div class="drink-finder">
-            <h2>Which drink did you try?</h2>
+          <div class="drink-finder" id="recipe-finder">
+            <div id="recipe-list" hidden>
+              <h2>Which drink did you try?</h2>
+              <label class="field" for="recipe-search">
+                <span>Search by drink name</span>
+                <input id="recipe-search" type="search" placeholder="Try Sandy Beach" autocomplete="off" maxlength="90" />
+              </label>
+              <div class="recipe-filters" role="group" aria-label="Drink type">
+                <button type="button" data-filter="all" aria-pressed="true">All</button>
+                <button type="button" data-filter="tea" aria-pressed="false">Teas</button>
+                <button type="button" data-filter="shake" aria-pressed="false">Shakes</button>
+                <button type="button" data-filter="coffee" aria-pressed="false">Coffee</button>
+                <button type="button" data-filter="pdf" aria-pressed="false" hidden>VIP PDFs</button>
+              </div>
+              <p id="recipe-count" role="status"></p>
+              <ul id="recipe-results"></ul>
+              <button type="button" class="recipe-link" id="recipe-more">Show more drinks</button>
+            </div>
+            <div id="recipe-detail" hidden>
+              <button type="button" class="recipe-link" id="recipe-back">← Back to drinks</button>
+              <p id="recipe-type"></p>
+              <h2 id="recipe-title" tabindex="-1"></h2>
+              <div id="recipe-action"></div>
+              <p id="recipe-status" role="status" tabindex="-1"></p>
+              <p id="recipe-help">Ask our team if there’s a home recipe for this drink. Include any changes you made to your order.</p>
+              <a class="button button-secondary" id="recipe-ask" href="mailto:bixbynutrition@gmail.com">Ask Spartan by email</a>
+            </div>
+            <template id="recipe-template">
+              <form id="recipe-form" method="post" action="/_recipes/request">
+                <p>Get this PDF by email with free Spartan VIP. No purchase or paid membership needed.</p>
+                <fieldset>
+                  <legend id="recipe-mode">Already a Spartan VIP?</legend>
+                  <button type="button" id="recipe-join" class="recipe-link" aria-expanded="false" aria-controls="recipe-signup">New here? Join free</button>
+                  <label class="field" for="recipe-email">Email address
+                    <input type="email" id="recipe-email" autocomplete="email" required maxlength="254" />
+                  </label>
+                  <div id="recipe-signup" hidden>
+                    <label class="field" for="recipe-name">First name
+                      <input id="recipe-name" autocomplete="given-name" maxlength="150" required disabled />
+                    </label>
+                    <label class="consent-row">
+                      <input type="checkbox" id="recipe-consent" autocomplete="off" value="yes" required disabled />
+                      <span>Send me Spartan VIP updates by email, including holiday hours, specials, events, drink recipes and new menu items. I can unsubscribe at any time.</span>
+                    </label>
+                  </div>
+                  <button class="button button-primary" id="recipe-submit" type="submit">Email me this PDF</button>
+                </fieldset>
+                <p class="fine-print">For active VIPs only. Request up to 4 recipes per hour. Wait 10 minutes before requesting the same one again. <a href="/privacy.html">Privacy policy</a></p>
+              </form>
+            </template>
+            <p id="ask-spartan"><strong>Can’t find your drink?</strong> Message the name or describe it on <a href="https://www.instagram.com/bixbyspartannutrition/" rel="me noreferrer">Instagram</a> or <a href="https://www.facebook.com/bixbyspartannutrition/" rel="me noreferrer">Facebook</a>, or <a href="tel:+19189289755" data-track="product_interest_click" data-track-location="home_help">call Spartan</a>.</p>
+          </div>
+          <div class="drink-finder" id="shop-ingredients">
+            <h2>Shop ingredients</h2>
+            <p>Have your recipe? Choose a category and tap the product on your list to open our Herbalife shop.</p>
+            <p class="pickup-note"><strong>Just ordering once?</strong> Choose “One-time purchase” on each product page. “Subscribe &amp; Earn” may already be selected.</p>
             <details name="favorite" id="wedding-cake">
-              <summary>Wedding Cake shake</summary>
+              <summary>Shake mixes &amp; flavoring</summary>
               <ul>
+                <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/formula-1-shake-banana-caramel-750g-2628" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_banana_caramel">Formula 1 shake mix · Banana Caramel</a></li>
+                <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/formula-1-shake-cookies-n-cream-750g-3110" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_cookies">Formula 1 shake mix · Cookies ’n Cream</a></li>
+                <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/formula-1-shake-dulce-de-leche-750g-2674" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_dulce_shake">Formula 1 shake mix · Dulce de Leche</a></li>
+                <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/formula-1-shake-dutch-chocolate-780g-3107" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_dutch_shake">Formula 1 shake mix · Dutch Chocolate</a></li>
                 <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/formula-1-shake-french-vanilla-750g-3106" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_french">Formula 1 shake mix · French Vanilla</a></li>
+                <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/formula-1-shake-mint-chocolate-780g-3138" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_mint">Formula 1 shake mix · Mint Chocolate</a></li>
+                <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/formula-1-shake-orange-cream-750g-1164" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_orange">Formula 1 shake mix · Orange Cream</a></li>
+                <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/formula-1-shake-pina-colada-750g-3141" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_pina">Formula 1 shake mix · Piña Colada</a></li>
+                <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/formula-1-shake-pralines-and-cream-750g-0191" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_pralines">Formula 1 shake mix · Pralines &amp; Cream</a></li>
+                <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/formula-1-shake-pumpkin-spice-750g-1130" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_pumpkin">Formula 1 shake mix · Pumpkin Spice</a></li>
+                <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/formula-1-shake-wild-berry-750g-3108" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_wildberry">Formula 1 shake mix · Wild Berry</a></li>
+                <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/protein-drink-mix-chocolate-638g-1123" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_choc_pdm">Protein Drink Mix · Chocolate</a></li>
                 <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/protein-drink-mix-vanilla-616g-1122" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_pdm">Protein Drink Mix · Vanilla</a></li>
                 <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/beverage-enhancers-creamy-flavoring-mix-white-chocolate-2lb-522k" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_white">Creamy Flavoring Mix · White Chocolate</a></li>
               </ul>
-              <p>Blend the two vanilla mixes with water as directed on the labels. Blend in the white chocolate flavoring and ice until smooth.</p>
-              <p>Had the peanut butter version? Add your own peanut butter for that twist.</p>
               <a class="button button-primary" href="https://get-started.herbalife.com/en-us/u/category/all-products" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="home_wedding_cake">Shop shake ingredients</a>
             </details>
             <details name="favorite" id="iced-coffee">
-              <summary>Protein Iced Coffee</summary>
+              <summary>Iced coffee mixes</summary>
               <p>Choose <strong>one</strong> High Protein Iced Coffee flavor:</p>
               <div class="ingredient-options">
                 <a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/high-protein-iced-coffee-mocha-12oz-011k" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_mocha_iced">Mocha</a>
                 <a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/high-protein-iced-coffee-house-blend-12oz-012k" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_house">House Blend</a>
                 <a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/high-protein-iced-coffee-caramel-macchiato-12oz-216k" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_caramel">Caramel Macchiato</a>
               </div>
-              <p>Start with cold water, add the mix according to the label, shake well and pour over ice.</p>
               <a class="button button-primary" href="https://get-started.herbalife.com/en-us/u/category/all-products" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="home_iced_coffee">Shop iced coffee</a>
             </details>
             <details name="favorite" id="blended-coffee">
-              <summary>Blended Protein Coffee</summary>
-              <p>Both <strong>blended coffees</strong> start with <a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/high-protein-iced-coffee-mocha-12oz-011k" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_mocha_blended">High Protein Iced Coffee · Mocha</a>. Choose the Formula 1 shake mix for your drink:</p>
+              <summary>Blended coffee mixes</summary>
+              <p>Find your drink below. You’ll need one coffee mix and one Formula 1 shake mix.</p>
+              <p><strong>Start with <a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/high-protein-iced-coffee-house-blend-12oz-012k" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_house_blended">House Blend</a> coffee:</strong></p>
+              <ul>
+                <li><strong>Caramel Creme:</strong> <a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/formula-1-shake-dulce-de-leche-750g-2674" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_dulce_creme">Dulce de Leche</a></li>
+                <li><strong>Pumpkin Spice Latte:</strong> <a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/formula-1-shake-pumpkin-spice-750g-1130" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_pumpkin_latte">Pumpkin Spice</a></li>
+              </ul>
+              <p><strong>Start with <a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/high-protein-iced-coffee-mocha-12oz-011k" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_mocha_blended">Mocha</a> coffee:</strong></p>
               <ul>
                 <li><strong>Cafe Mocha Madness:</strong> <a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/formula-1-shake-dutch-chocolate-780g-3107" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_dutch">Dutch Chocolate</a></li>
                 <li><strong>Caramel Mocha:</strong> <a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/formula-1-shake-dulce-de-leche-750g-2674" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_dulce">Dulce de Leche</a></li>
               </ul>
-              <p>Check the package directions, then blend with ice. If you ordered a Caramel Mocha <em>shake</em>, ask us first. It’s a different drink.</p>
+              <p>Had a Caramel Mocha <em>shake</em>? Ask us before ordering. It’s a different drink.</p>
               <a class="button button-primary" href="https://get-started.herbalife.com/en-us/u/category/all-products" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="home_blended_coffee">Shop coffee &amp; shake mixes</a>
             </details>
             <details name="favorite" id="tea">
-              <summary>To-Go Tea or Energy Tea</summary>
+              <summary>Plain tea packets &amp; canisters</summary>
+              <p><strong>Plain tea at home:</strong> Choose a canister by flavor. For Plain Ginger Tea, choose Sweet Ginger.</p>
+              <div class="ingredient-options">
+                <a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/herbal-tea-concentrate-chai-flavor-3-6oz-0761" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_chai_canister">Chai</a>
+                <a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/herbal-tea-concentrate-cinnamon-3-6oz-0195" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_cinnamon">Cinnamon</a>
+                <a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/herbal-tea-concentrate-lemon-3-6oz-0188" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_lemon_canister">Lemon</a>
+                <a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/herbal-tea-concentrate-original-3-6oz-0106" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_original">Original</a>
+                <a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/herbal-tea-concentrate-peach-3-6oz-0190" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_peach_canister">Peach</a>
+                <a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/herbal-tea-concentrate-raspberry-3-6oz-0189" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_raspberry_canister">Raspberry</a>
+                <a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/herbal-tea-concentrate-sweet-ginger-3-6-oz-2121" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_ginger_canister">Sweet Ginger</a>
+              </div>
               <p><strong>To-Go Tea packet:</strong> Match the Herbal Tea Concentrate flavor on your packet. These links are for boxes of 30. Mix with water as directed on the label.</p>
               <div class="ingredient-options">
                 <a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/herbal-tea-concentrate-chai-flavor-30-packets-319k" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_chai">Chai</a>
@@ -160,7 +239,6 @@
               <p><strong>Energy Tea from the menu?</strong> A packet alone won’t match a custom tea. <a href="#ask-spartan">Ask us about your flavor</a> or pick up a <a href="/#mega-tea-kits" data-track="mega_tea_kits_view_click" data-track-location="products_hero">single-serving Mega Tea Kit</a> in Bixby.</p>
               <a class="button button-primary" href="https://get-started.herbalife.com/en-us/u/category/all-products" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="home_tea">Shop tea products</a>
             </details>
-            <p id="ask-spartan"><strong>Don’t see yours?</strong> Send us the name, flavor and extras on <a href="https://www.instagram.com/bixbyspartannutrition/" rel="me noreferrer">Instagram</a> or <a href="https://www.facebook.com/bixbyspartannutrition/" rel="me noreferrer">Facebook</a>, or <a href="tel:+19189289755" data-track="product_interest_click" data-track-location="home_help">call Spartan</a>. We’ll check before you order.</p>
           </div>
           <div class="page-hero-copy home-options">
             <p class="pickup-note" id="first-taste"><strong>Haven’t tried one yet?</strong> <a href="/menu/" data-track="menu_click" data-track-location="products_hero">Pick a drink</a> to try in Bixby and see <a href="/rewards/">Spartan’s in-store rewards</a>.</p>
@@ -312,5 +390,6 @@
     </nav>
 
     <script src="../assets/site.js?v=20261231b" defer></script>
+    <script src="../assets/recipes.js?v=20261231a" defer></script>
   </body>
 </html>

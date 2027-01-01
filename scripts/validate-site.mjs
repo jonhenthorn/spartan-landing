@@ -268,7 +268,7 @@ for (const location of ["menu_tea_home", "menu_shake_home"]) {
 for (const [id, words] of Object.entries({
   "wedding-cake": ["French Vanilla", "Protein Drink Mix", "White Chocolate"],
   "iced-coffee": ["House Blend", "Mocha", "Caramel Macchiato"],
-  "blended-coffee": ["Cafe Mocha Madness", "Dutch Chocolate", "Caramel Mocha", "Dulce de Leche", "different drink"],
+  "blended-coffee": ["Cafe Mocha Madness", "Dutch Chocolate", "Caramel Mocha", "Dulce de Leche", "different drink", "House Blend", "Caramel Creme", "Pumpkin Spice Latte"],
   tea: ["Herbal Tea Concentrate", "custom tea", "#ask-spartan"]
 })) {
   const card = productsPage.split('<details name="favorite" id="' + id + '">')[1]?.split("</details>")[0];
@@ -277,8 +277,11 @@ for (const [id, words] of Object.entries({
 }
 assert.ok(productsPage.includes('id="first-taste"'));
 const ingredients = [...productsPage.matchAll(/<a class="ingredient" href="([^"]+)"([^>]+)>([^<]+)<\/a>/g)];
-assert.equal(ingredients.length, 14, "Include all drink-to-product links, including both uses of Mocha");
-assert.equal(new Set(ingredients.map(([, url]) => url)).size, 13);
+assert.equal(ingredients.length, 35, "29 products plus six repeat links across drink types");
+assert.match(productsPage, /data-filter="pdf" aria-pressed="false" hidden/);
+assert.equal(new Set(ingredients.map(([, url]) => url)).size, 29);
+assert.ok(ingredients.some(([,url,attrs]) => url.endsWith("-2121") && attrs.includes('guide_ginger_canister')));
+assert.ok(ingredients.some(([,url,attrs]) => url.endsWith("-240k") && attrs.includes('guide_ginger"')));
 for (const [, url, attrs] of ingredients) {
   assert.match(url, /^https:\/\/get-started\.herbalife\.com\/en-us\/u\/products\/[a-z0-9-]+$/);
   assert.match(attrs, /target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_[a-z_]+"/);
@@ -287,7 +290,29 @@ assert.ok(productsPage.indexOf("One-time purchase") > 0 && productsPage.indexOf(
 assert.match(productsPage, /Subscribe &amp; Earn/);
 assert.ok(productsPage.includes('href="/rewards/"'));
 assert.ok(productsPage.includes('href="tel:+19189289755"'));
-assert.doesNotMatch(productsPage, /<form\b/i);
+// No live forms on this page unless the server explicitly enables a recipe.
+const recipeTemplate = productsPage.match(/<template id="recipe-template">([\s\S]*?)<\/template>/)?.[0];
+assert.ok(recipeTemplate);
+assert.doesNotMatch(productsPage.replace(recipeTemplate, ""), /<form\b/i);
+assert.deepEqual(recipeTemplate.match(/<form\b[^>]*>/gi), ['<form id="recipe-form" method="post" action="/_recipes/request">']);
+assert.match(recipeTemplate, /type="checkbox" id="recipe-consent"[^>]*required disabled/);
+assert.doesNotMatch(recipeTemplate, /\bchecked\b|type="tel"|coupon_claim|action="https?:/i);
+assert.ok(recipeTemplate.includes(homepage.match(/<label for="email-consent">\s*([^<]+?)\s*<\/label>/)[1]));
+const finderScript = await read("assets/recipes.js");
+new Function(finderScript);
+assert.match(finderScript, /if \(!production\) return;/);
+assert.doesNotMatch(finderScript, /localStorage|sessionStorage|coupon_claim|fbq\(|console\.|gtag\(/);
+const recipeNames = JSON.parse(await read("assets/recipe-names.json"));
+assert.ok(recipeNames.filter(d=>d.historical).length >= 103);
+assert.ok(recipeNames.filter(d=>!d.historical && d.type!=="Tea packet").length >= 137);
+assert.equal(recipeNames.filter(d=>d.type==="Tea packet").length,5);
+assert.ok(recipeNames.find(d=>d.id==="tea-plain-ginger-tea").aliases.includes("Sweet Ginger"));
+assert.equal(new Set(recipeNames.map(d=>d.id)).size, recipeNames.length);
+for (const d of recipeNames) {
+  assert.deepEqual(Object.keys(d).sort(), ["aliases", "group", "historical", "id", "name", "type"]);
+  assert.match(d.id,/^[a-z0-9-]+$/);
+  assert.ok(Array.isArray(d.aliases) && typeof d.historical === "boolean");
+}
 assert.match(productsPage, /name="description"\s+content="[^"]*home delivery[^"]*Herbalife[^"]*Bixby/);
 for (const page of [menuPage, productsPage]) {
   assert.match(page, /href="\/#mega-tea-kits" data-track="mega_tea_kits_view_click"/);

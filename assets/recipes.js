@@ -1,0 +1,193 @@
+(() => {
+  "use strict";
+  const get = id => document.getElementById("recipe-" + id);
+  const production = ["https://spartandrink.com", "https://www.spartandrink.com"].includes(location.origin);
+  const list = get("list"), results = get("results"), detail = get("detail");
+  const search = get("search"), more = get("more"), status = get("status");
+  const normalize = s => s.normalize("NFD").toLowerCase().replaceAll("&", "and").replace(/[^a-z0-9]/g, "");
+  const filters = list.querySelectorAll("[data-filter]");
+  let type = "all", drinks = [], available = new Set(), matches = [], offset = 0;
+  let previous, busy = false;
+  const hasPDF = d => !d.historical && available.has(d.id);
+
+  async function api(path, body) {
+    if (!production) throw new Error("Preview");
+    const response = await fetch(path, {
+      method: body ? "POST" : "GET",
+      headers: body ? {"Content-Type":"application/json"} : {},
+      body: body ? JSON.stringify(body) : undefined,
+      signal: AbortSignal.timeout(body ? 30000 : 4500),
+      credentials: "omit", cache: "no-store", redirect: "error", referrerPolicy: "origin"
+    });
+    if (response.status !== (path === "/_recipes/request" ? 202 : 200)) throw new Error("Unavailable");
+    return response.json();
+  }
+
+  function append() {
+    const start = offset;
+    for (const d of matches.slice(start, start + 12)) {
+      const row = document.createElement("li"), button = document.createElement("button");
+      const label = document.createElement("small");
+      button.type = "button";
+      button.dataset.drink = d.id;
+      button.textContent = d.name;
+      label.textContent = [d.group === "Plain" && d.type === "Tea" ? "Tea canister" : d.type, d.historical ? "Past menu" : "", hasPDF(d) ? "VIP PDF" : ""].filter(Boolean).join(" · ");
+      button.append(label);
+      button.addEventListener("click", () => openDrink(d,button));
+      row.append(button);
+      results.append(row);
+      offset++;
+    }
+    more.hidden = offset >= matches.length;
+    if (start) results.children[start].firstChild.focus();
+  }
+
+  function filter() {
+    const q = normalize(search.value);
+    matches = drinks.filter(d =>
+      (type === "all" || (type === "pdf" ? hasPDF(d) : d.type.toLowerCase().includes(type))) &&
+      (!q || [d.name, d.group, d.type, d.name + d.type, ...d.aliases].some(s => normalize(s).includes(q))));
+    results.replaceChildren();
+    offset = 0;
+    append();
+    results.scrollTop = 0;
+    get("count").textContent = matches.length
+      ? matches.length + (matches.length === 1 ? " match" : " matches") + " · Select a name"
+      : "No matches. Try another name or ask us below.";
+  }
+
+  function openDrink(d,button) {
+    previous = button;
+    get("type").textContent = [d.type, d.historical ? "From a past menu" : "", d.aliases[0] ? "Also called " + d.aliases[0] : ""].filter(Boolean).join(" · ");
+    get("title").textContent = d.name;
+    status.textContent = "";
+    get("action").replaceChildren();
+    get("ask").href = "mailto:bixbynutrition@gmail.com?subject=" +
+      encodeURIComponent("Recipe inquiry: " + d.name + " (" + d.type + ")") +
+      "&body=" + encodeURIComponent("Hi Spartan! Is there a home recipe for " + d.name + " (" + d.type + ")?");
+    get("help").textContent = "Ask if there’s a home recipe for this drink. Tell us about any extras you added.";
+    if (d.id === "tea-plain-ginger-tea") get("help").textContent = "For plain Ginger, look for Sweet Ginger Herbal Tea Concentrate. Have a sealed packet? Choose Sweet Ginger To-Go.";
+    if (d.type === "Tea packet") get("help").textContent = "This is the sealed to-go packet. Ask us if you had a prepared tea instead.";
+    if (hasPDF(d)) setupPDF(d);
+    list.hidden = true;
+    detail.hidden = false;
+    get("title").focus({preventScroll:true});
+    detail.scrollIntoView({block:"nearest", behavior:"instant"});
+  }
+
+  function setupPDF(d) {
+    get("help").textContent = "Made it your own? Ask about any extras or changes.";
+    if (d.type === "Tea" && d.group === "Plain") get("help").textContent = "This PDF uses a canister of Herbal Tea Concentrate. If you have a sealed packet, search for the To-Go version instead.";
+    if (d.type === "Tea packet") get("help").textContent = "This PDF is for the sealed packet. If you had a custom Energy Tea, ask us about that drink instead.";
+    get("action").append(get("template").content.cloneNode(true));
+    const form = get("form"), fields = form.querySelector("fieldset");
+    const email = get("email"), name = get("name"), consent = get("consent");
+    const join = get("join"), signup = get("signup");
+    function mode(newMember) {
+      consent.checked = false;
+      signup.hidden = name.disabled = consent.disabled = !newMember;
+      get("mode").textContent = newMember ? "Join Spartan VIP for free" : "Already a Spartan VIP?";
+      join.textContent = newMember ? "Already a VIP? Use my email" : "New here? Join free";
+      join.setAttribute("aria-expanded", String(newMember));
+      get("submit").textContent = newMember ? "Join & request PDF" : "Email me this PDF";
+      status.textContent = "";
+    }
+    join.addEventListener("click", () => mode(signup.hidden));
+    email.addEventListener("input", () => { consent.checked = false; email.setCustomValidity(""); });
+    name.addEventListener("input", () => name.setCustomValidity(""));
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!production || busy || !form.reportValidity()) return;
+      const address = email.value.trim().toLowerCase(), joining = !signup.hidden;
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) {
+        email.setCustomValidity("Check your email address, including the ending.");
+        return email.reportValidity();
+      }
+      if (joining && (!name.value.trim() || !consent.checked || consent.disabled)) {
+        name.setCustomValidity("Enter your first name and check the email box to join.");
+        return form.reportValidity();
+      }
+      busy = fields.disabled = get("back").disabled = true;
+      status.textContent = joining ? "Checking your signup…" : "Requesting your recipe…";
+      try {
+        if (joining) {
+          const id = crypto.randomUUID();
+          const reply = await api("/api/forms", {
+            record_type:"email_signup", submission_id:id, form_id:"homepage-updates-v2",
+            source_page:"products-at-home", name:name.value.trim(), email:address, email_consent:"yes"
+          });
+          if (reply?.ok !== true || reply.filtered !== false || reply.record_type !== "email_signup" ||
+              reply.handler_version !== "spartan-forms-v3.2-2026-08-15" ||
+              reply.worker_form_contract_version !== "spartan-worker-form-v1-2026-08-15" ||
+              reply.submission_id !== id || reply.coupon_result !== "" || reply.coupon_code !== "" ||
+              !["requested","duplicate"].includes(reply.updates_result)) {
+            status.textContent = "We couldn’t confirm your VIP signup. Check your inbox or ask us for help.";
+            return;
+          }
+          mode(false);
+          status.textContent = "Requesting your recipe…";
+        }
+        const reply = await api("/_recipes/request", {id:d.id,email:address});
+        if (reply?.ok !== true) throw new Error("Unconfirmed");
+        form.remove();
+        status.textContent = "Request received. If this address has an active Spartan VIP subscription, look for your recipe in your inbox or spam folder.";
+      } catch {
+        status.textContent = "We couldn’t confirm your request. Check your inbox first, or ask us by email below.";
+      } finally {
+        consent.checked = false;
+        busy = fields.disabled = get("back").disabled = false;
+        status.focus();
+      }
+    });
+  }
+
+  get("back").addEventListener("click", () => {
+    if (busy) return;
+    get("action").replaceChildren();
+    detail.hidden = true;
+    list.hidden = false;
+    previous.focus();
+  });
+  window.addEventListener("pageshow", () => {
+    const consent = get("consent");
+    if (consent) consent.checked = false;
+  });
+  search.addEventListener("input", filter);
+  more.addEventListener("click", append);
+  filters.forEach(button => button.addEventListener("click", () => {
+    type = button.dataset.filter;
+    filters.forEach(b => b.setAttribute("aria-pressed", String(b === button)));
+    filter();
+  }));
+
+  async function start() {
+    const response = await fetch("/assets/recipe-names.json?v=20261231a", {credentials:"omit", redirect:"error", referrerPolicy:"origin"});
+    if (!response.ok) return;
+    drinks = await response.json();
+    if (!Array.isArray(drinks) || !drinks.length) return;
+    drinks.sort((a,b) => Number(a.historical)-Number(b.historical) || a.name.localeCompare(b.name, "en"));
+    filter();
+    list.hidden = false;
+    if (!production) return;
+    const manifest = await api("/_recipes/available");
+    if (!Array.isArray(manifest?.ids)) return;
+    const ids = new Set(manifest.ids);
+    available = new Set(drinks.filter(d => !d.historical && ids.has(d.id)).map(d => d.id));
+    if (!available.size) return;
+    get("intro").textContent = "Find your drink by name. Get recipes marked VIP PDF by email with free Spartan VIP. For any other drink, ask us about a home version.";
+    list.querySelector('[data-filter="pdf"]').hidden = false;
+    search.placeholder = "Try " + drinks.find(hasPDF).name;
+    results.querySelectorAll("[data-drink]").forEach(button => {
+      if (hasPDF(drinks.find(d=>d.id === button.dataset.drink))) button.querySelector("small").textContent += " · VIP PDF";
+    });
+    // Keep the list stable if the user has already started browsing.
+    if (!detail.hidden) {
+      const d = drinks.find(x => x.id === previous.dataset.drink);
+      if (hasPDF(d)) setupPDF(d);
+    } else if (!search.value && type === "all" && offset <= 12 && !list.contains(document.activeElement)) {
+      drinks.sort((a,b) => Number(hasPDF(b))-Number(hasPDF(a)));
+      filter();
+    }
+  }
+  start().catch(() => { /* Direct questions and the ingredient guide still work. */ });
+})();
