@@ -323,6 +323,18 @@ assert.ok(finderScript.includes('followEnabled = manifest.follow === "home-v1"')
 assert.ok(finderScript.includes('if (followEnabled && !follow.disabled && follow.checked) request.follow = "home-v1"'));
 assert.doesNotMatch(finderScript, /localStorage|sessionStorage|coupon_claim|fbq\(|console\.|gtag\(/);
 const recipeNames = JSON.parse(await read("assets/recipe-names.json"));
+// Shared post codes must never point at another recipe after a menu reorder.
+const codeTable = await read("assets/recipe-links.json");
+const codeDigest = createHash("sha256").update(codeTable).digest("hex").slice(0,12);
+assert.ok(finderScript.includes("/assets/recipe-links.json?v=" + codeDigest), "Update the recipe link cache key");
+const linksByCode = Object.entries(JSON.parse(codeTable)).sort();
+assert.deepEqual(linksByCode.map(([code]) => code), Array.from({length:94}, (_,i) => "R" + (101+i)));
+assert.equal(new Set(linksByCode.map(([,id]) => id)).size, 94);
+for (const [,id] of linksByCode) assert.ok(recipeNames.some(d => d.id === id && !d.historical), id);
+assert.equal(createHash("sha256").update(JSON.stringify(linksByCode)).digest("hex"),
+  "2baee538a8b1ac227d912dfa3ec44c2167db5ce6b6de38c2cd22dbfa1545c444", "Verify published code assignments");
+assert.ok(productsPage.includes('type="button" class="recipe-link" id="recipe-copy"'));
+assert.ok(finderScript.includes('"https://spartandrink.com/products-at-home/?recipe=" + d.id + "#find-your-drink"'));
 for (const type of ["food","add-in","workout"]) assert.ok(productsPage.includes('data-filter="'+type+'"'));
 assert.equal(recipeNames.filter(d=>d.aliases.includes("Mega Tea Kit")).length,112);
 assert.equal(recipeNames.filter(d=>d.aliases.includes("Kit add-in")).length,30);
