@@ -259,7 +259,26 @@ for (const page of [homepage, menuPage]) {
 assert.match(homepage, /the recipes are not limited to that promotion/);
 
 assert.match(productsPage, /<title>Tea &amp; Shake Products for Home Delivery \| Spartan Nutrition<\/title>/);
-assert.match(productsPage, /<h1>Full-size products for home delivery\.<\/h1>/);
+assert.match(productsPage, /<h1>Make your favorite drink at home\.<\/h1>/);
+assert.match(productsPage, /Full-size products for home delivery/);
+assert.ok(productsPage.includes('id="find-your-drink"'));
+for (const location of ["menu_tea_home", "menu_shake_home"]) {
+  assert.ok(menuPage.includes('href="/products-at-home/#find-your-drink" data-track="home_shipping_page_click" data-track-location="' + location + '"'));
+}
+for (const [id, words] of Object.entries({
+  "wedding-cake": ["French Vanilla", "Protein Drink Mix", "White Chocolate"],
+  "iced-coffee": ["House Blend", "Mocha", "Caramel Macchiato"],
+  "blended-coffee": ["Cafe Mocha Madness", "Dutch Chocolate", "Caramel Mocha", "Dulce de Leche", "different drink"],
+  tea: ["Herbal Tea Concentrate", "custom tea", "#ask-spartan"]
+})) {
+  const card = productsPage.split('<details name="favorite" id="' + id + '">')[1]?.split("</details>")[0];
+  for (const word of words) assert.ok(card?.includes(word), id + ": missing " + word);
+  assert.ok(card.includes('href="https://get-started.herbalife.com/en-us/u/category/all-products" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click"'));
+}
+assert.ok(productsPage.includes('id="first-taste"'));
+assert.ok(productsPage.includes('href="/rewards/"'));
+assert.ok(productsPage.includes('href="tel:+19189289755"'));
+assert.doesNotMatch(productsPage, /<form\b/i);
 assert.match(productsPage, /name="description"\s+content="[^"]*home delivery[^"]*Herbalife[^"]*Bixby/);
 for (const page of [menuPage, productsPage]) {
   assert.match(page, /href="\/#mega-tea-kits" data-track="mega_tea_kits_view_click"/);
