@@ -582,6 +582,30 @@ button,
   padding-left: 1.25rem;
 }
 
+.drink-finder .ingredient {
+  color: var(--teal-dark);
+  font-weight: 750;
+  text-underline-offset: 0.18em;
+}
+
+.drink-finder li .ingredient {
+  display: inline-block;
+  padding-block: 0.45rem;
+}
+
+.ingredient-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.ingredient-options a {
+  padding: 0.65rem 0.9rem;
+  border-radius: 1.5rem;
+  background: var(--sea);
+}
+
 .drink-finder .button {
   margin-bottom: 1rem;
 }

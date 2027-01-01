@@ -276,6 +276,15 @@ for (const [id, words] of Object.entries({
   assert.ok(card.includes('href="https://get-started.herbalife.com/en-us/u/category/all-products" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click"'));
 }
 assert.ok(productsPage.includes('id="first-taste"'));
+const ingredients = [...productsPage.matchAll(/<a class="ingredient" href="([^"]+)"([^>]+)>([^<]+)<\/a>/g)];
+assert.equal(ingredients.length, 14, "Include all drink-to-product links, including both uses of Mocha");
+assert.equal(new Set(ingredients.map(([, url]) => url)).size, 13);
+for (const [, url, attrs] of ingredients) {
+  assert.match(url, /^https:\/\/get-started\.herbalife\.com\/en-us\/u\/products\/[a-z0-9-]+$/);
+  assert.match(attrs, /target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_[a-z_]+"/);
+}
+assert.ok(productsPage.indexOf("One-time purchase") > 0 && productsPage.indexOf("One-time purchase") < productsPage.indexOf('class="ingredient"'));
+assert.match(productsPage, /Subscribe &amp; Earn/);
 assert.ok(productsPage.includes('href="/rewards/"'));
 assert.ok(productsPage.includes('href="tel:+19189289755"'));
 assert.doesNotMatch(productsPage, /<form\b/i);
