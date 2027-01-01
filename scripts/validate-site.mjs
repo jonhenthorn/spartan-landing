@@ -334,6 +334,36 @@ for (const [,id] of linksByCode) assert.ok(recipeNames.some(d => d.id === id && 
 assert.equal(createHash("sha256").update(JSON.stringify(linksByCode)).digest("hex"),
   "2baee538a8b1ac227d912dfa3ec44c2167db5ce6b6de38c2cd22dbfa1545c444", "Verify published code assignments");
 assert.ok(productsPage.includes('type="button" class="recipe-link" id="recipe-copy"'));
+// Social replies stay in the fragment until the first script narrows them
+// to a known public recipe code. The tag loader must see only the safe URL.
+const recipeBoot = new vm.Script(productsPage.match(/<script>([\s\S]*?)<\/script>/)[1]);
+function recipeLanding(suffix, blocked = false) {
+  const location = new URL("https://spartandrink.com/products-at-home/" + suffix);
+  let seen;
+  recipeBoot.runInNewContext({
+    URLSearchParams, location, window:{location, addEventListener() {}},
+    history:{replaceState(state, _, url) {
+      assert.equal(state, null);
+      if (blocked) throw Error("URL changes unavailable");
+      location.href = new URL(url, location).href;
+    }},
+    document:{createElement:() => ({}), head:{appendChild() { seen = location.search + location.hash; }}}
+  });
+  return seen;
+}
+for (const [code] of linksByCode) {
+  assert.equal(recipeLanding("?recipe=choose&via=fb#recipe%3D" + code),
+    "?recipe=" + code + "&via=fb#find-your-drink");
+  assert.equal(recipeLanding("?recipe=choose&via=ig#recipe=" + code.toLowerCase()),
+    "?recipe=" + code + "&via=ig#find-your-drink");
+}
+for (const reply of ["R100","R195","R101&recipe=R102","R101%20text","%52%31%30%31",""]) {
+  assert.equal(recipeLanding("?recipe=choose&via=fb#recipe=" + reply), "?recipe=choose&via=fb#find-your-drink");
+}
+assert.equal(recipeLanding("?recipe=choose&recipe=choose&via=x#recipe=R101"), "?recipe=choose#find-your-drink");
+assert.equal(recipeLanding("?recipe=choose&via=ig#recipe=private", true), undefined);
+assert.equal(recipeLanding("?recipe=choose&via=ig#recipe%3D%7B%7Blast_input_text%7D%7D"), "?recipe=choose&via=ig#find-your-drink");
+assert.equal(recipeLanding("#member-savings"), "#member-savings");
 assert.ok(finderScript.includes('"https://spartandrink.com/products-at-home/?recipe=" + d.id + "#find-your-drink"'));
 for (const type of ["food","add-in","workout"]) assert.ok(productsPage.includes('data-filter="'+type+'"'));
 assert.equal(recipeNames.filter(d=>d.aliases.includes("Mega Tea Kit")).length,112);
