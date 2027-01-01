@@ -87,7 +87,9 @@
       if (d.type === "Tea flavor") version.textContent = "Single-flavor home tea with Original tea and a flavor stick. Not a Mega Tea Kit.";
       if (kitChoice(d) && d.type === "Tea") version.textContent =
         "Home pitcher for " + (d.id === "tea-spring-sunrise" ? "two" : "three") + " to share. Not a single serving or the in-store kit.";
-      if (d.type === "Add-in") version.textContent = "How to prepare this product at home. Check the package before adding it to other drinks.";
+      if (d.type === "Add-in" || d.type === "Workout") version.textContent = "How to prepare this product on its own with water. Not a custom drink or kit recipe.";
+      if (d.id === "sport-sport-workout-shake") version.textContent = "Choose chocolate or vanilla Rebuild Strength. Ask us about other shake flavors.";
+      if (d.id === "extra-cr7-drive-packet" || d.id === "sport-advanced-hydration-cr7") version.textContent = "CR7 Drive with water. One packet makes two servings.";
       if (d.type === "Shake" && /latte|mocha/i.test(d.name)) version.textContent = "This is the shake made with Cafe Latte shake mix, not a blended coffee.";
       if (d.type === "Blended coffee") version.textContent = "This version starts with protein iced coffee, not a coffee-flavored shake.";
       if (d.id === "shake-mango-pineapple") version.textContent = "Home variation with vanilla protein. Your in-store mix may differ.";
@@ -120,8 +122,8 @@
       encodeURIComponent("Recipe inquiry: " + d.name + " (" + d.type + ")") +
       "&body=" + encodeURIComponent("Hi Spartan! Can you help me make " + d.name + " (" + d.type + ") at home?" +
         (isExtra(d) ? "\nI’d like to use it with: " : "\nFlavor or changes to my order: "));
-    describe(d);
     if (hasPDF(d)) setupPDF(d);
+    else describe(d);
     list.hidden = true;
     detail.hidden = false;
     get("title").focus({preventScroll:true});
@@ -226,7 +228,7 @@
     const ids = new Set(manifest.ids);
     available = new Set(drinks.filter(d => !d.historical && ids.has(d.id)).map(d => d.id));
     if (!available.size) return;
-    get("intro").textContent = "Get " + available.size + " home recipes by email with free Spartan VIP. Pick a VIP PDF or ask us about another favorite. Home versions may differ from your order.";
+    get("intro").textContent = "Pick one of " + available.size + " recipes and mixing guides. Free Spartan VIP members can request one PDF at a time by email. Home versions may differ from your order.";
     list.querySelector('[data-filter="pdf"]').hidden = false;
     search.placeholder = "Try Wonder or Wedding Cake";
     results.querySelectorAll("[data-drink]").forEach(button => {

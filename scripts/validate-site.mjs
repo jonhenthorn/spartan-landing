@@ -277,9 +277,9 @@ for (const [id, words] of Object.entries({
 }
 assert.ok(productsPage.includes('id="first-taste"'));
 const ingredients = [...productsPage.matchAll(/<a class="ingredient" href="([^"]+)"([^>]+)>([^<]+)<\/a>/g)];
-assert.equal(ingredients.length, 55, "49 products plus six repeat links across drink types");
+assert.equal(ingredients.length, 71, "65 products plus six repeat links across drink types");
 assert.match(productsPage, /data-filter="pdf" aria-pressed="false" hidden/);
-assert.equal(new Set(ingredients.map(([, url]) => url)).size, 49);
+assert.equal(new Set(ingredients.map(([, url]) => url)).size, 65);
 assert.ok(ingredients.some(([,url,attrs]) => url.endsWith("-2121") && attrs.includes('guide_ginger_canister')));
 assert.ok(ingredients.some(([,url,attrs]) => url.endsWith("-240k") && attrs.includes('guide_ginger"')));
 for (const [, url, attrs] of ingredients) {
