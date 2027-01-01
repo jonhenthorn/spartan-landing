@@ -117,8 +117,9 @@
           <div class="drink-finder" id="recipe-finder">
             <div id="recipe-list" hidden>
               <h2>What would you like to make?</h2>
+              <p id="recipe-notice" role="status" hidden></p>
               <label class="field" for="recipe-search">
-                <span>Search by name or flavor</span>
+                <span>Search by name, flavor or recipe code</span>
                 <input id="recipe-search" type="search" placeholder="Try Sandy Beach" autocomplete="off" maxlength="90" />
               </label>
               <div class="recipe-filters" role="group" aria-label="Recipe category">
@@ -147,6 +148,15 @@
                 <p>Open the attached PDF and tap just the products you’re missing. For a single order, choose <strong>One-time purchase</strong> on each item.</p>
                 <a class="button button-primary" href="#shop-ingredients" data-track="product_interest_click" data-track-location="recipe_ingredients">Browse ingredients</a>
                 <a class="button button-ghost" href="#member-savings" data-track="product_interest_click" data-track-location="recipe_vip">Compare Herbalife VIP</a>
+              </div>
+              <div id="recipe-share" hidden>
+                <button type="button" class="recipe-link" id="recipe-copy">Copy recipe link</button>
+                <span role="status" id="recipe-copied"></span>
+                <div id="recipe-manual" hidden>
+                  <label class="field">Recipe link
+                    <input id="recipe-url" type="text" readonly />
+                  </label>
+                </div>
               </div>
               <div id="recipe-guide" hidden></div>
               <p id="recipe-help">Ask our team if there’s a home recipe for this drink. Include any changes you made to your order.</p>
@@ -470,6 +480,6 @@
     </nav>
 
     <script src="../assets/site.js?v=20261231b" defer></script>
-    <script src="../assets/recipes.js?v=8705d889a95d" defer></script>
+    <script src="../assets/recipes.js?v=bf4679b0a93e" defer></script>
   </body>
 </html>
