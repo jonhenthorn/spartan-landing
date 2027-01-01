@@ -838,6 +838,7 @@ button,
 }
 
 .menu-grid {
+  align-items: start;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
@@ -869,6 +870,13 @@ button,
   margin-top: 1.45rem;
 }
 
+.menu-group summary {
+  cursor: pointer;
+  color: var(--teal-dark);
+  font-weight: 800;
+  padding: .65rem 0;
+}
+.menu-group summary h4 { display: inline; }
 .menu-group h4 {
   margin: 0 0 0.55rem;
   font-size: 0.75rem;

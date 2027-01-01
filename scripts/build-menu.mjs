@@ -1,6 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 
 const menu = JSON.parse(await readFile(new URL("../data/menu.json", import.meta.url), "utf8"));
+const publicNames = JSON.parse(await readFile(new URL("../assets/recipe-names.json", import.meta.url), "utf8"));
 const megaTeaKits = JSON.parse(await readFile(new URL("../data/mega-tea-kits.json", import.meta.url), "utf8"));
 const indexPath = new URL("../index.html", import.meta.url);
 const menuPagePath = new URL("../menu/index.html", import.meta.url);
@@ -72,17 +73,52 @@ const homeGuides = new Map([
   ["protein-shakes", { location: "menu_shake_home", label: "Find a shake to make at home" }]
 ]);
 
-const renderSections = (showHomeGuides) => menu.sections.map((section) => {
+// Both menus use the same public names and aliases as Make at Home. Keep the
+// two ordered lists that double as kit choices synchronized with that index.
+const menuItems = (section, group) => {
+  if (!group.types && !group.groups) return group.items.map((name) => ({ name }));
+  const matches = publicNames.filter((entry) =>
+    entry.historical === Boolean(section.historical) &&
+    (!group.types || group.types.includes(entry.type)) &&
+    (!group.groups || group.groups.includes(entry.group)) &&
+    !group.exceptGroups?.includes(entry.group));
+  if (!matches.length) throw new Error(`No public menu entries for ${group.label}`);
+  if (!group.items) return matches.sort((a, b) => a.name.localeCompare(b.name, "en"));
+  const key = (name) => name.replaceAll("’", "'");
+  const byName = new Map(matches.map((entry) => [key(entry.name), entry]));
+  return group.items.map((name) => {
+    const entry = byName.get(key(name));
+    if (!entry) throw new Error(`Missing kit choice in public menu: ${name}`);
+    return entry;
+  });
+};
+
+const sections = menu.sections.map((section) => ({
+  ...section, groups: section.groups.map((group) => ({ ...group, items: menuItems(section, group) }))
+}));
+const ids = sections.flatMap(({ groups }) => groups.flatMap(({ items }) => items.map(({ id }) => id))).filter(Boolean);
+if (ids.length !== publicNames.length || new Set(ids).size !== ids.length) {
+  throw new Error("Each public recipe finder entry must appear in exactly one menu group.");
+}
+
+const renderItem = ({ id, name, group, aliases }) => {
+  if (!id) return `<li>${escapeHtml(name)}</li>`;
+  const keywords = [group, ...aliases].join(" ");
+  const flavors = menu.flavorNotes[id];
+  return `<li data-menu-id="${escapeHtml(id)}" data-menu-keywords="${escapeHtml(keywords)}">${escapeHtml(name)}${flavors ? ` — ${escapeHtml(flavors)}` : ""}</li>`;
+};
+
+const renderSections = (showHomeGuides) => sections.map((section) => {
   const guide = showHomeGuides && homeGuides.get(section.id);
   const homeLink = guide ? `
         <p><a href="/products-at-home/#find-your-drink" data-track="home_shipping_page_click" data-track-location="${escapeHtml(guide.location)}">${escapeHtml(guide.label)}</a>.${guide.note ? ` ${escapeHtml(guide.note)}` : ""}</p>` : "";
   const groups = section.groups.map((group) => `
-        <div class="menu-group">
-          <h4>${escapeHtml(group.label)}</h4>
+        <details class="menu-group">
+          <summary><h4>${escapeHtml(group.label)}</h4></summary>
           <ul class="flavor-list">
-            ${group.items.map((item) => `<li>${escapeHtml(item)}</li>`).join("\n            ")}
+            ${group.items.map(renderItem).join("\n            ")}
           </ul>
-        </div>`).join("");
+        </details>`).join("");
 
   return `
       <article class="menu-panel" id="${escapeHtml(section.id)}">
@@ -97,7 +133,7 @@ const renderMenu = ({ showHomeGuides = false } = {}) => `${menuStartMarker}
       <div class="field">
         <label for="menu-filter">Find a flavor or drink</label>
         <div class="menu-filter-controls">
-          <input type="search" id="menu-filter" aria-controls="drink-list" autocomplete="off" placeholder="Try mango or chocolate" />
+          <input type="search" id="menu-filter" aria-controls="drink-list" autocomplete="off" placeholder="Try Starry Night or mango" />
           <button type="button" class="button button-ghost" data-menu-clear>Clear</button>
         </div>
       </div>
@@ -105,7 +141,7 @@ const renderMenu = ({ showHomeGuides = false } = {}) => `${menuStartMarker}
     </div>
     <div class="menu-grid" id="drink-list">${renderSections(showHomeGuides)}
     </div>
-    <p class="menu-note">${escapeHtml(menu.note)}</p>
+    <p class="menu-note">${escapeHtml(menu.note)} <a href="tel:+19189289755" data-track="call_click" data-track-location="menu_search">Call (918) 928-9755</a></p>
     ${menuEndMarker}`;
 
 const selectionCount = megaTeaKits.selectionGroups.reduce(
@@ -247,5 +283,5 @@ const nextMenuPage = replaceMarkedSection(
 );
 await writeFile(menuPagePath, nextMenuPage);
 console.log(
-  `Updated index.html and menu/index.html from data/menu.json (${menu.sections.length} menu sections) and data/mega-tea-kits.json (${selectionCount} kit selections).`
+  `Updated index.html and menu/index.html from data/menu.json and assets/recipe-names.json (${ids.length} entries) and data/mega-tea-kits.json (${selectionCount} kit selections).`
 );

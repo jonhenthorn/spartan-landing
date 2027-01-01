@@ -4,30 +4,30 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
-    <title>Tea &amp; Shake Products for Home Delivery | Spartan Nutrition</title>
+    <title>At Home: Recipes &amp; Ingredients | Spartan Nutrition</title>
     <meta
       name="description"
-      content="Find a Spartan shake, tea or coffee by name and ask for the recipe. Shop full-size products for home delivery through Herbalife or visit us in Bixby, OK."
+      content="Request a recipe PDF by email with free Spartan VIP, shop ingredients for home delivery or compare Herbalife Wellness Rewards with Spartan Nutrition in Bixby."
     />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="theme-color" content="#18302a" />
     <link rel="canonical" href="https://spartandrink.com/products-at-home/" />
     <link rel="icon" href="../assets/favicon.ico" sizes="any" />
-    <link rel="stylesheet" href="../assets/site.css?v=20261231shop" />
-    <link rel="stylesheet" href="../assets/recipes.css?v=26d92d1b31bd" />
+    <link rel="stylesheet" href="../assets/site.css?v=20270101a" />
+    <link rel="stylesheet" href="../assets/recipes.css?v=bf655b23a0d8" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Spartan Nutrition" />
-    <meta property="og:title" content="Tea &amp; Shake Products for Home Delivery | Spartan Nutrition" />
-    <meta property="og:description" content="Order full-size products for home delivery through Spartan’s Herbalife storefront, or find single-serving kits for pickup in Bixby." />
+    <meta property="og:title" content="At Home: Recipes &amp; Ingredients | Spartan Nutrition" />
+    <meta property="og:description" content="Request a recipe PDF by email with free Spartan VIP, shop ingredients for home delivery or compare Herbalife Wellness Rewards with Spartan Nutrition in Bixby." />
     <meta property="og:url" content="https://spartandrink.com/products-at-home/" />
     <meta property="og:image" content="https://spartandrink.com/social-card.jpg" />
     <meta property="og:image:width" content="1920" />
     <meta property="og:image:height" content="1080" />
     <meta property="og:image:alt" content="Colorful Spartan Nutrition drinks and the Spartan Nutrition logo" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Tea &amp; Shake Products for Home Delivery | Spartan Nutrition" />
-    <meta name="twitter:description" content="Order full-size products for home delivery through Spartan’s Herbalife storefront, or find single-serving kits for pickup in Bixby." />
+    <meta name="twitter:title" content="At Home: Recipes &amp; Ingredients | Spartan Nutrition" />
+    <meta name="twitter:description" content="Request a recipe PDF by email with free Spartan VIP, shop ingredients for home delivery or compare Herbalife Wellness Rewards with Spartan Nutrition in Bixby." />
     <meta name="twitter:image" content="https://spartandrink.com/social-card.jpg" />
 
     <script type="application/ld+json">
@@ -38,10 +38,10 @@
             "@type": "WebPage",
             "@id": "https://spartandrink.com/products-at-home/#webpage",
             "url": "https://spartandrink.com/products-at-home/",
-            "name": "Tea and Shake Products for Home Delivery",
+            "name": "At Home: Recipes and Ingredients",
             "isPartOf": { "@id": "https://spartandrink.com/#website" },
             "about": { "@id": "https://spartandrink.com/#business" },
-            "description": "Full-size tea, shake and protein products for home delivery through Spartan Nutrition’s Herbalife storefront, separate from local pickup in Bixby."
+            "description": "Request a recipe PDF by email with free Spartan VIP, shop ingredients for home delivery or compare Herbalife Wellness Rewards with Spartan Nutrition in Bixby."
           },
           {
             "@type": "BreadcrumbList",
@@ -55,7 +55,7 @@
               {
                 "@type": "ListItem",
                 "position": 2,
-                "name": "Products at Home",
+                "name": "At Home",
                 "item": "https://spartandrink.com/products-at-home/"
               }
             ]
@@ -69,7 +69,7 @@
       // code and a known channel, before any analytics script can see the URL.
       function cleanRecipeReply(event) {
         if (event?.type === "hashchange" && /#recipe(?:=|%3d)/i.test(event.newURL)) event.stopImmediatePropagation();
-        if (!location.hash || /^#(find-your-drink|member-savings|shop-ingredients|ask-spartan|main-content)$/.test(location.hash)) return true;
+        if (!location.hash || /^#(find-your-drink|member-savings|shop-ingredients|savings-calculator|ask-spartan|main-content)$/.test(location.hash)) return true;
         const query = new URLSearchParams(location.search);
         const recipes = query.getAll("recipe");
         if (!recipes.includes("choose") && !/^#recipe(?:=|%3d)/i.test(location.hash)) return true;
@@ -125,7 +125,7 @@
         <nav class="page-nav" aria-label="Products page navigation">
           <a href="/">Home</a>
           <a href="/menu/">Menu</a>
-          <a class="button button-primary button-small" href="/?claim=first-drink#first-visit" data-track="first_visit_page_click" data-track-location="products_header">Spartan VIP · In store</a>
+          <a class="button button-primary button-small" href="/?claim=first-drink#first-visit" data-track="first_visit_page_click" data-track-location="products_header">In-store VIP</a>
         </nav>
       </div>
     </header>
@@ -137,14 +137,14 @@
             <p class="eyebrow">Spartan at Home</p>
             <h1>Make your Spartan favorites at home.</h1>
             <p id="recipe-intro">Search drinks, food and add-ins by name. Ask us if you need help with a recipe.</p>
-            <p class="pickup-note"><a href="#shop-ingredients">Already have a recipe? Shop ingredients</a></p>
+            <p class="pickup-note home-shortcuts"><a href="#shop-ingredients">Shop ingredients</a> <a href="#savings-calculator">Savings calculator</a></p>
           </div>
           <div class="drink-finder" id="recipe-finder">
             <div id="recipe-list" hidden>
               <h2>What would you like to make?</h2>
               <p id="recipe-notice" role="status" hidden></p>
               <label class="field" for="recipe-search">
-                <span>Search by name, flavor or recipe code</span>
+                <span>Search by name or flavor</span>
                 <input id="recipe-search" type="search" placeholder="Try Sandy Beach" autocomplete="off" maxlength="90" />
               </label>
               <div class="recipe-filters" role="group" aria-label="Recipe category">
@@ -174,22 +174,11 @@
                 <a class="button button-primary" href="#shop-ingredients" data-track="product_interest_click" data-track-location="recipe_ingredients">Browse ingredients</a>
                 <a class="button button-ghost" href="#member-savings" data-track="product_interest_click" data-track-location="recipe_vip">Compare Herbalife VIP</a>
               </div>
-              <div id="recipe-share" hidden>
-                <button type="button" class="recipe-link" id="recipe-copy">Copy recipe link</button>
-                <span role="status" id="recipe-copied"></span>
-                <div id="recipe-manual" hidden>
-                  <label class="field">Recipe link
-                    <input id="recipe-url" type="text" readonly />
-                  </label>
-                </div>
-              </div>
               <div id="recipe-guide" hidden></div>
-              <p id="recipe-help">Ask our team if there’s a home recipe for this drink. Include any changes you made to your order.</p>
-              <a class="button button-secondary" id="recipe-ask" href="mailto:bixbynutrition@gmail.com">Ask Spartan by email</a>
             </div>
             <template id="recipe-template">
               <form id="recipe-form" method="post" action="/_recipes/request">
-                <p>Get this PDF by email with free Spartan VIP. No purchase or paid membership needed.</p>
+                <p>We’ll send this PDF to your Spartan VIP email. Not a member? Join free below.</p>
                 <fieldset>
                   <legend id="recipe-mode">Already a Spartan VIP?</legend>
                   <button type="button" id="recipe-join" class="recipe-link" aria-expanded="false" aria-controls="recipe-signup">New here? Join free</button>
@@ -214,7 +203,16 @@
                 <p class="fine-print">For active VIPs only. Request up to 4 recipes per hour. Wait 10 minutes before requesting the same one again. <a href="/privacy.html">Privacy policy</a></p>
               </form>
             </template>
-            <p id="ask-spartan"><strong>Can’t find your drink?</strong> Message the name or describe it on <a href="https://www.instagram.com/bixbyspartannutrition/" rel="me noreferrer">Instagram</a> or <a href="https://www.facebook.com/bixbyspartannutrition/" rel="me noreferrer">Facebook</a>, or <a href="tel:+19189289755" data-track="product_interest_click" data-track-location="home_help">call Spartan</a>.</p>
+            <div id="ask-spartan">
+              <h3>Call, email or message Spartan</h3>
+              <p id="recipe-help">Can’t find a drink? Tell us its name or what’s in it.</p>
+              <div class="contact-options">
+                <a href="tel:+19189289755" aria-label="Call Spartan at 918-928-9755">Call</a>
+                <a id="recipe-ask" href="mailto:bixbynutrition@gmail.com">Email</a>
+                <a href="https://ig.me/m/bixbyspartannutrition" rel="noopener noreferrer" target="_blank" aria-label="Message Spartan on Instagram">Instagram</a>
+                <a href="https://m.me/bixbyspartannutrition" rel="noopener noreferrer" target="_blank" aria-label="Message Spartan on Facebook">Facebook</a>
+              </div>
+            </div>
           </div>
           <div class="drink-finder" id="shop-ingredients">
             <h2>Shop ingredients</h2>
@@ -380,16 +378,22 @@
         <div class="container savings-grid">
           <div>
             <p class="eyebrow">Spartan &amp; Herbalife</p>
-            <h2>Do I need VIP?</h2>
-            <p>You can order full-size products without a paid membership.</p>
+            <h2>Which VIP do I need?</h2>
+            <p>Recipes are free with Spartan VIP. Herbalife Wellness Rewards is a separate program for home orders, not drinks at the counter.</p>
             <dl class="rewards-choices">
               <dt>Spartan VIP · Free</dt>
               <dd>Request recipe PDFs and get offers and updates from our Bixby store. Your Herbalife account is separate.</dd>
               <dt>Herbalife Wellness Rewards · Free</dt>
-              <dd>Your free Herbalife account includes rewards for eligible orders and lets you reorder online.</dd>
-              <dt>Wellness Rewards VIP · Optional paid upgrade</dt>
-              <dd>This annual Herbalife membership renews automatically. Review the current fee and terms before joining.</dd>
+              <dd>Earn points on eligible purchases. No standard discount on one-time orders. Eligible Subscribe &amp; Earn orders get 5% off.</dd>
+              <dt>Herbalife Wellness Rewards VIP · Optional paid upgrade</dt>
+              <dd>The <strong>$19.95 annual fee</strong> renews automatically. VIP starts at <strong>15% off</strong> suggested retail prices on eligible products.</dd>
             </dl>
+            <details class="tier-guide">
+              <summary>How the Wellness Rewards VIP tiers work</summary>
+              <p>Bronze starts at 15%. Silver is 25% after $500 in qualifying purchases and Gold is 35% after $2,500. A new rate applies to future eligible orders, not the order that gets you there.</p>
+              <p>Qualifying spend carries over while VIP stays active. Some items, including beverage enhancers and certain packets, are limited to 20% at Silver and Gold.</p>
+              <a href="https://get-started.herbalife.com/en-us/footer/rewards-vip-terms-and-condition" target="_blank" rel="noopener noreferrer">Herbalife’s U.S. VIP terms</a>
+            </details>
             <div class="inline-actions">
               <a class="button button-primary" href="https://get-started.herbalife.com/en-us/u/category/all-products" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="member_savings">Shop full-size products</a>
               <a
@@ -399,16 +403,42 @@
                 rel="sponsored noopener noreferrer"
                 data-track="member_savings_click"
                 data-track-location="member_savings"
-              >Review current rewards &amp; VIP details</a>
+              >See Herbalife Wellness Rewards</a>
             </div>
           </div>
-          <div class="savings-note">
-            <h3>Is the upgrade worth it?</h3>
-            <p><strong>Trying one recipe?</strong> Start with the products you need. Choose “One-time purchase” if you don’t want repeat deliveries.</p>
-            <p><strong>Ordering regularly?</strong> Multiply the VIP savings on a typical order by the number of orders you expect this year. Is that more than the annual fee?</p>
-            <p>Not sure which products to compare? Tell us your drink and what you already have.</p>
-            <a class="button button-secondary" href="tel:+19189289755" data-track="product_interest_click" data-track-location="member_help">Call Spartan for help</a>
-            <p class="fine-print">Herbalife handles enrollment and payment for household orders. Spartan doesn’t need your account or payment details. No coaching required.</p>
+          <div class="savings-note" id="savings-calculator">
+            <p class="eyebrow">Herbalife Wellness Rewards VIP</p>
+            <h3>Would VIP save me money?</h3>
+            <p>Enter your usual order and how often you buy. New to VIP? Start with Bronze. We’ll subtract the $19.95 annual fee.</p>
+            <div id="wellness" hidden>
+              <div class="estimate-fields">
+                <label>Order before discounts ($)
+                  <input type="text" inputmode="decimal" id="order-retail" maxlength="9" autocomplete="off" placeholder="0.00" />
+                </label>
+                <label>Orders per year
+                  <input type="text" inputmode="numeric" id="order-count" maxlength="4" autocomplete="off" value="1" />
+                </label>
+                <label>Free plan
+                  <select id="order-plan">
+                    <option value="0">One-time · 0%</option>
+                    <option value="5">Subscribe &amp; Earn · 5%</option>
+                  </select>
+                </label>
+                <label>VIP rate
+                  <select id="order-rate">
+                    <option value="15">Bronze · 15%</option>
+                    <option value="25">Silver · 25%</option>
+                    <option value="35">Gold · 35%</option>
+                    <option value="20">Special items · 20%</option>
+                  </select>
+                </label>
+              </div>
+              <div id="order-result" role="status" aria-atomic="true"></div>
+              <button class="recipe-link" type="button" id="order-reset">Reset calculator</button>
+            </div>
+            <noscript>Turn on JavaScript to use the savings calculator.</noscript>
+            <p class="fine-print">Estimate for equal eligible orders at one rate. Use 20% only for special items at Silver or Gold. Excludes tier changes, points, promotions, shipping and tax. Check the final price with Herbalife.</p>
+            <p><a href="#member-savings">Compare memberships</a> · <a href="#ask-spartan">Ask Spartan</a></p>
           </div>
         </div>
       </section>
@@ -504,7 +534,8 @@
       <a class="primary" href="https://get-started.herbalife.com/en-us/u/category/all-products" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="mobile_bar">Shop</a>
     </nav>
 
-    <script src="../assets/site.js?v=20261231b" defer></script>
-    <script src="../assets/recipes.js?v=bf4679b0a93e" defer></script>
+    <script src="../assets/site.js?v=20270101a" defer></script>
+    <script src="../assets/recipes.js?v=9b301221ca89" defer></script>
+    <script src="../assets/wellness.js?v=41d04f0c9bda" defer></script>
   </body>
 </html>
