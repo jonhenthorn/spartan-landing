@@ -55,7 +55,59 @@
 #recipe-guide a { text-decoration: underline; font-weight: 750; color: var(--teal-dark); }
 #recipe-version { font-size: .96rem; }
 #recipe-count { min-height: 1.4em; }
-#recipe-finder #ask-spartan { padding: .85rem; }
+#recipe-finder #ask-spartan { padding: 1rem; }
+#ask-spartan h3 { margin: 0 0 .25rem; }
+#recipe-help { margin-bottom: .8rem; }
+.contact-options, .estimate-fields {
+  display: grid; gap: .55rem; grid-template-columns: repeat(2, minmax(0,1fr));
+}
+.contact-options a {
+  background: var(--paper); color: var(--teal-dark); border-radius: var(--radius-sm);
+  text-align: center; font-weight: 750; text-decoration: none;
+  display: grid; place-items: center; padding: .6rem .25rem; min-height: 2.85rem;
+}
+.contact-options a:hover { color: white; background: var(--teal-dark); }
+.home-shortcuts { display: flex; gap: .2rem 1rem; flex-wrap: wrap; }
+.home-shortcuts a { padding-block: .45rem; }
+@media (max-width: 440px) {
+  .nav-shell { gap: .5rem; }
+  .page-nav .button-small { white-space: nowrap; padding-inline: .8rem; }
+  .brand { font-size: .94rem; }
+  .brand small { font-size: .6rem; }
+}
+@media (max-width: 350px) {
+  .brand small { display: none; }
+}
+.tier-guide { margin: 0 0 1rem; }
+.tier-guide summary { font-weight: 750; color: var(--teal-dark); cursor: pointer; padding: .6rem 0; }
+.tier-guide a, .savings-note a { color: var(--teal-dark); font-weight: 750; }
+.savings-note h3 { margin-bottom: .7rem; }
+.estimate-fields { gap: .85rem; }
+.estimate-fields label {
+  display: grid; align-content: end; gap: .3rem; color: var(--ink);
+  font-weight: 750; font-size: .94rem; line-height: 1.3;
+}
+.estimate-fields input, .estimate-fields select {
+  width: 100%; min-width: 0; height: 3rem; margin: 0; padding: .55rem;
+  font: inherit; font-weight: 500; font-size: 1rem; color: var(--ink); background: white;
+  border: 1px solid #829a92; border-radius: .65rem;
+}
+#order-result {
+  display: grid; gap: .5rem; margin-top: 1rem;
+  padding: 1rem; border-radius: var(--radius-sm);
+  color: var(--paper); background: var(--ink); line-height: 1.4;
+}
+#order-result strong { font-size: 1.15rem; color: var(--sea); }
+#order-result span { font-size: .94rem; }
+@media (min-width: 961px) {
+  #member-savings .savings-grid { grid-template-columns: minmax(0,1fr) minmax(0,1.2fr); gap: 2.5rem; }
+}
+@media (max-width: 560px), (min-width: 961px) and (max-width: 1070px) {
+  .estimate-fields { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 350px) {
+  .contact-options { grid-template-columns: minmax(0,1fr); }
+}
 #shop-ingredients { grid-area: auto; }
 @media (min-width: 961px) {
   .product-hero-grid { align-items: center; }

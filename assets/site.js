@@ -1505,34 +1505,39 @@
       panel,
       groups: Array.from(panel.querySelectorAll(".menu-group"), (group) => {
         const category = panel.id + " " + group.querySelector("h4").textContent;
-        const items = Array.from(group.querySelectorAll("li"), (item) => ({
-          item,
-          name: normalize(category + " " + item.textContent)
-        }));
-        return { group, items };
+        const items = Array.from(group.querySelectorAll("li"), (item) => {
+          const terms = normalize(item.textContent + " " + (item.dataset.menuKeywords || ""));
+          return { item, name: normalize(category) + " " + terms, compact: terms.replace(/ /g, "") };
+        });
+        return { group, items, browsingOpen: group.open };
       })
     }));
 
+    let searching = false;
     const filterMenu = () => {
       const words = normalize(input.value).split(" ").filter(Boolean);
       let count = 0;
       let visiblePanels = 0;
       for (const { panel, groups } of panels) {
         const beforePanel = count;
-        for (const { group, items } of groups) {
+        for (const section of groups) {
+          const { group, items } = section;
           const beforeGroup = count;
-          for (const { item, name } of items) {
-            item.hidden = !words.every((word) => name.includes(word));
+          for (const { item, name, compact } of items) {
+            item.hidden = !words.every((word) => name.includes(word) || compact.includes(word));
             if (!item.hidden) count++;
           }
           group.hidden = count === beforeGroup;
+          if (!searching) section.browsingOpen = group.open;
+          group.open = words.length ? !group.hidden : section.browsingOpen;
         }
         panel.hidden = count === beforePanel;
         if (!panel.hidden) visiblePanels++;
       }
       drinkList.classList.toggle("single-panel", visiblePanels === 1);
-      if (!words.length) status.textContent = "Showing all flavors and options.";
-      else if (!count) status.textContent = "No matches. Try a shorter name or check the special menu above.";
+      searching = words.length > 0;
+      if (!searching) status.textContent = "Search all menus or tap a category below to browse.";
+      else if (!count) status.textContent = "No matches. Try a shorter name or call us about a custom drink.";
       else status.textContent = count === 1 ? "1 match" : count + " matches";
     };
 

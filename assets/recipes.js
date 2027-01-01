@@ -60,9 +60,17 @@
   function filter() {
     const q = normalize(search.value);
     const code = recipeCode(search.value);
+    // Keep exact names, old spellings and social phrases first, but also find
+    // reordered words such as “caramel blended coffee” or “peppermint tea”.
+    const words = search.value.trim().split(/\s+/).map(normalize).filter(Boolean);
+    const byName = d => {
+      const terms = [d.name, d.group, d.type, d.name + d.type, d.type + d.name, ...d.aliases].map(normalize);
+      return terms.some(s => s.includes(q)) ||
+        (words.length > 1 && words.every(word => terms.some(s => s.includes(word))));
+    };
     matches = code ? drinks.filter(d => d.id === codes.get(code) && hasPDF(d)) : drinks.filter(d =>
       (type === "all" || (type === "pdf" ? hasPDF(d) : type === "add-in" ? isExtra(d) : d.type.toLowerCase().includes(type))) &&
-      (!q || [d.name, d.group, d.type, d.name + d.type, d.type + d.name, ...d.aliases].some(s => normalize(s).includes(q))));
+      (!q || byName(d)));
     if (q) {
       const score = d => d.historical ? 4 : [d.name,...aliases(d)].some(a=>normalize(a)===q) ? 0 :
         normalize(d.name).startsWith(q) ? 1 : hasPDF(d) ? 2 : 3;
@@ -97,7 +105,7 @@
     notice.textContent = !available.size
       ? "Recipe emails aren’t available right now. Search by name to ask Spartan for help."
       : target === "choose" && codes.size
-        ? "Enter the recipe code from the post or search by name. Then tap your pick to request your PDF."
+        ? "Search for your drink by name, then tap it to request the PDF by email."
         : "We couldn’t open that recipe. Try searching by name or choose another VIP PDF.";
     notice.hidden = false;
     list.scrollIntoView({block:"start", behavior:"instant"});
@@ -159,8 +167,6 @@
 
   function openDrink(d,button) {
     previous = button;
-    get("share").hidden = get("manual").hidden = true;
-    get("copied").textContent = get("url").value = "";
     get("type").textContent = [category(d), d.historical ? "From a past menu" : "", hasPDF(d) ? "VIP PDF" : "Ask Spartan"].filter(Boolean).join(" · ");
     get("title").textContent = d.name;
     status.textContent = "";
@@ -177,8 +183,6 @@
 
   function setupPDF(d) {
     describe(d);
-    get("share").hidden = false;
-    get("url").value = "https://spartandrink.com/products-at-home/?recipe=" + d.id + "#find-your-drink";
     get("type").textContent = labelFor(d);
     get("action").append(get("template").content.cloneNode(true));
     const form = get("form"), fields = form.querySelector("fieldset");
@@ -244,7 +248,7 @@
         get("help").textContent = "Not sure what to buy? Tell us what you already have and we’ll help you fill in the gaps.";
         teamHelp(d, true);
       } catch {
-        status.textContent = "We couldn’t confirm your request. Check your inbox first, or ask us by email below.";
+        status.textContent = "We couldn’t confirm your request. Check your inbox first, or contact us below.";
       } finally {
         resetChoices();
         busy = fields.disabled = get("back").disabled = false;
@@ -253,27 +257,14 @@
     });
   }
 
-  get("copy").addEventListener("click", async () => {
-    const input = get("url"), url = input.value;
-    if (!url) return;
-    try {
-      await navigator.clipboard.writeText(url);
-      if (input.value !== url || detail.hidden) return;
-      get("manual").hidden = true;
-      get("copied").textContent = "Link copied.";
-    } catch {
-      if (input.value !== url || detail.hidden) return;
-      get("copied").textContent = "Select and copy the link below.";
-      get("manual").hidden = false;
-      input.select();
-    }
-  });
   get("back").addEventListener("click", () => {
     if (busy) return;
     clearRoute();
     get("next").hidden = true;
     get("action").replaceChildren();
     detail.hidden = true;
+    get("help").textContent = "Can’t find a drink? Tell us its name or what’s in it.";
+    get("ask").href = "mailto:bixbynutrition@gmail.com";
     list.hidden = false;
     (previous?.isConnected ? previous : search).focus();
   });
@@ -291,10 +282,10 @@
   }));
 
   async function start() {
-    const response = await fetch("/assets/recipe-names.json?v=20261231c", {credentials:"omit", redirect:"error", referrerPolicy:"origin"});
-    if (!response.ok) return;
+    const response = await fetch("/assets/recipe-names.json?v=877ad4558267", {credentials:"omit", redirect:"error", referrerPolicy:"origin"});
+    if (!response.ok) throw new Error("Catalog unavailable");
     drinks = await response.json();
-    if (!Array.isArray(drinks) || !drinks.length) return;
+    if (!Array.isArray(drinks) || !drinks.length) throw new Error("Empty catalog");
     drinks.sort((a,b) => Number(a.historical)-Number(b.historical) || a.name.localeCompare(b.name, "en"));
     filter();
     list.hidden = false;
@@ -304,14 +295,14 @@
       if (recipeCode(search.value) && detail.hidden) filter();
     }).catch(() => { /* Named links and normal searches don’t need codes. */ });
     const manifest = await api("/_recipes/available").catch(() => null);
-    if (!Array.isArray(manifest?.ids)) return resolveRoute();
+    if (!Array.isArray(manifest?.ids)) return offline();
     followEnabled = manifest.follow === "home-v1";
     const ids = new Set(manifest.ids);
     available = new Set(drinks.filter(d => !d.historical && ids.has(d.id)).map(d => d.id));
-    if (!available.size) return resolveRoute();
-    get("intro").textContent = "Pick one of " + available.size + " recipes and mixing guides. Free Spartan VIP members can request one PDF at a time by email. Home versions may differ from your order.";
+    if (!available.size) return offline();
+    get("intro").textContent = "Search the full list or tap VIP PDFs for " + available.size + " recipes and mixing guides by email. Join Spartan VIP for free when you request one.";
     list.querySelector('[data-filter="pdf"]').hidden = false;
-    search.placeholder = "Try Wedding Cake or R101";
+    search.placeholder = "Try Wedding Cake or mango";
     results.querySelectorAll("[data-drink]").forEach(button => {
       button.querySelector("small").textContent = labelFor(drinks.find(d=>d.id === button.dataset.drink));
     });
@@ -328,5 +319,11 @@
     if (target === "choose" || recipeCode(target)) await lookup;
     resolveRoute();
   }
-  start().catch(() => { /* Direct questions and the ingredient guide still work. */ });
+  function offline() {
+    get("intro").textContent = list.hidden
+      ? "The recipe list couldn’t load. Contact us below with your drink name or try again later."
+      : "Recipe emails are temporarily unavailable. Search by name and ask our team for help.";
+    if (!list.hidden) resolveRoute();
+  }
+  start().catch(offline);
 })();

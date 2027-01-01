@@ -13,7 +13,7 @@
     <meta name="theme-color" content="#18302a" />
     <link rel="canonical" href="https://spartandrink.com/menu/" />
     <link rel="icon" href="../assets/favicon.ico" sizes="any" />
-    <link rel="stylesheet" href="../assets/site.css?v=20261230d" />
+    <link rel="stylesheet" href="../assets/site.css?v=20270101a" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Spartan Nutrition" />
@@ -108,7 +108,7 @@
         </a>
         <nav class="page-nav" aria-label="Menu page navigation">
           <a href="/">Home</a>
-          <a href="/products-at-home/">Products shipped</a>
+          <a href="/products-at-home/">Make at home</a>
           <a class="button button-primary button-small" href="/?claim=first-drink#first-visit" data-track="first_visit_page_click" data-track-location="menu_header">VIP invite</a>
         </nav>
       </div>
@@ -149,7 +149,7 @@
             />
           </div>
           <div class="release-copy">
-            <p class="eyebrow">Latest Release</p>
+            <p class="eyebrow">Featured menu</p>
             <h2>Megan Moroney Menu</h2>
             <p>Six drinks. Pick your vibe: Tennessee Orange, I’m Not Pretty, Lucky, Girl in the Mirror, Wonder and Hair Salon.</p>
             <p>Special menus group recipes around a theme. These six recipes remain available after a new special menu is featured.</p>
@@ -175,7 +175,7 @@
       <div class="field">
         <label for="menu-filter">Find a flavor or drink</label>
         <div class="menu-filter-controls">
-          <input type="search" id="menu-filter" aria-controls="drink-list" autocomplete="off" placeholder="Try mango or chocolate" />
+          <input type="search" id="menu-filter" aria-controls="drink-list" autocomplete="off" placeholder="Try Starry Night or mango" />
           <button type="button" class="button button-ghost" data-menu-clear>Clear</button>
         </div>
       </div>
@@ -187,156 +187,445 @@
         <h3>Energy teas</h3>
         <p>Choose a base tea, add flavor, and enjoy it hot or iced in small (16 oz), medium (24 oz) or large (32 oz). Ask the team about current low-caffeine or caffeine-free options.</p>
         <p><a href="/products-at-home/#find-your-drink" data-track="home_shipping_page_click" data-track-location="menu_tea_home">Explore teas to make at home</a>. For a custom blend, ask our team.</p>
-        <div class="menu-group">
-          <h4>Base teas</h4>
+        <details class="menu-group">
+          <summary><h4>New Year teas</h4></summary>
           <ul class="flavor-list">
-            <li>Original</li>
-            <li>Raspberry</li>
-            <li>Lemon</li>
-            <li>Peach</li>
-            <li>Chai</li>
-            <li>Cinnamon</li>
-            <li>Ginger</li>
+            <li data-menu-id="tea-champagne-kisses" data-menu-keywords="New Year Pomegranate, white grape, strawberry &amp; cranberry">Champagne Kisses — Pomegranate, white grape, strawberry &amp; cranberry</li>
+            <li data-menu-id="tea-midnight-countdown" data-menu-keywords="New Year Lime, blue raspberry, blackberry &amp; lemonade">Midnight Countdown — Lime, blue raspberry, blackberry &amp; lemonade</li>
+            <li data-menu-id="tea-pink-champagne" data-menu-keywords="New Year Blackberry, strawberry &amp; watermelon">Pink Champagne — Blackberry, strawberry &amp; watermelon</li>
+            <li data-menu-id="tea-starry-night" data-menu-keywords="New Year Blue raspberry, lemon &amp; pineapple">Starry Night — Blue raspberry, lemon &amp; pineapple</li>
+            <li data-menu-id="tea-winter-chill" data-menu-keywords="New Year Lime, blue blast, wild berry &amp; pink starburst">Winter Chill — Lime, blue blast, wild berry &amp; pink starburst</li>
           </ul>
-        </div>
-        <div class="menu-group">
-          <h4>Flavor options</h4>
+        </details>
+        <details class="menu-group">
+          <summary><h4>Base teas</h4></summary>
           <ul class="flavor-list">
-            <li>Pineapple</li>
-            <li>Wildberry</li>
-            <li>Blue Raspberry</li>
-            <li>Cherry Limeade</li>
-            <li>Pink Starburst</li>
-            <li>Strawberry</li>
-            <li>Watermelon</li>
-            <li>Tropical</li>
-            <li>Skittles</li>
-            <li>Pomegranate</li>
-            <li>Lemon Raspberry</li>
-            <li>Blackberry</li>
-            <li>Cranberry</li>
-            <li>Banana</li>
-            <li>Coconut</li>
-            <li>Cherry Lime</li>
-            <li>Cherry</li>
-            <li>Rainbow Candy</li>
-            <li>Cotton Candy</li>
-            <li>Grape</li>
-            <li>Green Apple</li>
-            <li>Mango</li>
-            <li>Orange</li>
-            <li>Peach</li>
-            <li>Papaya</li>
-            <li>Passionfruit</li>
-            <li>Piña Colada</li>
-            <li>Pineapple Fandango</li>
-            <li>Pink Lemonade</li>
-            <li>Raspberry</li>
-            <li>Tropical Fruit</li>
-            <li>Cucumber Lime</li>
-            <li>Açaí Berry</li>
-            <li>Lavender Lemon</li>
-            <li>Margarita</li>
-            <li>Limeade</li>
-            <li>Prickly Pear</li>
-            <li>Hot Tamale</li>
-            <li>Sour Blue Raspberry</li>
-            <li>Sour Green Apple</li>
-            <li>Sour Blue Blast</li>
-            <li>Sour Black Cherry</li>
-            <li>Sour Strawberry</li>
-            <li>Blue Blast</li>
-            <li>Blueberry</li>
-            <li>Dragon Fruit</li>
-            <li>Lemonade</li>
-            <li>Melon</li>
-            <li>Orange Pineapple</li>
-            <li>Strawberry Kiwi</li>
-            <li>Tropical Fruit Punch</li>
+            <li data-menu-id="tea-plain-chai-tea" data-menu-keywords="Plain Plain Chai">Plain Chai Tea</li>
+            <li data-menu-id="tea-plain-cinnamon-tea" data-menu-keywords="Plain Plain Cinnamon">Plain Cinnamon Tea</li>
+            <li data-menu-id="tea-plain-ginger-tea" data-menu-keywords="Plain Sweet Ginger Sweet Ginger Tea Plain Ginger">Plain Ginger Tea</li>
+            <li data-menu-id="tea-plain-lemon-tea" data-menu-keywords="Plain Plain Lemon">Plain Lemon Tea</li>
+            <li data-menu-id="tea-plain-original-tea" data-menu-keywords="Plain Plain Original">Plain Original Tea</li>
+            <li data-menu-id="tea-plain-peach-tea" data-menu-keywords="Plain Plain Peach">Plain Peach Tea</li>
+            <li data-menu-id="tea-plain-raspberry-tea" data-menu-keywords="Plain Plain Raspberry">Plain Raspberry Tea</li>
           </ul>
-        </div>
-        <div class="menu-group">
-          <h4>Most popular tea recipes</h4>
+        </details>
+        <details class="menu-group">
+          <summary><h4>Flavor options</h4></summary>
           <ul class="flavor-list">
-            <li>Mai Tai</li>
-            <li>On The Beach</li>
-            <li>Sour Patch</li>
-            <li>Black Widow</li>
-            <li>Beauty &amp; The Beast</li>
-            <li>Hangover/Hydration</li>
-            <li>Baywatch</li>
-            <li>Bahama Mama</li>
-            <li>Sweetheart</li>
-            <li>The Swifty</li>
-            <li>Palm Tree</li>
-            <li>Watermelon Lime Chiller</li>
-            <li>Sandy Beach</li>
-            <li>Spring Fever</li>
-            <li>Shana’s Crack Tea</li>
+            <li data-menu-id="flavor-pineapple" data-menu-keywords="Single flavor Mega Tea Kit Beverage Enhancer — Pineapple Kit add-in Pineapple Flavor">Pineapple</li>
+            <li data-menu-id="flavor-wildberry" data-menu-keywords="Single flavor Mega Tea Kit">Wildberry</li>
+            <li data-menu-id="tea-blue-raspberry" data-menu-keywords="Single flavor Mega Tea Kit">Blue Raspberry</li>
+            <li data-menu-id="flavor-cherry-limeade" data-menu-keywords="Single flavor Mega Tea Kit">Cherry Limeade</li>
+            <li data-menu-id="tea-pink-starburst" data-menu-keywords="Single flavor Mega Tea Kit">Pink Starburst</li>
+            <li data-menu-id="flavor-strawberry" data-menu-keywords="Single flavor Mega Tea Kit Beverage Enhancer — Strawberry Kit add-in Strawberry Flavor">Strawberry</li>
+            <li data-menu-id="flavor-watermelon" data-menu-keywords="Single flavor Mega Tea Kit Beverage Enhancer — Watermelon Kit add-in Watermelon Flavor">Watermelon</li>
+            <li data-menu-id="flavor-tropical" data-menu-keywords="Single flavor Mega Tea Kit">Tropical</li>
+            <li data-menu-id="flavor-skittles" data-menu-keywords="Single flavor Mega Tea Kit">Skittles</li>
+            <li data-menu-id="flavor-pomegranate" data-menu-keywords="Single flavor Mega Tea Kit">Pomegranate</li>
+            <li data-menu-id="flavor-lemon-raspberry" data-menu-keywords="Single flavor Mega Tea Kit">Lemon Raspberry</li>
+            <li data-menu-id="flavor-blackberry" data-menu-keywords="Single flavor Mega Tea Kit">Blackberry</li>
+            <li data-menu-id="flavor-cranberry" data-menu-keywords="Single flavor Mega Tea Kit">Cranberry</li>
+            <li data-menu-id="flavor-banana" data-menu-keywords="Single flavor Mega Tea Kit">Banana</li>
+            <li data-menu-id="flavor-coconut" data-menu-keywords="Single flavor Mega Tea Kit Beverage Enhancer — Coconut Kit add-in Coconut Flavor">Coconut</li>
+            <li data-menu-id="flavor-cherry-lime" data-menu-keywords="Single flavor Mega Tea Kit">Cherry Lime</li>
+            <li data-menu-id="flavor-cherry" data-menu-keywords="Single flavor Mega Tea Kit Beverage Enhancer — Cherry Kit add-in Cherry Flavor">Cherry</li>
+            <li data-menu-id="flavor-rainbow-candy" data-menu-keywords="Single flavor Mega Tea Kit Beverage Enhancer — Rainbow Candy Kit add-in Rainbow Candy Flavor">Rainbow Candy</li>
+            <li data-menu-id="flavor-cotton-candy" data-menu-keywords="Single flavor Mega Tea Kit">Cotton Candy</li>
+            <li data-menu-id="flavor-grape" data-menu-keywords="Single flavor Mega Tea Kit">Grape</li>
+            <li data-menu-id="flavor-green-apple" data-menu-keywords="Single flavor Mega Tea Kit Beverage Enhancer — Green Apple Kit add-in Green Apple Flavor">Green Apple</li>
+            <li data-menu-id="flavor-mango" data-menu-keywords="Single flavor Mega Tea Kit">Mango</li>
+            <li data-menu-id="flavor-orange" data-menu-keywords="Single flavor Mega Tea Kit">Orange</li>
+            <li data-menu-id="flavor-peach" data-menu-keywords="Single flavor Mega Tea Kit">Peach</li>
+            <li data-menu-id="flavor-papaya" data-menu-keywords="Single flavor Mega Tea Kit">Papaya</li>
+            <li data-menu-id="flavor-passionfruit" data-menu-keywords="Single flavor Mega Tea Kit">Passionfruit</li>
+            <li data-menu-id="flavor-pina-colada" data-menu-keywords="Single flavor Mega Tea Kit">Piña Colada</li>
+            <li data-menu-id="flavor-pineapple-fandango" data-menu-keywords="Single flavor Mega Tea Kit">Pineapple Fandango</li>
+            <li data-menu-id="flavor-pink-lemonade" data-menu-keywords="Single flavor Mega Tea Kit">Pink Lemonade</li>
+            <li data-menu-id="flavor-raspberry" data-menu-keywords="Single flavor Mega Tea Kit Beverage Enhancer — Raspberry Kit add-in Raspberry Flavor">Raspberry</li>
+            <li data-menu-id="flavor-tropical-fruit" data-menu-keywords="Single flavor Mega Tea Kit">Tropical Fruit</li>
+            <li data-menu-id="flavor-cucumber-lime" data-menu-keywords="Single flavor Mega Tea Kit">Cucumber Lime</li>
+            <li data-menu-id="flavor-acai-berry" data-menu-keywords="Single flavor Mega Tea Kit">Açaí Berry</li>
+            <li data-menu-id="flavor-lavender-lemon" data-menu-keywords="Single flavor Mega Tea Kit">Lavender Lemon</li>
+            <li data-menu-id="flavor-margarita" data-menu-keywords="Single flavor Mega Tea Kit">Margarita</li>
+            <li data-menu-id="flavor-limeade" data-menu-keywords="Single flavor Mega Tea Kit Beverage Enhancer — Limeade Kit add-in Limeade Flavor">Limeade</li>
+            <li data-menu-id="flavor-prickly-pear" data-menu-keywords="Single flavor Mega Tea Kit">Prickly Pear</li>
+            <li data-menu-id="flavor-hot-tamale" data-menu-keywords="Single flavor Mega Tea Kit">Hot Tamale</li>
+            <li data-menu-id="flavor-sour-blue-raspberry" data-menu-keywords="Single flavor Mega Tea Kit">Sour Blue Raspberry</li>
+            <li data-menu-id="flavor-sour-green-apple" data-menu-keywords="Single flavor Mega Tea Kit">Sour Green Apple</li>
+            <li data-menu-id="flavor-sour-blue-blast" data-menu-keywords="Single flavor Mega Tea Kit">Sour Blue Blast</li>
+            <li data-menu-id="flavor-sour-black-cherry" data-menu-keywords="Single flavor Mega Tea Kit">Sour Black Cherry</li>
+            <li data-menu-id="flavor-sour-strawberry" data-menu-keywords="Single flavor Mega Tea Kit">Sour Strawberry</li>
+            <li data-menu-id="flavor-blue-blast" data-menu-keywords="Single flavor Mega Tea Kit Beverage Enhancer — Blue Blast Kit add-in Blue Blast Flavor">Blue Blast</li>
+            <li data-menu-id="flavor-blueberry" data-menu-keywords="Single flavor Mega Tea Kit">Blueberry</li>
+            <li data-menu-id="flavor-dragon-fruit" data-menu-keywords="Single flavor Mega Tea Kit">Dragon Fruit</li>
+            <li data-menu-id="flavor-lemonade" data-menu-keywords="Single flavor Mega Tea Kit">Lemonade</li>
+            <li data-menu-id="flavor-melon" data-menu-keywords="Single flavor Mega Tea Kit">Melon</li>
+            <li data-menu-id="flavor-orange-pineapple" data-menu-keywords="Single flavor Mega Tea Kit">Orange Pineapple</li>
+            <li data-menu-id="flavor-strawberry-kiwi" data-menu-keywords="Single flavor Mega Tea Kit">Strawberry Kiwi</li>
+            <li data-menu-id="flavor-tropical-fruit-punch" data-menu-keywords="Single flavor Mega Tea Kit">Tropical Fruit Punch</li>
           </ul>
-        </div>
+        </details>
+        <details class="menu-group">
+          <summary><h4>Most popular tea recipes</h4></summary>
+          <ul class="flavor-list">
+            <li data-menu-id="tea-mai-tai" data-menu-keywords="House favorites Mega Tea Kit">Mai Tai</li>
+            <li data-menu-id="tea-on-the-beach" data-menu-keywords="House favorites Mega Tea Kit">On The Beach</li>
+            <li data-menu-id="tea-sour-patch" data-menu-keywords="House favorites Mega Tea Kit">Sour Patch</li>
+            <li data-menu-id="tea-black-widow" data-menu-keywords="House favorites Mega Tea Kit">Black Widow</li>
+            <li data-menu-id="tea-beauty-and-the-beast" data-menu-keywords="House favorites Mega Tea Kit">Beauty &amp; The Beast</li>
+            <li data-menu-id="tea-hangover-hydration" data-menu-keywords="House favorites Mega Tea Kit">Hangover/Hydration</li>
+            <li data-menu-id="tea-baywatch" data-menu-keywords="House favorites Mega Tea Kit">Baywatch</li>
+            <li data-menu-id="tea-bahama-mama" data-menu-keywords="House favorites Mega Tea Kit">Bahama Mama</li>
+            <li data-menu-id="tea-sweetheart" data-menu-keywords="House favorites Mega Tea Kit">Sweetheart</li>
+            <li data-menu-id="tea-the-swifty" data-menu-keywords="House favorites Swiftie SWIF-Tea Mega Tea Kit">The Swifty</li>
+            <li data-menu-id="tea-palm-tree" data-menu-keywords="House favorites Mega Tea Kit">Palm Tree</li>
+            <li data-menu-id="tea-watermelon-lime-chiller" data-menu-keywords="House favorites Mega Tea Kit">Watermelon Lime Chiller</li>
+            <li data-menu-id="tea-sandy-beach" data-menu-keywords="House favorites Ken and Barbie Ken &amp; Barbie Mega Tea Kit">Sandy Beach</li>
+            <li data-menu-id="tea-spring-fever" data-menu-keywords="House favorites Mega Tea Kit">Spring Fever</li>
+            <li data-menu-id="tea-shanas-crack-tea" data-menu-keywords="House favorites Mega Tea Kit">Shana&#039;s Crack Tea</li>
+          </ul>
+        </details>
+        <details class="menu-group">
+          <summary><h4>More teas &amp; seasonal favorites</h4></summary>
+          <ul class="flavor-list">
+            <li data-menu-id="tea-9-to-5" data-menu-keywords="Dolly">9 to 5</li>
+            <li data-menu-id="tea-actually-romantic" data-menu-keywords="Glitter Fab Mega Tea Kit">Actually Romantic</li>
+            <li data-menu-id="tea-all-american" data-menu-keywords="July Mega Tea Kit">All American</li>
+            <li data-menu-id="tea-backwoods-barbie" data-menu-keywords="Dolly">Backwoods Barbie</li>
+            <li data-menu-id="tea-beach-mode" data-menu-keywords="July Mega Tea Kit">Beach Mode</li>
+            <li data-menu-id="tea-beachside-mule" data-menu-keywords="May Mega Tea Kit">Beachside Mule</li>
+            <li data-menu-id="tea-berry-rip-tide" data-menu-keywords="May Mega Tea Kit">Berry Rip Tide</li>
+            <li data-menu-id="tea-berry-twilight" data-menu-keywords="Golden Hour">Berry Twilight</li>
+            <li data-menu-id="tea-black-friday" data-menu-keywords="Winter Mega Tea Kit">Black Friday</li>
+            <li data-menu-id="tea-blue-coconut-rush" data-menu-keywords="Evergreen Mega Tea Kit">Blue Coconut Rush</li>
+            <li data-menu-id="tea-bonfire" data-menu-keywords="Winter Mega Tea Kit">Bonfire</li>
+            <li data-menu-id="tea-cancelled" data-menu-keywords="Glitter Fab Mega Tea Kit">Cancelled</li>
+            <li data-menu-id="tea-candy-corn" data-menu-keywords="October Mega Tea Kit">Candy Corn</li>
+            <li data-menu-id="tea-candy-crush" data-menu-keywords="July Mega Tea Kit">Candy Crush</li>
+            <li data-menu-id="tea-cinnamon-caramel-apple" data-menu-keywords="Winter Mega Tea Kit">Cinnamon Caramel Apple</li>
+            <li data-menu-id="tea-coastal-lemonade" data-menu-keywords="May Mega Tea Kit">Coastal Lemonade</li>
+            <li data-menu-id="tea-coat-of-many-colors" data-menu-keywords="Dolly">Coat of Many Colors</li>
+            <li data-menu-id="tea-coconut-mirage" data-menu-keywords="Golden Hour">Coconut Mirage</li>
+            <li data-menu-id="tea-demogorgon" data-menu-keywords="Stranger Things Mega Tea Kit">Demogorgon</li>
+            <li data-menu-id="tea-electric-tide" data-menu-keywords="May Mega Tea Kit">Electric Tide</li>
+            <li data-menu-id="tea-elizabeth-taylor" data-menu-keywords="Glitter Fab Mega Tea Kit">Elizabeth Taylor</li>
+            <li data-menu-id="tea-fate-of-ophelia" data-menu-keywords="Glitter Fab Mega Tea Kit">Fate of Ophelia</li>
+            <li data-menu-id="tea-firecracker-fizz" data-menu-keywords="July Mega Tea Kit">Firecracker Fizz</li>
+            <li data-menu-id="tea-girl-in-the-mirror" data-menu-keywords="Megan Moroney Mega Tea Kit">Girl in the Mirror</li>
+            <li data-menu-id="tea-golden-glow-up" data-menu-keywords="Golden Hour">Golden Glow-Up</li>
+            <li data-menu-id="tea-hair-salon" data-menu-keywords="Megan Moroney Mega Tea Kit">Hair Salon</li>
+            <li data-menu-id="tea-haunted-harvest" data-menu-keywords="October Mega Tea Kit">Haunted Harvest</li>
+            <li data-menu-id="tea-heiths-hail-mary" data-menu-keywords="Sweet Breeze Mega Tea Kit">Heith&#039;s Hail Mary</li>
+            <li data-menu-id="tea-i-will-always-love-you" data-menu-keywords="Dolly">I Will Always Love You</li>
+            <li data-menu-id="tea-im-not-pretty" data-menu-keywords="Megan Moroney Mega Tea Kit">I’m Not Pretty</li>
+            <li data-menu-id="tea-island-sunrise" data-menu-keywords="May Mega Tea Kit">Island Sunrise</li>
+            <li data-menu-id="tea-islands-in-the-stream" data-menu-keywords="Dolly">Islands in the Stream</li>
+            <li data-menu-id="tea-jolene" data-menu-keywords="Dolly">Jolene</li>
+            <li data-menu-id="tea-life-of-a-showgirl" data-menu-keywords="Glitter Fab Mega Tea Kit">Life of a Showgirl</li>
+            <li data-menu-id="tea-lucky" data-menu-keywords="Megan Moroney Mega Tea Kit">Lucky</li>
+            <li data-menu-id="tea-mind-flayer" data-menu-keywords="Stranger Things Mega Tea Kit">Mind Flayer</li>
+            <li data-menu-id="tea-peach-ring" data-menu-keywords="Sweet Breeze Mega Tea Kit">Peach Ring</li>
+            <li data-menu-id="tea-pink-berry-pop" data-menu-keywords="Evergreen Mega Tea Kit">Pink Berry Pop</li>
+            <li data-menu-id="tea-pink-horizon" data-menu-keywords="Golden Hour">Pink Horizon</li>
+            <li data-menu-id="tea-pumpkin-spiced-tea" data-menu-keywords="October">Pumpkin Spiced Tea</li>
+            <li data-menu-id="tea-relax" data-menu-keywords="Specialty Peppermint Relaxation Tea Relax Peppermint">Relax Tea</li>
+            <li data-menu-id="tea-spiced-tea" data-menu-keywords="Winter Mega Tea Kit">Spiced Tea</li>
+            <li data-menu-id="tea-spring-sunrise" data-menu-keywords="Sweet Breeze Mega Tea Kit">Spring Sunrise</li>
+            <li data-menu-id="tea-sun-kissed" data-menu-keywords="July Mega Tea Kit">Sun-Kissed</li>
+            <li data-menu-id="tea-sunset-bay" data-menu-keywords="May Mega Tea Kit">Sunset Bay</li>
+            <li data-menu-id="tea-sunset-squeeze" data-menu-keywords="Golden Hour">Sunset Squeeze</li>
+            <li data-menu-id="tea-surfside-candy" data-menu-keywords="May Mega Tea Kit">Surfside Candy</li>
+            <li data-menu-id="tea-sweater-weather" data-menu-keywords="Winter Mega Tea Kit">Sweater Weather</li>
+            <li data-menu-id="tea-tennessee-orange" data-menu-keywords="Megan Moroney Mega Tea Kit">Tennessee Orange</li>
+            <li data-menu-id="tea-the-abyss" data-menu-keywords="Stranger Things Mega Tea Kit">The Abyss</li>
+            <li data-menu-id="tea-the-upside-down" data-menu-keywords="Stranger Things Mega Tea Kit">The Upside Down</li>
+            <li data-menu-id="tea-tropic-dusk" data-menu-keywords="Golden Hour">Tropic Dusk</li>
+            <li data-menu-id="tea-tropic-thunder" data-menu-keywords="July Mega Tea Kit">Tropic Thunder</li>
+            <li data-menu-id="tea-tropical-splash" data-menu-keywords="May Mega Tea Kit">Tropical Splash</li>
+            <li data-menu-id="tea-tropical-typhoon" data-menu-keywords="Sweet Breeze Mega Tea Kit">Tropical Typhoon</li>
+            <li data-menu-id="tea-wallflower" data-menu-keywords="Sweet Breeze Mega Tea Kit">Wallflower</li>
+            <li data-menu-id="tea-watermelon-wave" data-menu-keywords="Evergreen Mega Tea Kit">Watermelon Wave</li>
+            <li data-menu-id="tea-wish-list" data-menu-keywords="Glitter Fab Mega Tea Kit">Wish List</li>
+            <li data-menu-id="tea-witchs-brew" data-menu-keywords="October Mega Tea Kit">Witch’s Brew</li>
+            <li data-menu-id="tea-wonder" data-menu-keywords="Megan Moroney Mega Tea Kit Wonder Recipe">Wonder</li>
+          </ul>
+        </details>
       </article>
       <article class="menu-panel" id="protein-shakes">
         <p class="eyebrow">Sweet favorites and classics</p>
         <h3>Shakes</h3>
         <p>Made-to-order nutrition shakes in familiar dessert-inspired and fruit flavors. Ask about protein options, ingredients, or dietary preferences.</p>
         <p><a href="/products-at-home/#find-your-drink" data-track="home_shipping_page_click" data-track-location="menu_shake_home">Find a shake to make at home</a>.</p>
-        <div class="menu-group">
-          <h4>Most popular shake flavors</h4>
+        <details class="menu-group">
+          <summary><h4>Most popular shake flavors</h4></summary>
           <ul class="flavor-list">
-            <li>Peanut Butter Waffle</li>
-            <li>Cinnamon Toast Crunch</li>
-            <li>Vanilla</li>
-            <li>Captain Crunch</li>
-            <li>Cafe Latte</li>
-            <li>Caramel Mocha</li>
-            <li>Strawberry Banana</li>
-            <li>Orange Creamsicle</li>
-            <li>No Bake Cookie</li>
-            <li>Mint Chocolate Chip</li>
-            <li>Cookies &amp; Cream</li>
-            <li>Chocolate Banana</li>
-            <li>Reese’s Cheesecake</li>
-            <li>Peanut Butter Cookie</li>
-            <li>Blueberry Muffin</li>
-            <li>Apple Pie</li>
-            <li>Brownie Batter</li>
-            <li>Chunky Monkey</li>
-            <li>Reese’s Cup</li>
-            <li>Banana Bread</li>
-            <li>Wedding Cake</li>
-            <li>Cafe Mocha</li>
-            <li>Caramel Latte</li>
-            <li>Piña Colada</li>
-            <li>Lemon Blueberry</li>
-            <li>Butter Pecan</li>
-            <li>Strawberry Cheesecake</li>
-            <li>Oatmeal Cookie</li>
-            <li>Snickerdoodle</li>
-            <li>Frosted Sugar Cookie</li>
-            <li>Mango Pineapple</li>
-            <li>Chocolate Turtle</li>
-            <li>Dulce de Leche</li>
+            <li data-menu-id="shake-apple-pie" data-menu-keywords="Favorites">Apple Pie</li>
+            <li data-menu-id="shake-banana-bread" data-menu-keywords="Favorites Banana Bread Recipe">Banana Bread</li>
+            <li data-menu-id="shake-blueberry-muffin" data-menu-keywords="Favorites">Blueberry Muffin</li>
+            <li data-menu-id="shake-brownie-batter" data-menu-keywords="Favorites">Brownie Batter</li>
+            <li data-menu-id="shake-butter-pecan" data-menu-keywords="Favorites">Butter Pecan</li>
+            <li data-menu-id="shake-cafe-latte" data-menu-keywords="Favorites Cafe Latte Shake">Cafe Latte</li>
+            <li data-menu-id="shake-cafe-mocha" data-menu-keywords="Favorites Cafe Mocha Shake">Cafe Mocha</li>
+            <li data-menu-id="shake-captain-crunch" data-menu-keywords="Favorites">Captain Crunch</li>
+            <li data-menu-id="shake-caramel-latte" data-menu-keywords="Favorites Caramel Cafe Latte Caramel Latte Shake">Caramel Latte</li>
+            <li data-menu-id="shake-caramel-mocha" data-menu-keywords="Favorites Caramel Cafe Mocha Caramel Mocha Shake">Caramel Mocha</li>
+            <li data-menu-id="shake-chocolate-banana" data-menu-keywords="Favorites">Chocolate Banana</li>
+            <li data-menu-id="shake-chocolate-turtle" data-menu-keywords="Favorites">Chocolate Turtle</li>
+            <li data-menu-id="shake-chunky-monkey" data-menu-keywords="Favorites">Chunky Monkey</li>
+            <li data-menu-id="shake-cinnamon-toast-crunch" data-menu-keywords="Favorites">Cinnamon Toast Crunch</li>
+            <li data-menu-id="shake-cookies-and-cream" data-menu-keywords="Favorites">Cookies &amp; Cream</li>
+            <li data-menu-id="shake-dulce-de-leche" data-menu-keywords="Favorites">Dulce de Leche</li>
+            <li data-menu-id="shake-frosted-sugar-cookie" data-menu-keywords="Favorites">Frosted Sugar Cookie</li>
+            <li data-menu-id="shake-lemon-blueberry" data-menu-keywords="Favorites">Lemon Blueberry</li>
+            <li data-menu-id="shake-mango-pineapple" data-menu-keywords="Favorites">Mango Pineapple</li>
+            <li data-menu-id="shake-mint-chocolate-chip" data-menu-keywords="Favorites">Mint Chocolate Chip</li>
+            <li data-menu-id="shake-no-bake-cookie" data-menu-keywords="Favorites">No Bake Cookie</li>
+            <li data-menu-id="shake-oatmeal-cookie" data-menu-keywords="Favorites">Oatmeal Cookie</li>
+            <li data-menu-id="shake-orange-creamsicle" data-menu-keywords="Favorites">Orange Creamsicle</li>
+            <li data-menu-id="shake-peanut-butter-cookie" data-menu-keywords="Favorites">Peanut Butter Cookie</li>
+            <li data-menu-id="shake-peanut-butter-waffle" data-menu-keywords="Favorites">Peanut Butter Waffle</li>
+            <li data-menu-id="shake-pina-colada" data-menu-keywords="Favorites Pina Colada Shake">Piña Colada</li>
+            <li data-menu-id="shake-reeses-cheesecake" data-menu-keywords="Favorites Reeces Cheesecake">Reese&#039;s Cheesecake</li>
+            <li data-menu-id="shake-reeses-cup" data-menu-keywords="Favorites Reeces Cup">Reese&#039;s Cup</li>
+            <li data-menu-id="shake-snickerdoodle" data-menu-keywords="Favorites">Snickerdoodle</li>
+            <li data-menu-id="shake-strawberry-banana" data-menu-keywords="Favorites">Strawberry Banana</li>
+            <li data-menu-id="shake-strawberry-cheesecake" data-menu-keywords="Favorites">Strawberry Cheesecake</li>
+            <li data-menu-id="shake-vanilla" data-menu-keywords="Favorites">Vanilla</li>
+            <li data-menu-id="shake-wedding-cake" data-menu-keywords="Favorites">Wedding Cake</li>
           </ul>
-        </div>
+        </details>
+        <details class="menu-group">
+          <summary><h4>More shakes</h4></summary>
+          <ul class="flavor-list">
+            <li data-menu-id="shake-maple-long-jon" data-menu-keywords="Counter list">Maple Long Jon</li>
+            <li data-menu-id="shake-orange-cinnamon-roll" data-menu-keywords="Counter list">Orange Cinnamon Roll</li>
+            <li data-menu-id="shake-the-elvis" data-menu-keywords="Counter list">The Elvis</li>
+          </ul>
+        </details>
+      </article>
+      <article class="menu-panel" id="protein-coffee">
+        <p class="eyebrow">Iced or blended</p>
+        <h3>Protein coffee</h3>
+        <p>Choose iced coffee or try one of our blended lattes and mochas.</p>
+        <details class="menu-group">
+          <summary><h4>Iced coffee</h4></summary>
+          <ul class="flavor-list">
+            <li data-menu-id="iced-coffee-caramel-macchiato" data-menu-keywords="Protein iced">Caramel Macchiato</li>
+            <li data-menu-id="iced-coffee-house-blend" data-menu-keywords="Protein iced">House Blend</li>
+            <li data-menu-id="iced-coffee-mocha" data-menu-keywords="Protein iced Iced Mocha">Mocha</li>
+          </ul>
+        </details>
+        <details class="menu-group">
+          <summary><h4>Blended coffee</h4></summary>
+          <ul class="flavor-list">
+            <li data-menu-id="blended-coffee-cafe-latte" data-menu-keywords="Lattes Blended Cafe Latte">Cafe Latte</li>
+            <li data-menu-id="blended-coffee-cafe-mocha" data-menu-keywords="Mochas Blended Cafe Mocha">Cafe Mocha</li>
+            <li data-menu-id="blended-coffee-cafe-mocha-madness" data-menu-keywords="Mochas Mocha Madness">Cafe Mocha Madness</li>
+            <li data-menu-id="blended-coffee-caramel-creme" data-menu-keywords="Lattes">Caramel Creme</li>
+            <li data-menu-id="blended-coffee-caramel-mocha" data-menu-keywords="Mochas Caramel Cafe Mocha Blended Caramel Mocha">Caramel Mocha</li>
+            <li data-menu-id="blended-coffee-chai-latte" data-menu-keywords="Lattes">Chai Latte</li>
+            <li data-menu-id="blended-coffee-cinnamon-roll" data-menu-keywords="Lattes Cinnamon Roll Latte">Cinnamon Roll</li>
+            <li data-menu-id="blended-coffee-lemon-bar-cream" data-menu-keywords="Lattes">Lemon Bar Cream</li>
+            <li data-menu-id="blended-coffee-pumpkin-spice-latte" data-menu-keywords="Lattes Blended Pumpkin Spice Latte">Pumpkin Spice Latte</li>
+            <li data-menu-id="blended-coffee-white-chocolate-mocha" data-menu-keywords="Mochas">White Chocolate Mocha</li>
+          </ul>
+        </details>
       </article>
       <article class="menu-panel" id="more-favorites">
-        <p class="eyebrow">More ways to Spartan</p>
-        <h3>Coffee, kids &amp; custom drinks</h3>
-        <p>Ask about protein coffee, kid-friendly drinks, special-menu recipes, and a custom flavor combination made for you.</p>
-        <div class="menu-group">
-          <h4>Also available</h4>
+        <p class="eyebrow">More choices</p>
+        <h3>Snacks, extras &amp; more</h3>
+        <p>Ask our team about custom drinks, available flavors and which extras go with your order.</p>
+        <details class="menu-group">
+          <summary><h4>Special requests</h4></summary>
           <ul class="flavor-list">
-            <li>Protein coffee</li>
             <li>Kid-friendly drinks</li>
             <li>Low/no-caffeine options</li>
-            <li>Special-menu recipes</li>
             <li>Custom flavor combinations</li>
           </ul>
-        </div>
+        </details>
+        <details class="menu-group">
+          <summary><h4>Protein snacks</h4></summary>
+          <ul class="flavor-list">
+            <li data-menu-id="food-protein-balls" data-menu-keywords="Snacks Protein Bites">Daily Protein Balls</li>
+            <li data-menu-id="food-protein-waffle" data-menu-keywords="Snacks Protein Waffle Protein Waffles Waffles">Protein Meal Waffle</li>
+          </ul>
+        </details>
+        <details class="menu-group">
+          <summary><h4>Sports &amp; workout options</h4></summary>
+          <ul class="flavor-list">
+            <li data-menu-id="sport-advanced-hydration-cr7" data-menu-keywords="Sport Advanced Hydration">Advanced Hydration (CR7)</li>
+            <li data-menu-id="sport-bcaas" data-menu-keywords="Sport">BCAAs</li>
+            <li data-menu-id="sport-creatine" data-menu-keywords="Sport">Creatine</li>
+            <li data-menu-id="sport-pre-workout-prepare" data-menu-keywords="Sport Pre Workout">Pre-Workout (Prepare)</li>
+            <li data-menu-id="sport-sport-workout-shake" data-menu-keywords="Sport">Sport/Workout Shake</li>
+          </ul>
+        </details>
+        <details class="menu-group">
+          <summary><h4>To-Go Tea packets</h4></summary>
+          <ul class="flavor-list">
+            <li data-menu-id="packet-chai" data-menu-keywords="To-Go Chai Tea Packet Herbal Tea Concentrate — Chai Kit add-in">Chai To-Go</li>
+            <li data-menu-id="packet-lemon" data-menu-keywords="To-Go Lemon Tea Packet Herbal Tea Concentrate — Lemon Kit add-in">Lemon To-Go</li>
+            <li data-menu-id="packet-peach" data-menu-keywords="To-Go Peach Tea Packet Herbal Tea Concentrate — Peach Kit add-in">Peach To-Go</li>
+            <li data-menu-id="packet-raspberry" data-menu-keywords="To-Go Raspberry Tea Packet Herbal Tea Concentrate — Raspberry Kit add-in">Raspberry To-Go</li>
+            <li data-menu-id="packet-sweet-ginger" data-menu-keywords="To-Go Sweet Ginger Tea Packet Herbal Tea Concentrate — Sweet Ginger Kit add-in">Sweet Ginger To-Go</li>
+          </ul>
+        </details>
+        <details class="menu-group">
+          <summary><h4>Mix-ins &amp; coffee extras</h4></summary>
+          <ul class="flavor-list">
+            <li data-menu-id="extra-fiber" data-menu-keywords="Mix-ins Fiber">Active Fiber Complex</li>
+            <li data-menu-id="extra-coffee-caramel" data-menu-keywords="Coffee extras Caramel Coffee">Caramel</li>
+            <li data-menu-id="extra-immunity" data-menu-keywords="Mix-ins Immunity">Immunity Essentials</li>
+            <li data-menu-id="extra-coffee-pumpkin-spice" data-menu-keywords="Coffee extras Pumpkin Spice Coffee">Pumpkin Spice</li>
+            <li data-menu-id="extra-probiotic" data-menu-keywords="Mix-ins Probiotic">Simply Probiotic</li>
+          </ul>
+        </details>
+        <details class="menu-group">
+          <summary><h4>Mega Tea Kit add-ins</h4></summary>
+          <ul class="flavor-list">
+            <li data-menu-id="extra-aloe-cranberry" data-menu-keywords="Kit options Kit add-in">Aloe — Cranberry</li>
+            <li data-menu-id="extra-aloe-mandarin" data-menu-keywords="Kit options Kit add-in">Aloe — Mandarin</li>
+            <li data-menu-id="extra-aloe-mango" data-menu-keywords="Kit options Kit add-in">Aloe — Mango</li>
+            <li data-menu-id="extra-beauty-booster-strawberry-lemonade" data-menu-keywords="Kit options Kit add-in Strawberry Lemonade">Beauty Booster — Strawberry Lemonade</li>
+            <li data-menu-id="extra-beauty-booster-unflavored" data-menu-keywords="Kit options Kit add-in Unflavored Beauty">Beauty Booster — Unflavored</li>
+            <li data-menu-id="extra-cr7-drive-packet" data-menu-keywords="Kit options Kit add-in CR7 Drive">CR7 Drive Packet</li>
+            <li data-menu-id="extra-h3o-orangeade-packet" data-menu-keywords="Kit options Kit add-in H3O Orangeade">H3O Orangeade Packet</li>
+            <li data-menu-id="extra-liftoff-stick-lime" data-menu-keywords="Kit options Kit add-in Liftoff Lime">Liftoff Stick — Lime</li>
+            <li data-menu-id="extra-liftoff-stick-orange" data-menu-keywords="Kit options Kit add-in Liftoff Orange">Liftoff Stick — Orange</li>
+            <li data-menu-id="extra-liftoff-stick-pomegranate" data-menu-keywords="Kit options Kit add-in Liftoff Pomegranate">Liftoff Stick — Pomegranate</li>
+            <li data-menu-id="extra-liftoff-stick-tropical" data-menu-keywords="Kit options Kit add-in Liftoff Tropical">Liftoff Stick — Tropical</li>
+            <li data-menu-id="extra-n-r-g-tea-packet-original" data-menu-keywords="Kit options Kit add-in NRG Original">N-R-G Tea Packet — Original</li>
+            <li data-menu-id="extra-n-r-g-tea-select-packet-passionfruit-hibiscus" data-menu-keywords="Kit options Kit add-in NRG Passionfruit">N-R-G Tea Select Packet — Passionfruit Hibiscus</li>
+            <li data-menu-id="extra-plant-based-greens-booster-packet" data-menu-keywords="Kit options Kit add-in Greens Booster">Plant-Based Greens Booster Packet</li>
+            <li data-menu-id="extra-prepare-tropical-mango" data-menu-keywords="Kit options Kit add-in">Prepare — Tropical Mango</li>
+          </ul>
+        </details>
+      </article>
+      <article class="menu-panel" id="past-menus">
+        <p class="eyebrow">Check before ordering</p>
+        <h3>Past menus</h3>
+        <p>Remember one of these? Call to ask if we can make it today.</p>
+        <details class="menu-group">
+          <summary><h4>Past teas</h4></summary>
+          <ul class="flavor-list">
+            <li data-menu-id="past-tea-apple" data-menu-keywords="Past menus">Apple</li>
+            <li data-menu-id="past-tea-apple-spice" data-menu-keywords="Past menus">Apple Spice</li>
+            <li data-menu-id="past-tea-bad-blood" data-menu-keywords="Past menus">Bad Blood</li>
+            <li data-menu-id="past-tea-beach-bum" data-menu-keywords="Past menus">Beach Bum</li>
+            <li data-menu-id="past-tea-beauty-queen-barbie" data-menu-keywords="Past menus Beauty Queen Barbie">Beauty Queen (Barbie)</li>
+            <li data-menu-id="past-tea-berry-breeze" data-menu-keywords="Past menus">Berry Breeze</li>
+            <li data-menu-id="past-tea-blackberry-lemonade" data-menu-keywords="Past menus">Blackberry Lemonade</li>
+            <li data-menu-id="past-tea-blue-hawaiian" data-menu-keywords="Past menus">Blue Hawaiian</li>
+            <li data-menu-id="past-tea-blueberry-blast" data-menu-keywords="Past menus">Blueberry Blast</li>
+            <li data-menu-id="past-tea-buddy-the-elf" data-menu-keywords="Past menus">Buddy the Elf</li>
+            <li data-menu-id="past-tea-cactus-cooler" data-menu-keywords="Past menus">Cactus Cooler</li>
+            <li data-menu-id="past-tea-caramel-glow" data-menu-keywords="Past menus">Caramel Glow</li>
+            <li data-menu-id="past-tea-cherry-pom" data-menu-keywords="Past menus">Cherry Pom</li>
+            <li data-menu-id="past-tea-christmas-crack" data-menu-keywords="Past menus">Christmas Crack</li>
+            <li data-menu-id="past-tea-cranberry-orange" data-menu-keywords="Past menus">Cranberry Orange</li>
+            <li data-menu-id="past-tea-crazy-in-love" data-menu-keywords="Past menus">Crazy In Love</li>
+            <li data-menu-id="past-tea-cupids-crush" data-menu-keywords="Past menus">Cupid’s Crush</li>
+            <li data-menu-id="past-tea-fun-flirty" data-menu-keywords="Past menus">Fun &amp; Flirty</li>
+            <li data-menu-id="past-tea-ginger-me-timbers" data-menu-keywords="Past menus">Ginger Me Timbers</li>
+            <li data-menu-id="past-tea-golden-autumn" data-menu-keywords="Past menus">Golden Autumn</li>
+            <li data-menu-id="past-tea-hocus-pocus" data-menu-keywords="Past menus">Hocus Pocus</li>
+            <li data-menu-id="past-tea-holiday-punch" data-menu-keywords="Past menus">Holiday Punch</li>
+            <li data-menu-id="past-tea-holly-jolly" data-menu-keywords="Past menus">Holly Jolly</li>
+            <li data-menu-id="past-tea-hot-bod-summer" data-menu-keywords="Past menus">Hot Bod Summer</li>
+            <li data-menu-id="past-tea-hot-spice" data-menu-keywords="Past menus">Hot Spice</li>
+            <li data-menu-id="past-tea-island-glow" data-menu-keywords="Past menus">Island Glow</li>
+            <li data-menu-id="past-tea-jack-frost" data-menu-keywords="Past menus">Jack Frost</li>
+            <li data-menu-id="past-tea-libra-love" data-menu-keywords="Past menus">Libra Love</li>
+            <li data-menu-id="past-tea-love-potion" data-menu-keywords="Past menus">Love Potion</li>
+            <li data-menu-id="past-tea-lover" data-menu-keywords="Past menus">Lover</li>
+            <li data-menu-id="past-tea-lucky-clover" data-menu-keywords="Past menus">Lucky Clover</li>
+            <li data-menu-id="past-tea-malibu-barbie" data-menu-keywords="Past menus">Malibu Barbie</li>
+            <li data-menu-id="past-tea-mango-dragonfire" data-menu-keywords="Past menus">Mango Dragonfire</li>
+            <li data-menu-id="past-tea-mardi-gras" data-menu-keywords="Past menus">Mardi Gras</li>
+            <li data-menu-id="past-tea-mermaid-punch" data-menu-keywords="Past menus">Mermaid Punch</li>
+            <li data-menu-id="past-tea-miami-beach" data-menu-keywords="Past menus">Miami Beach</li>
+            <li data-menu-id="past-tea-miami-vice" data-menu-keywords="Past menus">Miami Vice</li>
+            <li data-menu-id="past-tea-mistletoe" data-menu-keywords="Past menus">Mistletoe</li>
+            <li data-menu-id="past-tea-orange-chai" data-menu-keywords="Past menus">Orange Chai</li>
+            <li data-menu-id="past-tea-orange-pom-pom" data-menu-keywords="Past menus">Orange Pom Pom</li>
+            <li data-menu-id="past-tea-orange-sunrise" data-menu-keywords="Past menus">Orange Sunrise</li>
+            <li data-menu-id="past-tea-peach-blossom" data-menu-keywords="Past menus">Peach Blossom</li>
+            <li data-menu-id="past-tea-pineapple-punch" data-menu-keywords="Past menus">Pineapple Punch</li>
+            <li data-menu-id="past-tea-pineapple-strawberry" data-menu-keywords="Past menus">Pineapple Strawberry</li>
+            <li data-menu-id="past-tea-pinky-promise" data-menu-keywords="Past menus">Pinky Promise</li>
+            <li data-menu-id="past-tea-pomberry" data-menu-keywords="Past menus">Pomberry</li>
+            <li data-menu-id="past-tea-pot-of-gold" data-menu-keywords="Past menus">Pot of Gold</li>
+            <li data-menu-id="past-tea-pumpkin-dusk" data-menu-keywords="Past menus">Pumpkin Dusk</li>
+            <li data-menu-id="past-tea-red-hot" data-menu-keywords="Past menus">Red Hot</li>
+            <li data-menu-id="past-tea-rudolph" data-menu-keywords="Past menus">Rudolph</li>
+            <li data-menu-id="past-tea-shamrock-splash" data-menu-keywords="Past menus">Shamrock Splash</li>
+            <li data-menu-id="past-tea-sherbet-swirl" data-menu-keywords="Past menus">Sherbet Swirl</li>
+            <li data-menu-id="past-tea-snowball" data-menu-keywords="Past menus">Snowball</li>
+            <li data-menu-id="past-tea-solar-flare" data-menu-keywords="Past menus">Solar Flare</li>
+            <li data-menu-id="past-tea-soulmate" data-menu-keywords="Past menus">Soulmate</li>
+            <li data-menu-id="past-tea-sour-about-it" data-menu-keywords="Past menus">Sour About It</li>
+            <li data-menu-id="past-tea-starburst" data-menu-keywords="Past menus">Starburst</li>
+            <li data-menu-id="past-tea-starlight" data-menu-keywords="Past menus">Starlight</li>
+            <li data-menu-id="past-tea-strawberry-pina-colada" data-menu-keywords="Past menus">Strawberry / Piña Colada</li>
+            <li data-menu-id="past-tea-strawberry-daiquiri" data-menu-keywords="Past menus">Strawberry Daiquiri</li>
+            <li data-menu-id="past-tea-strawberry-watermelon" data-menu-keywords="Past menus">Strawberry Watermelon</li>
+            <li data-menu-id="past-tea-summer-daze" data-menu-keywords="Past menus">Summer Daze</li>
+            <li data-menu-id="past-tea-sunset-cream" data-menu-keywords="Past menus">Sunset Cream</li>
+            <li data-menu-id="past-tea-sunset-splash" data-menu-keywords="Past menus">Sunset Splash</li>
+            <li data-menu-id="past-tea-sweet-tart" data-menu-keywords="Past menus">Sweet Tart</li>
+            <li data-menu-id="past-tea-tropical-storm" data-menu-keywords="Past menus">Tropical Storm</li>
+            <li data-menu-id="past-tea-twilight-ember" data-menu-keywords="Past menus">Twilight Ember</li>
+            <li data-menu-id="past-tea-watermelon-crawl" data-menu-keywords="Past menus">Watermelon Crawl</li>
+            <li data-menu-id="past-tea-watermelon-jolly-rancher" data-menu-keywords="Past menus">Watermelon Jolly Rancher</li>
+            <li data-menu-id="past-tea-watermelon-thunder" data-menu-keywords="Past menus">Watermelon Thunder</li>
+            <li data-menu-id="past-tea-wildflower-fizz" data-menu-keywords="Past menus">Wildflower Fizz</li>
+            <li data-menu-id="past-tea-xoxo" data-menu-keywords="Past menus X O X O">XOXO</li>
+          </ul>
+        </details>
+        <details class="menu-group">
+          <summary><h4>Past shakes</h4></summary>
+          <ul class="flavor-list">
+            <li data-menu-id="past-shake-almond-joy" data-menu-keywords="Past menus">Almond Joy</li>
+            <li data-menu-id="past-shake-bit-o-honey" data-menu-keywords="Past menus">Bit O’ Honey</li>
+            <li data-menu-id="past-shake-butterfinger" data-menu-keywords="Past menus">Butterfinger</li>
+            <li data-menu-id="past-shake-caramel-brulee-latte" data-menu-keywords="Past menus">Caramel Brulee Latte</li>
+            <li data-menu-id="past-shake-cardigan" data-menu-keywords="Past menus">Cardigan</li>
+            <li data-menu-id="past-shake-chocolate" data-menu-keywords="Past menus">Chocolate</li>
+            <li data-menu-id="past-shake-chocolate-covered-strawberry" data-menu-keywords="Past menus">Chocolate Covered Strawberry</li>
+            <li data-menu-id="past-shake-cinnamon-dulce-latte" data-menu-keywords="Past menus">Cinnamon Dulce Latte</li>
+            <li data-menu-id="past-shake-enchanted" data-menu-keywords="Past menus">Enchanted</li>
+            <li data-menu-id="past-shake-fearless" data-menu-keywords="Past menus">Fearless</li>
+            <li data-menu-id="past-shake-gingerbread-cookie" data-menu-keywords="Past menus">Gingerbread Cookie</li>
+            <li data-menu-id="past-shake-iced-sugar-cookie-w-sprinkles" data-menu-keywords="Past menus">Iced Sugar Cookie w/Sprinkles</li>
+            <li data-menu-id="past-shake-maple-waffle" data-menu-keywords="Past menus">Maple Waffle</li>
+            <li data-menu-id="past-shake-mint-to-be-mocha" data-menu-keywords="Past menus">Mint-To-Be-Mocha</li>
+            <li data-menu-id="past-shake-orange-banana" data-menu-keywords="Past menus">Orange Banana</li>
+            <li data-menu-id="past-shake-peanut-brittle" data-menu-keywords="Past menus">Peanut Brittle</li>
+            <li data-menu-id="past-shake-pecan-pie" data-menu-keywords="Past menus">Pecan Pie</li>
+            <li data-menu-id="past-shake-peppermint-mocha" data-menu-keywords="Past menus">Peppermint Mocha</li>
+            <li data-menu-id="past-shake-pink-power" data-menu-keywords="Past menus">Pink Power</li>
+            <li data-menu-id="past-shake-pumpkin-banana-bread" data-menu-keywords="Past menus">Pumpkin Banana Bread</li>
+            <li data-menu-id="past-shake-pumpkin-caramel" data-menu-keywords="Past menus">Pumpkin Caramel</li>
+            <li data-menu-id="past-shake-pumpkin-spice-latte" data-menu-keywords="Past menus">Pumpkin Spice Latte</li>
+            <li data-menu-id="past-shake-red-velvet-cake" data-menu-keywords="Past menus">Red Velvet Cake</li>
+            <li data-menu-id="past-shake-smores" data-menu-keywords="Past menus">S’mores</li>
+            <li data-menu-id="past-shake-tropical-twist" data-menu-keywords="Past menus">Tropical Twist</li>
+            <li data-menu-id="past-shake-wild-berry" data-menu-keywords="Past menus">Wild Berry</li>
+          </ul>
+        </details>
+        <details class="menu-group">
+          <summary><h4>Past coffees</h4></summary>
+          <ul class="flavor-list">
+            <li data-menu-id="past-coffee-caramel-latte" data-menu-keywords="Past menus Caramel Cafe Latte">Caramel Latte</li>
+            <li data-menu-id="past-coffee-cinnamon-chai-latte" data-menu-keywords="Past menus">Cinnamon Chai Latte</li>
+            <li data-menu-id="past-coffee-irish-cream" data-menu-keywords="Past menus">Irish Cream</li>
+            <li data-menu-id="past-coffee-maple-pecan-protein-coffee" data-menu-keywords="Past menus Maple Pecan Coffee">Maple Pecan Protein Coffee</li>
+            <li data-menu-id="past-coffee-pumpkin-caramel-latte" data-menu-keywords="Past menus">Pumpkin Caramel Latte</li>
+          </ul>
+        </details>
       </article>
     </div>
-    <p class="menu-note">Recipes remain on our menu. Individual ingredients and add-ins can occasionally be unavailable, so call ahead if you need a specific combination.</p>
+    <p class="menu-note">Looking for a custom drink or an old favorite? Call ahead to check ingredients and availability. <a href="tel:+19189289755" data-track="call_click" data-track-location="menu_search">Call (918) 928-9755</a></p>
     <!-- MENU_DATA_END -->
         </div>
       </section>
@@ -352,8 +641,8 @@
           <article class="intent-card">
             <p class="eyebrow">At home</p>
             <h2>Making drinks at home?</h2>
-            <p>Pick up a single-serving <a href="/#mega-tea-kits" data-track="mega_tea_kits_view_click" data-track-location="menu_next_step">Mega Tea Kit</a> in Bixby, or shop full-size products for home delivery.</p>
-            <a class="button button-secondary" href="/products-at-home/" data-track="home_shipping_page_click" data-track-location="menu_next_step">See shipped products</a>
+            <p>Find a recipe, shop full-size products for home delivery or pick up a single-serving <a href="/#mega-tea-kits" data-track="mega_tea_kits_view_click" data-track-location="menu_next_step">Mega Tea Kit</a> in Bixby.</p>
+            <a class="button button-secondary" href="/products-at-home/" data-track="home_shipping_page_click" data-track-location="menu_next_step">Explore recipes &amp; products</a>
           </article>
           <article class="intent-card">
             <p class="eyebrow">Visit</p>
@@ -376,7 +665,7 @@
             <h3>Explore</h3>
             <div class="footer-links">
               <a href="/">Home</a>
-              <a href="/products-at-home/">Products shipped to you</a>
+              <a href="/products-at-home/">Make at home</a>
               <a href="/#faq">FAQs</a>
             </div>
           </div>
@@ -402,6 +691,6 @@
       <a class="primary" href="/?claim=first-drink#first-visit" data-track="first_visit_page_click" data-track-location="mobile_bar" aria-label="VIP invite: sign up for emails to see your prepared drink offer">VIP invite</a>
     </nav>
 
-    <script src="../assets/site.js?v=20261231b" defer></script>
+    <script src="../assets/site.js?v=20270101a" defer></script>
   </body>
 </html>

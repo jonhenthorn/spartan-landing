@@ -30,7 +30,7 @@ for (const [page, source] of pageSources) {
   // The $2 menu add-ins are prices, not a social coupon.
   const publicCopy = source.replace(/%25|&#37;/gi, "%").replace(/%24|&#36;|&dollar;/gi, "$");
   assert.doesNotMatch(publicCopy,
-    /\b50\s*(?:%|percent\b)|\bhalf[- ](?:off|price)\b|(?<!\+)\$\s*2(?:\.00)?(?![\d.])|TEA2OFF|\b(?:BOGO|free (?:drink|tea|shake))\b/i,
+    /\b50\s*(?:%|percent\b)|\bhalf[- ](?:off|price)\b|(?<!\+)\$\s*2(?:\.00)?(?![\d.]|,\d{3}\b)|TEA2OFF|\b(?:BOGO|free (?:drink|tea|shake))\b/i,
     page + " must invite a request without advertising a local discount");
   assert.doesNotMatch(publicCopy, /\/_rewards\/(?:tea|new-year)\b/i,
     page + " must direct social claims through the original message");
@@ -179,15 +179,15 @@ assert.match(homepage, /A Bixby favorite since 2016/);
 assert.match(homepage, /protein shakes and other made-to-order nutrition shakes/);
 assert.match(homepage, /Visit Spartan Nutrition in Bixby—at 151st &amp; Memorial\./);
 assert.match(homepage, /\(918\) 928-9755/);
-assert.match(homepage, /<p class="eyebrow">Latest Release<\/p>/);
+assert.match(homepage, /<p class="eyebrow">Featured menu<\/p>/);
 assert.match(homepage, /<h2>Megan Moroney Menu<\/h2>/);
-assert.doesNotMatch(homepage, /Golden Hour|Sunset Squeeze/);
+assert.doesNotMatch(homepage.split("<!-- SPECIAL_MENU_DATA_START -->")[1].split("<!-- SPECIAL_MENU_DATA_END -->")[0], /Golden Hour|Sunset Squeeze/);
 assert.match(homepage, /Your new favorite drink is/);
 assert.match(homepage, /Hot or iced energy teas/);
 assert.doesNotMatch(homepage, /Bright, cold/);
 assert.match(homepage, /small \(16 oz\), medium \(24 oz\) and large \(32 oz\)/);
 assert.match(homepage, /served near 151st &amp; Memorial in Bixby/);
-assert.match(homepage, /<li>Original<\/li>/);
+assert.match(homepage, /<li data-menu-id="tea-plain-original-tea" [^>]*>Plain Original Tea<\/li>/);
 assert.match(homepage, /immunity-support/);
 assert.match(homepage, /More than drinks/);
 assert.match(homepage, /https:\/\/cash\.app\/\$spartannutritionok/);
@@ -217,6 +217,7 @@ for (const faqQuestion of [
 ]) {
   assert.ok(homepage.includes(faqQuestion), `Original FAQ question was not restored: ${faqQuestion}`);
 }
+const searchableMenu = homepage.split("<!-- MENU_DATA_START -->")[1].split("<!-- MENU_DATA_END -->")[0];
 for (const flavor of [
   "Rainbow Candy",
   "Pineapple Fandango",
@@ -224,11 +225,11 @@ for (const flavor of [
   "Prickly Pear",
   "Sour Black Cherry"
 ]) {
-  assert.ok(homepage.includes(`<li>${flavor}</li>`), `Our menu is missing flavor: ${flavor}`);
+  assert.ok(searchableMenu.includes(`>${flavor}</li>`), `Our menu is missing flavor: ${flavor}`);
 }
 
 const menu = JSON.parse(await read("data/menu.json"));
-assert.equal(menu.specialMenu.eyebrow, "Latest Release");
+assert.equal(menu.specialMenu.eyebrow, "Featured menu");
 assert.equal(menu.specialMenu.title, "Megan Moroney Menu");
 assert.equal(menu.specialMenu.image, "assets/current-release-menu.webp");
 assert.equal(menu.specialMenu.imageWidth, 989);
@@ -244,9 +245,9 @@ assert.equal(
   "All menu-page offer links must open the existing coupon form directly"
 );
 assert.doesNotMatch(menuPage, /href="\/#first-visit"/);
-assert.match(menuPage, /<p class="eyebrow">Latest Release<\/p>/);
+assert.match(menuPage, /<p class="eyebrow">Featured menu<\/p>/);
 assert.match(menuPage, /<h2>Megan Moroney Menu<\/h2>/);
-assert.match(menuPage, /<li>Original<\/li>/);
+assert.match(menuPage, /<li data-menu-id="tea-plain-original-tea" [^>]*>Plain Original Tea<\/li>/);
 assert.match(menuPage, /href="\/products-at-home\/"/);
 for (const page of [homepage, menuPage]) {
   assert.match(page, />Our menu</);
@@ -259,7 +260,7 @@ for (const page of [homepage, menuPage]) {
 }
 assert.match(homepage, /the recipes are not limited to that promotion/);
 
-assert.match(productsPage, /<title>Tea &amp; Shake Products for Home Delivery \| Spartan Nutrition<\/title>/);
+assert.match(productsPage, /<title>At Home: Recipes &amp; Ingredients \| Spartan Nutrition<\/title>/);
 assert.match(productsPage, /<h1>Make your Spartan favorites at home\.<\/h1>/);
 assert.match(productsPage, /Full-size products for home delivery/);
 assert.ok(productsPage.includes('id="find-your-drink"'));
@@ -303,7 +304,7 @@ assert.doesNotMatch(recipeTemplate, /\bchecked\b|type="tel"|coupon_claim|action=
 assert.ok(recipeTemplate.includes(homepage.match(/<label for="email-consent">\s*([^<]+?)\s*<\/label>/)[1]));
 const finderScript = await read("assets/recipes.js");
 new Function(finderScript);
-for (const file of ["assets/recipes.css", "assets/recipes.js"]) {
+for (const file of ["assets/recipes.css", "assets/recipes.js", "assets/wellness.js"]) {
   const digest = createHash("sha256").update(await read(file)).digest("hex").slice(0, 12);
   assert.ok(productsPage.includes(`"../${file}?v=${digest}"`), `Update ${file} cache key to ${digest}`);
 }
@@ -333,7 +334,15 @@ assert.equal(new Set(linksByCode.map(([,id]) => id)).size, 94);
 for (const [,id] of linksByCode) assert.ok(recipeNames.some(d => d.id === id && !d.historical), id);
 assert.equal(createHash("sha256").update(JSON.stringify(linksByCode)).digest("hex"),
   "2baee538a8b1ac227d912dfa3ec44c2167db5ce6b6de38c2cd22dbfa1545c444", "Verify published code assignments");
-assert.ok(productsPage.includes('type="button" class="recipe-link" id="recipe-copy"'));
+assert.ok(homepage.includes('<a href="/products-at-home/">At Home</a>'));
+assert.ok(homepage.includes('<article class="action-card" id="at-home">'));
+assert.doesNotMatch(productsPage, /recipe-(?:copy|copied|manual|share|url)\b|Copy recipe link|\.pdf\b/i);
+assert.doesNotMatch(finderScript, /clipboard|\.pdf\b/i);
+assert.match(recipeTemplate, /<input [^>]*type="email"[^>]*required/);
+for (const href of ["mailto:bixbynutrition@gmail.com", "tel:+19189289755",
+  "https://ig.me/m/bixbyspartannutrition", "https://m.me/bixbyspartannutrition"]) {
+  assert.ok(productsPage.split('id="ask-spartan">')[1].split("</div>")[0].includes('href="' + href + '"'));
+}
 // Social replies stay in the fragment until the first script narrows them
 // to a known public recipe code. The tag loader must see only the safe URL.
 const recipeBoot = new vm.Script(productsPage.match(/<script>([\s\S]*?)<\/script>/)[1]);
@@ -364,7 +373,9 @@ assert.equal(recipeLanding("?recipe=choose&recipe=choose&via=x#recipe=R101"), "?
 assert.equal(recipeLanding("?recipe=choose&via=ig#recipe=private", true), undefined);
 assert.equal(recipeLanding("?recipe=choose&via=ig#recipe%3D%7B%7Blast_input_text%7D%7D"), "?recipe=choose&via=ig#find-your-drink");
 assert.equal(recipeLanding("#member-savings"), "#member-savings");
-assert.ok(finderScript.includes('"https://spartandrink.com/products-at-home/?recipe=" + d.id + "#find-your-drink"'));
+assert.ok(finderScript.includes('drinks.find(d => d.id === id && hasPDF(d))'));
+const namesDigest = createHash("sha256").update(await read("assets/recipe-names.json")).digest("hex").slice(0,12);
+assert.ok(finderScript.includes("/assets/recipe-names.json?v=" + namesDigest));
 for (const type of ["food","add-in","workout"]) assert.ok(productsPage.includes('data-filter="'+type+'"'));
 assert.equal(recipeNames.filter(d=>d.aliases.includes("Mega Tea Kit")).length,112);
 assert.equal(recipeNames.filter(d=>d.aliases.includes("Kit add-in")).length,30);
@@ -386,7 +397,7 @@ for (const page of [menuPage, productsPage]) {
   assert.match(page, /href="\/#mega-tea-kits" data-track="mega_tea_kits_view_click"/);
 }
 assert.match(menuPage, /data-track="first_visit_page_click" data-track-location="menu_header">VIP invite<\/a>/);
-assert.match(productsPage, /data-track="first_visit_page_click" [^>]*>Spartan VIP · In store<\/a>/);
+assert.match(productsPage, /data-track="first_visit_page_click" [^>]*>In-store VIP<\/a>/);
 assert.doesNotMatch(productsPage, /50% off/);
 assert.match(productsPage, /data-track="home_delivery_click" data-track-location="member_savings"/);
 assert.match(productsPage, /data-track="home_delivery_click"/);
@@ -402,7 +413,49 @@ assert.match(productsPage, /https:\/\/get-started\.herbalife\.com\/en-us\/u\/loy
 assert.match(productsPage, /https:\/\/www\.herbalife\.com\/en-us\/footer\/herbalife-privacy-policy/);
 assert.match(productsPage, /Spartan does not pack or ship these orders\./);
 assert.doesNotMatch(productsPage, /connect\.facebook\.net|fbq\(/);
-assert.doesNotMatch(productsPage, /\$19\.95|15% off/);
+// Only the named U.S. Wellness Rewards program can show its fee and tier rates.
+assert.doesNotMatch(productsPage.replace(membership, ""), /\$19\.95|\b(?:15|20|25|35)%/);
+assert.match(membership, /Herbalife Wellness Rewards VIP · Optional paid upgrade/);
+assert.match(membership, /\$19\.95 annual fee/);
+assert.match(membership, /15% off/);
+assert.match(membership, /Silver is 25% after \$500.*Gold is 35% after \$2,500/);
+assert.match(membership, /limited to 20%/);
+assert.ok(productsPage.includes('href="#savings-calculator">Savings calculator</a>'));
+assert.equal(recipeLanding("?recipe=choose&via=ig#savings-calculator"), "?recipe=choose&via=ig#savings-calculator");
+const calculator = await read("assets/wellness.js");
+assert.doesNotMatch(calculator, /fetch\(|XMLHttpRequest|sendBeacon|\.cookie|localStorage|sessionStorage|fbq\(|gtag\(|dataLayer|console\./);
+{
+  // Exercise the shipped calculator, including rounding, the fee and the free
+  // plan's own subscription discount. No network or browser state available.
+  const ui = new Map();
+  const element = () => ({
+    value: "",
+    addEventListener(name, fn) { this[name] = fn; },
+    replaceChildren(...items) { this.textContent = items.map(item => item.textContent).join(" "); }
+  });
+  for (const id of ["wellness", "order-retail", "order-count", "order-rate", "order-plan", "order-reset", "order-result"]) {
+    assert.ok(membership.includes('id="' + id + '"'));
+    ui.set(id, element());
+  }
+  vm.runInNewContext(calculator, { document: { getElementById: id => ui.get(id), createElement: element } });
+  function compare(price, n, tier = 15, baseline = 0) {
+    for (const [key, value] of Object.entries({retail:price, count:n, plan:baseline, rate:tier})) {
+      ui.get("order-" + key).value = String(value);
+    }
+    ui.get("wellness").input();
+    return ui.get("order-result").textContent;
+  }
+  assert.match(compare(100, 1), /free plan costs \$4\.95 less.*2 orders cover/);
+  assert.match(compare(133, 1), /same this year.*One order covers/);
+  assert.match(compare(100, 12), /VIP saves you \$160\.05/);
+  assert.match(compare(100, 12, 15, 5), /VIP saves you \$100\.05/);
+  assert.match(compare(100, 12, 20), /VIP saves you \$220\.05/);
+  assert.match(compare(100, 12, 25), /VIP saves you \$280\.05/);
+  assert.match(compare(100, 12, 35), /VIP saves you \$400\.05/);
+  assert.match(compare(".01", 1), /No additional savings/);
+  for (const bad of ["-1", "0", "1.234", "1e2"]) assert.match(compare(bad, 3), /positive dollar amount/);
+  for (const bad of ["", "-1", "0", "1.5", "366"]) assert.match(compare("10", bad), /whole number/);
+}
 assert.doesNotMatch(productsPage, /Sponsor ID/i);
 assert.match(privacyPolicy, /External product storefront/);
 const megaTeaKits = JSON.parse(await read("data/mega-tea-kits.json"));

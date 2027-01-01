@@ -64,7 +64,7 @@ Replacing the file with the same name changes which special-menu artwork is feat
 
 ### Update our menu
 
-1. Edit `data/menu.json`.
+1. Edit group definitions and public flavor notes in `data/menu.json`. The shared public finder in `assets/recipe-names.json` supplies the searchable names, types and aliases. Keep past entries marked historical. Never put preparation quantities, PDF contents, or member information in that file. The builder checks that each ID appears exactly once per menu. If the finder changes, update its 12-character SHA-256 cache key in `assets/recipes.js`, then update the script digest in `products-at-home/index.html`. Never reassign a shared code in `assets/recipe-links.json`.
 2. Generate the matching accessible HTML:
 
    ```sh
@@ -74,6 +74,12 @@ Replacing the file with the same name changes which special-menu artwork is feat
 3. Review `index.html` and `menu/index.html`, then preview both pages.
 
 The same build step refreshes the featured special menu and our menu on both public pages, plus the homepage Mega Tea Kit section from its separate data file.
+
+### At Home and U.S. Wellness Rewards
+
+The At Home navigation opens the finder. Social links preselect a request, never an attachment. Only the sender’s active list can enable a PDF; "Ask Spartan" does not imply an approved recipe. Keep email delivery and the optional follow-up separate.
+
+The calculator compares a fixed rate on identical orders with one annual fee, including the free plan's eligible subscription option. All calculations happen in the browser. Recheck rates, thresholds and exceptions against the [U.S. member FAQ](https://assets.herbalifenutrition.com/content/dam/regional/nam/en_us/consumable_content/marketing_materials/fact_sheet/one_pager/2026/01-Jan/HNR_WellnessRewardsPMFAQ_USEN.pdf/_jcr_content/renditions/original) and [shop terms](https://get-started.herbalife.com/en-us/footer/rewards-vip-terms-and-condition) before changing membership figures. The [U.S. program guidance](https://assets.herbalifenutrition.com/content/dam/regional/nam/en_us/consumable_content/marketing_materials/flyer/product/2026/02-Feb/WWC_AdvisoryHWRFlyer_USEN.pdf/_jcr_content/renditions/original) permits fee and rate disclosures tied explicitly to Herbalife Wellness Rewards, not general retail or prepared-drink discounts. Update `assets/wellness.js`, the membership section, script cache key and site validation together.
 
 ### Update To-Go Teas and Mega Tea Kits
 
