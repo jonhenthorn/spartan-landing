@@ -14,7 +14,7 @@
     <link rel="canonical" href="https://spartandrink.com/products-at-home/" />
     <link rel="icon" href="../assets/favicon.ico" sizes="any" />
     <link rel="stylesheet" href="../assets/site.css?v=20261231shop" />
-    <link rel="stylesheet" href="../assets/recipes.css?v=20261231a" />
+    <link rel="stylesheet" href="../assets/recipes.css?v=20261231c" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Spartan Nutrition" />
@@ -110,34 +110,39 @@
         <div class="container product-hero-grid">
           <div class="page-hero-copy" data-track-view="home_products_view">
             <p class="eyebrow">Spartan at Home</p>
-            <h1>Make your favorite drink at home.</h1>
-            <p id="recipe-intro">Find your drink by name and ask us for the recipe. You don’t need to know what went into it.</p>
+            <h1>Make your Spartan favorites at home.</h1>
+            <p id="recipe-intro">Search drinks, food and add-ins by name. Ask us if you need help with a recipe.</p>
             <p class="pickup-note"><a href="#shop-ingredients">Already have a recipe? Shop ingredients</a></p>
           </div>
           <div class="drink-finder" id="recipe-finder">
             <div id="recipe-list" hidden>
-              <h2>Which drink did you try?</h2>
+              <h2>What would you like to make?</h2>
               <label class="field" for="recipe-search">
-                <span>Search by drink name</span>
+                <span>Search by name or flavor</span>
                 <input id="recipe-search" type="search" placeholder="Try Sandy Beach" autocomplete="off" maxlength="90" />
               </label>
-              <div class="recipe-filters" role="group" aria-label="Drink type">
+              <div class="recipe-filters" role="group" aria-label="Recipe category">
                 <button type="button" data-filter="all" aria-pressed="true">All</button>
                 <button type="button" data-filter="tea" aria-pressed="false">Teas</button>
                 <button type="button" data-filter="shake" aria-pressed="false">Shakes</button>
                 <button type="button" data-filter="coffee" aria-pressed="false">Coffee</button>
+                <button type="button" data-filter="food" aria-pressed="false">Food</button>
+                <button type="button" data-filter="add-in" aria-pressed="false">Add-ins</button>
+                <button type="button" data-filter="workout" aria-pressed="false">Workout</button>
                 <button type="button" data-filter="pdf" aria-pressed="false" hidden>VIP PDFs</button>
               </div>
               <p id="recipe-count" role="status"></p>
               <ul id="recipe-results"></ul>
-              <button type="button" class="recipe-link" id="recipe-more">Show more drinks</button>
+              <button type="button" class="recipe-link" id="recipe-more">Show more</button>
             </div>
             <div id="recipe-detail" hidden>
-              <button type="button" class="recipe-link" id="recipe-back">← Back to drinks</button>
+              <button type="button" class="recipe-link" id="recipe-back">← Back to results</button>
               <p id="recipe-type"></p>
               <h2 id="recipe-title" tabindex="-1"></h2>
+              <p id="recipe-version" hidden></p>
               <div id="recipe-action"></div>
               <p id="recipe-status" role="status" tabindex="-1"></p>
+              <div id="recipe-guide" hidden></div>
               <p id="recipe-help">Ask our team if there’s a home recipe for this drink. Include any changes you made to your order.</p>
               <a class="button button-secondary" id="recipe-ask" href="mailto:bixbynutrition@gmail.com">Ask Spartan by email</a>
             </div>
@@ -174,15 +179,18 @@
               <summary>Shake mixes &amp; flavoring</summary>
               <ul>
                 <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/formula-1-shake-banana-caramel-750g-2628" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_banana_caramel">Formula 1 shake mix · Banana Caramel</a></li>
+                <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/formula-1-shake-cafe-latte-750g-2775" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_formula_shake_mix_cafe_latte">Formula 1 shake mix · Cafe Latte</a></li>
                 <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/formula-1-shake-cookies-n-cream-750g-3110" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_cookies">Formula 1 shake mix · Cookies ’n Cream</a></li>
                 <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/formula-1-shake-dulce-de-leche-750g-2674" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_dulce_shake">Formula 1 shake mix · Dulce de Leche</a></li>
                 <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/formula-1-shake-dutch-chocolate-780g-3107" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_dutch_shake">Formula 1 shake mix · Dutch Chocolate</a></li>
                 <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/formula-1-shake-french-vanilla-750g-3106" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_french">Formula 1 shake mix · French Vanilla</a></li>
                 <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/formula-1-shake-mint-chocolate-780g-3138" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_mint">Formula 1 shake mix · Mint Chocolate</a></li>
+                <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/formula-1-shake-mango-pineapple-750g-039k" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_formula_shake_mix_mango_pineapple">Formula 1 shake mix · Mango Pineapple</a></li>
                 <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/formula-1-shake-orange-cream-750g-1164" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_orange">Formula 1 shake mix · Orange Cream</a></li>
                 <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/formula-1-shake-pina-colada-750g-3141" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_pina">Formula 1 shake mix · Piña Colada</a></li>
                 <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/formula-1-shake-pralines-and-cream-750g-0191" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_pralines">Formula 1 shake mix · Pralines &amp; Cream</a></li>
                 <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/formula-1-shake-pumpkin-spice-750g-1130" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_pumpkin">Formula 1 shake mix · Pumpkin Spice</a></li>
+                <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/formula-1-shake-strawberry-cheesecake-750g-018k" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_formula_shake_mix_strawberry_cheesecake">Formula 1 shake mix · Strawberry Cheesecake</a></li>
                 <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/formula-1-shake-wild-berry-750g-3108" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_wildberry">Formula 1 shake mix · Wild Berry</a></li>
                 <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/protein-drink-mix-chocolate-638g-1123" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_choc_pdm">Protein Drink Mix · Chocolate</a></li>
                 <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/protein-drink-mix-vanilla-616g-1122" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_pdm">Protein Drink Mix · Vanilla</a></li>
@@ -216,6 +224,34 @@
               <p>Had a Caramel Mocha <em>shake</em>? Ask us before ordering. It’s a different drink.</p>
               <a class="button button-primary" href="https://get-started.herbalife.com/en-us/u/category/all-products" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="home_blended_coffee">Shop coffee &amp; shake mixes</a>
             </details>
+            <details name="favorite" id="mix-ins">
+              <summary>Mix-ins &amp; aloe</summary>
+              <p>Start with the product and serving on your recipe. Check the package before adding anything to a drink.</p>
+              <ul>
+                <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/active-fiber-complex-unflavored-7-4oz-2865" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_active_fiber_complex_unflavored">Active Fiber Complex · Unflavored</a></li>
+                <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/immunity-booster-3-2oz-047k" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_immunity_essentials">Immunity Essentials</a></li>
+                <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/probiotic-1-06oz-1829" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_simply_probiotic">Simply Probiotic</a></li>
+                <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/herbal-aloe-concentrate-single-serve-cranberry-341k" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_herbal_aloe_packet_cranberry">Herbal Aloe packet · Cranberry</a></li>
+                <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/herbal-aloe-concentrate-single-serve-mandarin-339k" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_herbal_aloe_packet_mandarin">Herbal Aloe packet · Mandarin</a></li>
+                <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/herbal-aloe-concentrate-single-serve-mango-340k" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_herbal_aloe_packet_mango">Herbal Aloe packet · Mango</a></li>
+              </ul>
+            </details>
+            <details name="favorite" id="flavored-tea">
+              <summary>Single-flavor tea sticks</summary>
+              <p>These are flavor packets, not tea concentrate or a complete Mega Tea Kit.</p>
+              <ul>
+                <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/beverage-enhancers-single-serve-blue-blast-30-stick-packs-365k" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_beverage_enhancers_blue_blast">Beverage Enhancers · Blue Blast</a></li>
+                <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/beverage-enhancers-single-serve-cherry-30-stick-packs-366k" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_beverage_enhancers_cherry">Beverage Enhancers · Cherry</a></li>
+                <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/beverage-enhancers-single-serve-coconut-367k" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_beverage_enhancers_coconut">Beverage Enhancers · Coconut</a></li>
+                <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/beverage-enhancers-single-serve-green-apple-30-stick-packs-368k" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_beverage_enhancers_green_apple">Beverage Enhancers · Green Apple</a></li>
+                <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/beverage-enhancers-single-serve-limeade-30-stick-packs-359k" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_beverage_enhancers_limeade">Beverage Enhancers · Limeade</a></li>
+                <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/beverage-enhancers-single-serve-pineapple-30-stick-packs-360k" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_beverage_enhancers_pineapple">Beverage Enhancers · Pineapple</a></li>
+                <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/beverage-enhancers-single-serve-rainbow-candy-30-stick-packs-361k" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_beverage_enhancers_rainbow_candy">Beverage Enhancers · Rainbow Candy</a></li>
+                <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/beverage-enhancers-single-serve-raspberry-30-stick-packs-362k" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_beverage_enhancers_raspberry">Beverage Enhancers · Raspberry</a></li>
+                <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/beverage-enhancers-drink-mix-strawberry-30-stick-packs-363k" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_beverage_enhancers_strawberry">Beverage Enhancers · Strawberry</a></li>
+                <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/beverage-enhancers-single-serve-watermelon-30-stick-packs-364k" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_beverage_enhancers_watermelon">Beverage Enhancers · Watermelon</a></li>
+              </ul>
+            </details>
             <details name="favorite" id="tea">
               <summary>Plain tea packets &amp; canisters</summary>
               <p><strong>Plain tea at home:</strong> Choose a canister by flavor. For Plain Ginger Tea, choose Sweet Ginger.</p>
@@ -227,6 +263,7 @@
                 <a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/herbal-tea-concentrate-peach-3-6oz-0190" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_peach_canister">Peach</a>
                 <a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/herbal-tea-concentrate-raspberry-3-6oz-0189" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_raspberry_canister">Raspberry</a>
                 <a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/herbal-tea-concentrate-sweet-ginger-3-6-oz-2121" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_ginger_canister">Sweet Ginger</a>
+                <li><a class="ingredient" href="https://get-started.herbalife.com/en-us/u/products/relaxation-tea-peppermint-1-69oz-044k" target="_blank" rel="sponsored noopener noreferrer" data-track="home_delivery_click" data-track-location="guide_relaxation_tea_peppermint">Relaxation Tea · Peppermint</a></li>
               </div>
               <p><strong>To-Go Tea packet:</strong> Match the Herbal Tea Concentrate flavor on your packet. These links are for boxes of 30. Mix with water as directed on the label.</p>
               <div class="ingredient-options">
@@ -390,6 +427,6 @@
     </nav>
 
     <script src="../assets/site.js?v=20261231b" defer></script>
-    <script src="../assets/recipes.js?v=20261231a" defer></script>
+    <script src="../assets/recipes.js?v=20261231c" defer></script>
   </body>
 </html>

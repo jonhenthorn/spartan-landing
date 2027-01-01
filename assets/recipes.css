@@ -34,6 +34,7 @@
   text-underline-offset: .2em; cursor: pointer; min-height: 2.75rem;
 }
 #recipe-detail, #recipe-list { margin-bottom: .5rem; }
+#recipe-detail, #recipe-list, #recipe-results button { scroll-margin-block: 6rem; }
 #recipe-detail .button { width: 100%; line-height: 1.25; }
 #recipe-form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 #recipe-mode { font-weight: 800; padding: 0; }
@@ -42,6 +43,10 @@
 #recipe-form button:disabled { cursor: wait; opacity: .7; }
 #recipe-status:not(:empty) { color: var(--ink); font-weight: 750; background: var(--sea); padding: .8rem; border-radius: .8rem; }
 #recipe-status:empty { display: none; }
+#recipe-guide:not([hidden]) { padding: .85rem; margin: .75rem 0; background: var(--sea); border-radius: .8rem; line-height: 1.4; }
+#recipe-guide a { text-decoration: underline; font-weight: 750; color: var(--teal-dark); }
+#recipe-version { font-size: .96rem; }
+#recipe-count { min-height: 1.4em; }
 #recipe-finder #ask-spartan { padding: .85rem; }
 #shop-ingredients { grid-area: auto; }
 @media (min-width: 961px) {

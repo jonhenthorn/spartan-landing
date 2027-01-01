@@ -259,7 +259,7 @@ for (const page of [homepage, menuPage]) {
 assert.match(homepage, /the recipes are not limited to that promotion/);
 
 assert.match(productsPage, /<title>Tea &amp; Shake Products for Home Delivery \| Spartan Nutrition<\/title>/);
-assert.match(productsPage, /<h1>Make your favorite drink at home\.<\/h1>/);
+assert.match(productsPage, /<h1>Make your Spartan favorites at home\.<\/h1>/);
 assert.match(productsPage, /Full-size products for home delivery/);
 assert.ok(productsPage.includes('id="find-your-drink"'));
 for (const location of ["menu_tea_home", "menu_shake_home"]) {
@@ -277,9 +277,9 @@ for (const [id, words] of Object.entries({
 }
 assert.ok(productsPage.includes('id="first-taste"'));
 const ingredients = [...productsPage.matchAll(/<a class="ingredient" href="([^"]+)"([^>]+)>([^<]+)<\/a>/g)];
-assert.equal(ingredients.length, 35, "29 products plus six repeat links across drink types");
+assert.equal(ingredients.length, 55, "49 products plus six repeat links across drink types");
 assert.match(productsPage, /data-filter="pdf" aria-pressed="false" hidden/);
-assert.equal(new Set(ingredients.map(([, url]) => url)).size, 29);
+assert.equal(new Set(ingredients.map(([, url]) => url)).size, 49);
 assert.ok(ingredients.some(([,url,attrs]) => url.endsWith("-2121") && attrs.includes('guide_ginger_canister')));
 assert.ok(ingredients.some(([,url,attrs]) => url.endsWith("-240k") && attrs.includes('guide_ginger"')));
 for (const [, url, attrs] of ingredients) {
@@ -303,6 +303,12 @@ new Function(finderScript);
 assert.match(finderScript, /if \(!production\) return;/);
 assert.doesNotMatch(finderScript, /localStorage|sessionStorage|coupon_claim|fbq\(|console\.|gtag\(/);
 const recipeNames = JSON.parse(await read("assets/recipe-names.json"));
+for (const type of ["food","add-in","workout"]) assert.ok(productsPage.includes('data-filter="'+type+'"'));
+assert.equal(recipeNames.filter(d=>d.aliases.includes("Mega Tea Kit")).length,112);
+assert.equal(recipeNames.filter(d=>d.aliases.includes("Kit add-in")).length,30);
+for (const key of ["food-protein-waffle","food-protein-balls","extra-fiber","tea-relax"]) {
+  assert.ok(recipeNames.some(d=>d.id===key && !d.historical));
+}
 assert.ok(recipeNames.filter(d=>d.historical).length >= 103);
 assert.ok(recipeNames.filter(d=>!d.historical && d.type!=="Tea packet").length >= 137);
 assert.equal(recipeNames.filter(d=>d.type==="Tea packet").length,5);

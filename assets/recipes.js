@@ -9,6 +9,14 @@
   let type = "all", drinks = [], available = new Set(), matches = [], offset = 0;
   let previous, busy = false;
   const hasPDF = d => !d.historical && available.has(d.id);
+  const kitChoice = d => d.aliases.includes("Mega Tea Kit");
+  const kitExtra = d => d.aliases.includes("Kit add-in");
+  const isExtra = d => d.type === "Add-in" || kitExtra(d);
+  const aliases = d => d.aliases.filter(a => a !== "Mega Tea Kit" && a !== "Kit add-in");
+  const featured = ["tea-wonder", "shake-wedding-cake", "blended-coffee-caramel-creme", "tea-spring-sunrise", "shake-butter-pecan"];
+  const rank = d => featured.includes(d.id) ? featured.indexOf(d.id) : featured.length;
+  const category = d => d.group === "Plain" && d.type === "Tea" ? "Tea canister" : d.type;
+  const labelFor = d => [category(d), d.historical ? "Past menu" : "", hasPDF(d) ? "VIP PDF" : "Ask Spartan"].filter(Boolean).join(" · ");
 
   async function api(path, body) {
     if (!production) throw new Error("Preview");
@@ -31,7 +39,7 @@
       button.type = "button";
       button.dataset.drink = d.id;
       button.textContent = d.name;
-      label.textContent = [d.group === "Plain" && d.type === "Tea" ? "Tea canister" : d.type, d.historical ? "Past menu" : "", hasPDF(d) ? "VIP PDF" : ""].filter(Boolean).join(" · ");
+      label.textContent = labelFor(d);
       button.append(label);
       button.addEventListener("click", () => openDrink(d,button));
       row.append(button);
@@ -45,8 +53,13 @@
   function filter() {
     const q = normalize(search.value);
     matches = drinks.filter(d =>
-      (type === "all" || (type === "pdf" ? hasPDF(d) : d.type.toLowerCase().includes(type))) &&
-      (!q || [d.name, d.group, d.type, d.name + d.type, ...d.aliases].some(s => normalize(s).includes(q))));
+      (type === "all" || (type === "pdf" ? hasPDF(d) : type === "add-in" ? isExtra(d) : d.type.toLowerCase().includes(type))) &&
+      (!q || [d.name, d.group, d.type, d.name + d.type, d.type + d.name, ...d.aliases].some(s => normalize(s).includes(q))));
+    if (q) {
+      const score = d => d.historical ? 4 : [d.name,...aliases(d)].some(a=>normalize(a)===q) ? 0 :
+        normalize(d.name).startsWith(q) ? 1 : hasPDF(d) ? 2 : 3;
+      matches.sort((a,b) => score(a)-score(b));
+    }
     results.replaceChildren();
     offset = 0;
     append();
@@ -56,18 +69,58 @@
       : "No matches. Try another name or ask us below.";
   }
 
+  function describe(d) {
+    const version = get("version"), guide = get("guide");
+    guide.replaceChildren();
+    version.hidden = !hasPDF(d);
+    let help = "No automatic PDF yet. Ask us about a home version and mention any extras.";
+    if (d.type === "Food") help = "No PDF for this snack yet. Ask us for the recipe and tell us which flavor you tried.";
+    if (d.type === "Workout") help = "Ask which product and flavor match your order before you buy.";
+    if (d.type === "Add-in") help = "Tell us what you want to add this to so we can help with the product and portion.";
+    if (d.historical) help = "This is from a past menu. Ask us if we can still make a home version.";
+    if (kitChoice(d)) help = "Ask us about making this flavor at home. You don’t need to know the tea base.";
+    if (hasPDF(d)) {
+      version.textContent = "One-page home recipe with measurements, steps and ingredient links.";
+      help = "Made it your own? Ask about extras or changes.";
+      if (d.type === "Tea" && d.group === "Plain") help = "This PDF uses a canister of Herbal Tea Concentrate. For a sealed packet, search for the To-Go version.";
+      if (d.type === "Tea packet") help = "This PDF is for the sealed packet, not a custom Energy Tea.";
+      if (d.type === "Tea flavor") version.textContent = "Single-flavor home tea with Original tea and a flavor stick. Not a Mega Tea Kit.";
+      if (kitChoice(d) && d.type === "Tea") version.textContent =
+        "Home pitcher for " + (d.id === "tea-spring-sunrise" ? "two" : "three") + " to share. Not a single serving or the in-store kit.";
+      if (d.type === "Add-in") version.textContent = "How to prepare this product at home. Check the package before adding it to other drinks.";
+      if (d.type === "Shake" && /latte|mocha/i.test(d.name)) version.textContent = "This is the shake made with Cafe Latte shake mix, not a blended coffee.";
+      if (d.type === "Blended coffee") version.textContent = "This version starts with protein iced coffee, not a coffee-flavored shake.";
+      if (d.id === "shake-mango-pineapple") version.textContent = "Home variation with vanilla protein. Your in-store mix may differ.";
+    }
+    get("help").textContent = help;
+    function link(text,url) {
+      const a = document.createElement("a");
+      a.href = url;
+      a.textContent = text;
+      a.rel = "noopener noreferrer";
+      guide.append(a);
+    }
+    if (kitChoice(d)) link("See Mega Tea Kit options for Bixby pickup", "/#mega-tea-kits");
+    else if (kitExtra(d)) link("See optional Mega Tea Kit add-ins", "/#mega-tea-kits");
+    if (d.id === "food-protein-balls") {
+      guide.append("Want to try a different recipe? ");
+      link("Herbalife’s peanut butter bites", "https://www.herbalife.com/en-us/wellness-resources/recipes/peanut-butter-bites");
+      guide.append(" are not Spartan’s store recipe.");
+    }
+    guide.hidden = !guide.childNodes.length;
+  }
+
   function openDrink(d,button) {
     previous = button;
-    get("type").textContent = [d.type, d.historical ? "From a past menu" : "", d.aliases[0] ? "Also called " + d.aliases[0] : ""].filter(Boolean).join(" · ");
+    get("type").textContent = [category(d), d.historical ? "From a past menu" : "", hasPDF(d) ? "VIP PDF" : "Ask Spartan"].filter(Boolean).join(" · ");
     get("title").textContent = d.name;
     status.textContent = "";
     get("action").replaceChildren();
     get("ask").href = "mailto:bixbynutrition@gmail.com?subject=" +
       encodeURIComponent("Recipe inquiry: " + d.name + " (" + d.type + ")") +
-      "&body=" + encodeURIComponent("Hi Spartan! Is there a home recipe for " + d.name + " (" + d.type + ")?");
-    get("help").textContent = "Ask if there’s a home recipe for this drink. Tell us about any extras you added.";
-    if (d.id === "tea-plain-ginger-tea") get("help").textContent = "For plain Ginger, look for Sweet Ginger Herbal Tea Concentrate. Have a sealed packet? Choose Sweet Ginger To-Go.";
-    if (d.type === "Tea packet") get("help").textContent = "This is the sealed to-go packet. Ask us if you had a prepared tea instead.";
+      "&body=" + encodeURIComponent("Hi Spartan! Can you help me make " + d.name + " (" + d.type + ") at home?" +
+        (isExtra(d) ? "\nI’d like to use it with: " : "\nFlavor or changes to my order: "));
+    describe(d);
     if (hasPDF(d)) setupPDF(d);
     list.hidden = true;
     detail.hidden = false;
@@ -76,9 +129,8 @@
   }
 
   function setupPDF(d) {
-    get("help").textContent = "Made it your own? Ask about any extras or changes.";
-    if (d.type === "Tea" && d.group === "Plain") get("help").textContent = "This PDF uses a canister of Herbal Tea Concentrate. If you have a sealed packet, search for the To-Go version instead.";
-    if (d.type === "Tea packet") get("help").textContent = "This PDF is for the sealed packet. If you had a custom Energy Tea, ask us about that drink instead.";
+    describe(d);
+    get("type").textContent = labelFor(d);
     get("action").append(get("template").content.cloneNode(true));
     const form = get("form"), fields = form.querySelector("fieldset");
     const email = get("email"), name = get("name"), consent = get("consent");
@@ -161,7 +213,7 @@
   }));
 
   async function start() {
-    const response = await fetch("/assets/recipe-names.json?v=20261231a", {credentials:"omit", redirect:"error", referrerPolicy:"origin"});
+    const response = await fetch("/assets/recipe-names.json?v=20261231c", {credentials:"omit", redirect:"error", referrerPolicy:"origin"});
     if (!response.ok) return;
     drinks = await response.json();
     if (!Array.isArray(drinks) || !drinks.length) return;
@@ -174,18 +226,18 @@
     const ids = new Set(manifest.ids);
     available = new Set(drinks.filter(d => !d.historical && ids.has(d.id)).map(d => d.id));
     if (!available.size) return;
-    get("intro").textContent = "Find your drink by name. Get recipes marked VIP PDF by email with free Spartan VIP. For any other drink, ask us about a home version.";
+    get("intro").textContent = "Get " + available.size + " home recipes by email with free Spartan VIP. Pick a VIP PDF or ask us about another favorite. Home versions may differ from your order.";
     list.querySelector('[data-filter="pdf"]').hidden = false;
-    search.placeholder = "Try " + drinks.find(hasPDF).name;
+    search.placeholder = "Try Wonder or Wedding Cake";
     results.querySelectorAll("[data-drink]").forEach(button => {
-      if (hasPDF(drinks.find(d=>d.id === button.dataset.drink))) button.querySelector("small").textContent += " · VIP PDF";
+      button.querySelector("small").textContent = labelFor(drinks.find(d=>d.id === button.dataset.drink));
     });
     // Keep the list stable if the user has already started browsing.
     if (!detail.hidden) {
       const d = drinks.find(x => x.id === previous.dataset.drink);
-      if (hasPDF(d)) setupPDF(d);
+      if (hasPDF(d) && !get("form")) setupPDF(d);
     } else if (!search.value && type === "all" && offset <= 12 && !list.contains(document.activeElement)) {
-      drinks.sort((a,b) => Number(hasPDF(b))-Number(hasPDF(a)));
+      drinks.sort((a,b) => Number(hasPDF(b))-Number(hasPDF(a)) || rank(a)-rank(b));
       filter();
     }
   }
