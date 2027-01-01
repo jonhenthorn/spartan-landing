@@ -67,7 +67,15 @@ const renderSpecialMenu = ({ assetPrefix = "", menuHref }) => {
       ${specialMenuEndMarker}`;
 };
 
-const sections = menu.sections.map((section) => {
+const homeGuides = new Map([
+  ["energy-teas", { location: "menu_tea_home", label: "Explore teas to make at home", note: "For a custom blend, ask our team." }],
+  ["protein-shakes", { location: "menu_shake_home", label: "Find a shake to make at home" }]
+]);
+
+const renderSections = (showHomeGuides) => menu.sections.map((section) => {
+  const guide = showHomeGuides && homeGuides.get(section.id);
+  const homeLink = guide ? `
+        <p><a href="/products-at-home/#find-your-drink" data-track="home_shipping_page_click" data-track-location="${escapeHtml(guide.location)}">${escapeHtml(guide.label)}</a>.${guide.note ? ` ${escapeHtml(guide.note)}` : ""}</p>` : "";
   const groups = section.groups.map((group) => `
         <div class="menu-group">
           <h4>${escapeHtml(group.label)}</h4>
@@ -80,11 +88,11 @@ const sections = menu.sections.map((section) => {
       <article class="menu-panel" id="${escapeHtml(section.id)}">
         <p class="eyebrow">${escapeHtml(section.eyebrow)}</p>
         <h3>${escapeHtml(section.title)}</h3>
-        <p>${escapeHtml(section.description)}</p>${groups}
+        <p>${escapeHtml(section.description)}</p>${homeLink}${groups}
       </article>`;
 }).join("");
 
-const generatedMenu = `${menuStartMarker}
+const renderMenu = ({ showHomeGuides = false } = {}) => `${menuStartMarker}
     <div class="menu-finder" data-menu-finder hidden>
       <div class="field">
         <label for="menu-filter">Find a flavor or drink</label>
@@ -95,7 +103,7 @@ const generatedMenu = `${menuStartMarker}
       </div>
       <p role="status" data-menu-status></p>
     </div>
-    <div class="menu-grid" id="drink-list">${sections}
+    <div class="menu-grid" id="drink-list">${renderSections(showHomeGuides)}
     </div>
     <p class="menu-note">${escapeHtml(menu.note)}</p>
     ${menuEndMarker}`;
@@ -215,14 +223,14 @@ const withSpecialMenu = replaceMarkedSection(
   specialMenuEndMarker,
   renderSpecialMenu({ menuHref: "/menu/#our-menu" })
 );
-const withMenu = replaceMarkedSection(withSpecialMenu, menuStartMarker, menuEndMarker, generatedMenu);
+const withMenu = replaceMarkedSection(withSpecialMenu, menuStartMarker, menuEndMarker, renderMenu());
 const next = replaceMarkedSection(
   withMenu,
   megaTeaKitsStartMarker,
   megaTeaKitsEndMarker,
   generatedMegaTeaKits
 );
-await writeFile(indexPath, next);
+if (next !== source) await writeFile(indexPath, next);
 
 const menuPageSource = await readFile(menuPagePath, "utf8");
 const menuPageWithSpecialMenu = replaceMarkedSection(
@@ -235,7 +243,7 @@ const nextMenuPage = replaceMarkedSection(
   menuPageWithSpecialMenu,
   menuStartMarker,
   menuEndMarker,
-  generatedMenu
+  renderMenu({ showHomeGuides: true })
 );
 await writeFile(menuPagePath, nextMenuPage);
 console.log(

@@ -523,46 +523,83 @@ button,
 }
 
 .page-hero-products {
+  padding-block: clamp(1.8rem, 5vw, 4rem);
   background:
     radial-gradient(circle at 90% 15%, rgba(223, 244, 237, 0.95), transparent 28rem),
     linear-gradient(145deg, var(--cream), #fff3df);
 }
 
-.product-path-card {
-  position: relative;
-  padding: clamp(1.6rem, 4vw, 2.7rem);
-  border: 0.5rem solid #fff;
+.product-hero-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(21rem, 1fr);
+  gap: 1rem clamp(2rem, 5vw, 5rem);
+  align-items: end;
+}
+
+.product-hero-grid h1 {
+  font-size: clamp(2.6rem, 5.5vw, 5rem);
+}
+
+.drink-finder {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: center;
+  padding: clamp(1rem, 2.8vw, 2rem);
   border-radius: var(--radius-lg);
-  background: var(--teal-dark);
-  color: #fff;
+  background: var(--paper);
+  border-top: 0.45rem solid var(--teal);
   box-shadow: var(--shadow);
-  transform: rotate(1.5deg);
 }
 
-.product-path-card h2 {
-  margin: 1rem 0 0;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(2rem, 4vw, 3.25rem);
-  line-height: 1;
+.drink-finder h2 {
+  margin: 0 0 1rem;
+  font: bold clamp(1.65rem, 3vw, 2.25rem)/1.1 Georgia, serif;
+  letter-spacing: -0.03em;
 }
 
-.product-path-card ul {
-  display: grid;
-  gap: 0.75rem;
-  margin: 1.5rem 0 0;
-  padding-left: 1.2rem;
+.drink-finder details {
+  border-block-start: 1px solid var(--line);
 }
 
-.product-path-badge {
-  display: inline-flex;
-  padding: 0.45rem 0.7rem;
-  border-radius: 999px;
-  background: var(--sun);
-  color: var(--ink);
-  font-size: 0.72rem;
-  font-weight: 900;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+.drink-finder summary {
+  padding: 0.95rem 0;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.drink-finder summary:hover,
+.drink-finder details[open] summary,
+.drink-finder p a {
+  color: var(--teal-dark);
+  text-underline-offset: 0.2em;
+}
+
+.drink-finder p,
+.drink-finder ul {
+  margin: 0 0 1rem;
+}
+
+.drink-finder ul {
+  padding-left: 1.25rem;
+}
+
+.drink-finder .button {
+  margin-bottom: 1rem;
+}
+
+.drink-finder #ask-spartan {
+  margin: 0.4rem 0 0;
+  padding: 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--sea);
+  font-size: 0.94rem;
+}
+
+.home-options {
+  align-self: start;
+}
+
+.home-options > p.pickup-note {
+  margin-top: 0;
 }
 
 .external-disclosure {
@@ -2566,9 +2603,9 @@ dialog::backdrop {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .product-path-card {
-    max-width: 40rem;
-    transform: none;
+  .drink-finder {
+    grid-area: auto;
+    margin-block: 0.5rem;
   }
 
   .mega-kit-price {
@@ -2687,6 +2724,19 @@ dialog::backdrop {
 
   .page-hero h1 {
     font-size: clamp(3rem, 15vw, 4.8rem);
+  }
+
+  .page-hero-products {
+    padding-top: 1.35rem;
+  }
+
+  .product-hero-grid h1 {
+    max-width: 17ch;
+    font-size: clamp(2.15rem, 9.5vw, 3rem);
+  }
+
+  .product-hero-grid .page-hero-copy > p:not(.eyebrow) {
+    margin-top: 0.8rem;
   }
 
   .menu-panel:first-child {
