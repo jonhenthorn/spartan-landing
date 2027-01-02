@@ -51,7 +51,8 @@
       "description": "Made-to-order nutrition shakes in familiar dessert-inspired and fruit flavors. Ask about protein options, ingredients, or dietary preferences.",
       "groups": [
         { "label": "Most popular shake flavors", "groups": ["Favorites"] },
-        { "label": "More shakes", "groups": ["Counter list"] }
+        { "label": "More shakes", "groups": ["Counter list"] },
+        { "label": "Shakes to make at home", "groups": ["Make at Home"] }
       ]
     },
     {

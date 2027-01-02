@@ -16,7 +16,7 @@ const parsePanels = (list) => Array.from(list.matchAll(/<article class="menu-pan
   const groups = Array.from(panel.matchAll(/<details class="menu-group">\s*<summary><h4>(.*?)<\/h4><\/summary>([\s\S]*?)<\/details>/g), ([, title, group]) => ({
     title: decode(title),
     options: Array.from(group.matchAll(/<li(?: data-menu-id="([^"]+)" data-menu-keywords="([^"]*)")?>(.*?)<\/li>/g),
-      ([, menuId, keywords, text]) => ({ textContent: decode(text), dataset: { menuId, menuKeywords: decode(keywords || "") } }))
+      ([, menuId, keywords, text]) => ({ textContent: decode(text.replace(/^<a href="[^"]+">(.+)<\/a>$/, "$1")), dataset: { menuId, menuKeywords: decode(keywords || "") } }))
   }));
   return { id, groups };
 });
@@ -35,6 +35,14 @@ for (const page of [homepage, menuPage]) {
 }
 const allOptions = rendered.flatMap(({ groups }) => groups.flatMap(({ options }) => options));
 const allItems = allOptions.map(({ textContent }) => textContent);
+const homeShakes = names.filter(d => d.group === "Make at Home");
+assert.equal(homeShakes.length, 8);
+for (const { id, name, type, historical } of homeShakes) {
+  assert.ok(type === "Shake" && !historical);
+  for (const page of [homepage, menuPage]) {
+    assert.ok(decode(page).includes(`<a href="/products-at-home/?recipe=${id}#find-your-drink">${name}</a>`), id);
+  }
+}
 assert.deepEqual(allOptions.map(({ dataset }) => dataset.menuId).filter(Boolean).sort(), names.map(({ id }) => id).sort(),
   "All finder entries must be readable once per page without JavaScript");
 for (const panel of rendered) {
