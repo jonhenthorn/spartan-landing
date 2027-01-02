@@ -124,6 +124,7 @@
     if (hasPDF(d)) {
       version.textContent = "One-page home recipe with measurements, steps and ingredient links.";
       help = "Made it your own? Ask about extras or changes.";
+      if (d.type === "Shake" && d.group === "Make at Home") help = "Missing an ingredient? Ask us about substitutions for this shake.";
       if (d.type === "Tea" && d.group === "Plain") help = "This PDF uses a canister of Herbal Tea Concentrate. For a sealed packet, search for the To-Go version.";
       if (d.type === "Tea packet") help = "This PDF is for the sealed packet, not a custom Energy Tea.";
       if (d.type === "Tea flavor") version.textContent = "Single-flavor home tea with Original tea and a flavor stick. Not a Mega Tea Kit.";
