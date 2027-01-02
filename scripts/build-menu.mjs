@@ -104,6 +104,10 @@ if (ids.length !== publicNames.length || new Set(ids).size !== ids.length) {
 const renderItem = ({ id, name, group, aliases }) => {
   if (!id) return `<li>${escapeHtml(name)}</li>`;
   const keywords = [group, ...aliases].join(" ");
+  if (group === "Make at Home") {
+    const href = "/products-at-home/?recipe=" + encodeURIComponent(id) + "#find-your-drink";
+    return `<li data-menu-id="${escapeHtml(id)}" data-menu-keywords="${escapeHtml(keywords)}"><a href="${href}">${escapeHtml(name)}</a></li>`;
+  }
   const flavors = menu.flavorNotes[id];
   return `<li data-menu-id="${escapeHtml(id)}" data-menu-keywords="${escapeHtml(keywords)}">${escapeHtml(name)}${flavors ? ` — ${escapeHtml(flavors)}` : ""}</li>`;
 };

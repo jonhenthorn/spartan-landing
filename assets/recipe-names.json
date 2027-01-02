@@ -320,5 +320,13 @@
   {"id": "extra-plant-based-greens-booster-packet", "name": "Plant-Based Greens Booster Packet", "type": "Add-in", "group": "Kit options", "aliases": ["Kit add-in", "Greens Booster"], "historical": false},
   {"id": "extra-prepare-tropical-mango", "name": "Prepare — Tropical Mango", "type": "Add-in", "group": "Kit options", "aliases": ["Kit add-in"], "historical": false},
   {"id": "extra-n-r-g-tea-packet-original", "name": "N-R-G Tea Packet — Original", "type": "Add-in", "group": "Kit options", "aliases": ["Kit add-in", "NRG Original"], "historical": false},
-  {"id": "extra-n-r-g-tea-select-packet-passionfruit-hibiscus", "name": "N-R-G Tea Select Packet — Passionfruit Hibiscus", "type": "Add-in", "group": "Kit options", "aliases": ["Kit add-in", "NRG Passionfruit"], "historical": false}
+  {"id": "extra-n-r-g-tea-select-packet-passionfruit-hibiscus", "name": "N-R-G Tea Select Packet — Passionfruit Hibiscus", "type": "Add-in", "group": "Kit options", "aliases": ["Kit add-in", "NRG Passionfruit"], "historical": false},
+  {"id": "shake-thin-mint-cookie", "name": "Thin Mint Cookie", "type": "Shake", "group": "Make at Home", "aliases": ["Thin Mint", "Chocolate Mint Cookie"], "historical": false},
+  {"id": "shake-tootsie-roll", "name": "Tootsie Roll", "type": "Shake", "group": "Make at Home", "aliases": [], "historical": false},
+  {"id": "shake-dark-chocolate-coconut", "name": "Dark Chocolate Coconut", "type": "Shake", "group": "Make at Home", "aliases": [], "historical": false},
+  {"id": "shake-lucky-charms", "name": "Lucky Charms", "type": "Shake", "group": "Make at Home", "aliases": [], "historical": false},
+  {"id": "shake-oreo-ball", "name": "Oreo Ball", "type": "Shake", "group": "Make at Home", "aliases": [], "historical": false},
+  {"id": "shake-strawberries-and-cream", "name": "Strawberries and Cream", "type": "Shake", "group": "Make at Home", "aliases": ["Strawberry and Cream"], "historical": false},
+  {"id": "shake-fruity-pebbles-cereal", "name": "Fruity Pebbles Cereal", "type": "Shake", "group": "Make at Home", "aliases": ["Fruity Pebbles"], "historical": false},
+  {"id": "shake-pralines-and-cream", "name": "Pralines and Cream", "type": "Shake", "group": "Make at Home", "aliases": ["Praline and Cream"], "historical": false}
 ]

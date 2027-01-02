@@ -282,7 +282,7 @@
   }));
 
   async function start() {
-    const response = await fetch("/assets/recipe-names.json?v=877ad4558267", {credentials:"omit", redirect:"error", referrerPolicy:"origin"});
+    const response = await fetch("/assets/recipe-names.json?v=b78d96de5570", {credentials:"omit", redirect:"error", referrerPolicy:"origin"});
     if (!response.ok) throw new Error("Catalog unavailable");
     drinks = await response.json();
     if (!Array.isArray(drinks) || !drinks.length) throw new Error("Empty catalog");
